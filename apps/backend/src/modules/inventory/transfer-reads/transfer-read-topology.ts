@@ -24,6 +24,7 @@ export function readTopologyLinks(db: DatabaseSync): Pick<InventorySection, 'lin
   const subnets = uids(inventorySubnets);
   const vlans = uids(inventoryVlans);
   const target = (row: typeof inventoryTopologyLinks.$inferSelect) => {
+    if (row.internet) return { type: 'internet' as const };
     if (row.peerAssetId !== null)
       return { type: 'device' as const, uid: assets.get(row.peerAssetId)!, medium: row.medium! };
     if (row.subnetId !== null) return { type: 'subnet' as const, uid: subnets.get(row.subnetId)! };

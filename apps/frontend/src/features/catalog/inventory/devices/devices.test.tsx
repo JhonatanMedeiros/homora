@@ -21,6 +21,7 @@ const box = {
   icon: '',
   tags: ['office'],
   linkType: 'wired',
+  deviceType: null,
   state: 'unknown',
   stateBasis: null,
   conflicts: [],
@@ -30,6 +31,7 @@ const box = {
   host: null,
   serviceCount: 0,
   connection: null,
+  accessPoint: null,
   peer: null,
   attention: [],
 } satisfies NetworkDevice;
@@ -92,7 +94,12 @@ const category = {
 type Sent = { path: string; method: string };
 
 function serve(
-  options: { sources?: unknown; unlinked?: DeviceSighting[]; device?: NetworkDeviceDetail } = {},
+  options: {
+    sources?: unknown;
+    unlinked?: DeviceSighting[];
+    device?: NetworkDeviceDetail;
+    list?: ListedDevice;
+  } = {},
 ) {
   const sent: (Sent & { body?: unknown })[] = [];
   let removed = false;
@@ -116,7 +123,7 @@ function serve(
           unlinked: options.unlinked ?? [],
         });
       if (url.pathname === '/api/inventory/network-devices') {
-        const items = url.searchParams.get('q') === 'nothing' ? [] : [listed];
+        const items = url.searchParams.get('q') === 'nothing' ? [] : [options.list ?? listed];
         return Response.json({
           counts,
           attention: [],
@@ -166,6 +173,17 @@ it('lists devices with no controller and says that nothing reports them', async 
   expect(screen.getByRole('button', { name: 'Add device' })).toBeTruthy();
   expect(await screen.findByText(/No connected source reports individual devices/)).toBeTruthy();
   expect(screen.queryByRole('checkbox')).toBeNull();
+});
+
+it.each([
+  ['the chosen icon first', { icon: 'lucide:printer', deviceType: 'nas' }, 'printer'],
+  ['what the record says it is next', { icon: '', deviceType: 'nas' }, 'hard-drive'],
+  ['and otherwise how it connects', { icon: '', deviceType: null }, 'cable'],
+] as const)('draws a device with %s', async (_, change, drawn) => {
+  serve({ list: { ...listed, ...change } });
+  show();
+  const row = (await screen.findByRole('link', { name: 'Office box' })).closest('tr')!;
+  await waitFor(() => expect(row.querySelector(`svg.lucide-${drawn}`)).toBeTruthy());
 });
 
 it('searches from the address bar and clears back to the whole list', async () => {
@@ -380,3 +398,35 @@ it('keeps a quick filter in the address and asks the server for it', async () =>
   fireEvent.click(screen.getByRole('radio', { name: /Attention/ }));
   await waitFor(() => expect(sent.some((call) => call.path.includes('attention=1'))).toBe(true));
 });
+
+it.each([
+  ['en', true, 'Online', 'Access point connected, as reported by Synthetic controller.'],
+  ['en', false, 'Not answering', 'Access point disconnected, as reported by Synthetic controller.'],
+  ['pt-BR', true, 'Online', 'Ponto de acesso conectado, segundo Synthetic controller.'],
+] as const)(
+  '%s: names the controller behind the state of an access point (connected %s)',
+  async (locale, connected, state, sentence) => {
+    setLocale(locale);
+    const reported = {
+      state: connected ? 'online' : 'offline',
+      stateBasis: 'source',
+      accessPoint: { source: controller, connected },
+    } as const;
+    serve({
+      list: { ...listed, ...reported },
+      device: { ...detail, ...reported, conflicts: [] },
+    });
+    show();
+    const row = (await screen.findByRole('link', { name: 'Office box' })).closest('tr')!;
+    expect(within(row).getByText(state)).toBeTruthy();
+    expect(
+      within(row).getByText(
+        locale === 'en' ? 'per Synthetic controller' : 'segundo Synthetic controller',
+      ),
+    ).toBeTruthy();
+    cleanup();
+    queryClient.clear();
+    show(box.uid);
+    expect(await screen.findByText(sentence)).toBeTruthy();
+  },
+);

@@ -48564,9 +48564,26 @@
                                         "linkType": {
                                           "type": "string",
                                           "enum": ["unknown", "wired", "wifi", "virtual"]
+                                        },
+                                        "deviceType": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "enum": [
+                                                "access-point",
+                                                "server",
+                                                "mini-pc",
+                                                "nas",
+                                                "ups"
+                                              ]
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
-                                      "required": ["uid", "name", "icon", "linkType"],
+                                      "required": ["uid", "name", "icon", "linkType", "deviceType"],
                                       "additionalProperties": false
                                     },
                                     {
@@ -48776,6 +48793,17 @@
                             "type": "string",
                             "enum": ["unknown", "wired", "wifi", "virtual"]
                           },
+                          "deviceType": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": ["access-point", "server", "mini-pc", "nas", "ups"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "state": {
                             "type": "string",
                             "enum": ["online", "offline", "stale", "unknown"]
@@ -48799,7 +48827,8 @@
                                 "presence",
                                 "address-shared",
                                 "address-mismatch",
-                                "mac-shared"
+                                "mac-shared",
+                                "access-point-disagrees"
                               ]
                             }
                           },
@@ -48987,6 +49016,36 @@
                               }
                             ]
                           },
+                          "accessPoint": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "source": {
+                                    "type": "object",
+                                    "properties": {
+                                      "connectionId": {
+                                        "type": "number"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": ["connectionId", "name"],
+                                    "additionalProperties": false
+                                  },
+                                  "connected": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": ["source", "connected"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "peer": {
                             "anyOf": [
                               {
@@ -49120,6 +49179,7 @@
                           "icon",
                           "tags",
                           "linkType",
+                          "deviceType",
                           "state",
                           "stateBasis",
                           "conflicts",
@@ -49129,6 +49189,7 @@
                           "host",
                           "serviceCount",
                           "connection",
+                          "accessPoint",
                           "peer",
                           "attention",
                           "usage"
@@ -49426,6 +49487,17 @@
                       "type": "string",
                       "enum": ["unknown", "wired", "wifi", "virtual"]
                     },
+                    "deviceType": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": ["access-point", "server", "mini-pc", "nas", "ups"]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "state": {
                       "type": "string",
                       "enum": ["online", "offline", "stale", "unknown"]
@@ -49445,7 +49517,13 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": ["presence", "address-shared", "address-mismatch", "mac-shared"]
+                        "enum": [
+                          "presence",
+                          "address-shared",
+                          "address-mismatch",
+                          "mac-shared",
+                          "access-point-disagrees"
+                        ]
                       }
                     },
                     "addresses": {
@@ -49625,6 +49703,36 @@
                             "signalDbm",
                             "signalPercent"
                           ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "accessPoint": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "source": {
+                              "type": "object",
+                              "properties": {
+                                "connectionId": {
+                                  "type": "number"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["connectionId", "name"],
+                              "additionalProperties": false
+                            },
+                            "connected": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["source", "connected"],
                           "additionalProperties": false
                         },
                         {
@@ -49972,6 +50080,7 @@
                     "icon",
                     "tags",
                     "linkType",
+                    "deviceType",
                     "state",
                     "stateBasis",
                     "conflicts",
@@ -49981,6 +50090,7 @@
                     "host",
                     "serviceCount",
                     "connection",
+                    "accessPoint",
                     "peer",
                     "attention",
                     "usage",
@@ -50620,7 +50730,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["presence", "access-point", "connectivity"]
+              "enum": ["presence", "access-point", "connectivity", "incidents", "internet"]
             }
           },
           {
@@ -52182,7 +52292,8 @@
                               "access-point",
                               "subnet",
                               "vlan",
-                              "service"
+                              "service",
+                              "internet"
                             ]
                           },
                           "name": {
@@ -52231,6 +52342,28 @@
                           "icon": {
                             "type": "string"
                           },
+                          "deviceType": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": ["access-point", "server", "mini-pc", "nas", "ups"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "linkType": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": ["unknown", "wired", "wifi", "virtual"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "status": {
                             "anyOf": [
                               {
@@ -52250,7 +52383,8 @@
                                 "presence",
                                 "address-shared",
                                 "address-mismatch",
-                                "mac-shared"
+                                "mac-shared",
+                                "access-point-disagrees"
                               ]
                             }
                           },
@@ -52269,6 +52403,8 @@
                           "serviceId",
                           "accessPoints",
                           "icon",
+                          "deviceType",
+                          "linkType",
                           "status",
                           "conflicts",
                           "unregistered"
@@ -52302,7 +52438,8 @@
                               "member",
                               "part-of",
                               "depends-on",
-                              "linked-service"
+                              "linked-service",
+                              "internet"
                             ]
                           },
                           "origin": {
@@ -52489,6 +52626,7 @@
                               "part-of",
                               "depends-on",
                               "linked-service",
+                              "internet",
                               "access-point"
                             ]
                           },

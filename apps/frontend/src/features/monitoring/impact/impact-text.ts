@@ -9,6 +9,12 @@ export function nodeName(node: ImpactNode | undefined, key: string | null): stri
   return node?.name ?? '';
 }
 
+/**
+ * How a report names the monitor whose incident is being read, so that it is not offered as its
+ * own cause. The key, not `serviceId`, which probes and heartbeats do not have.
+ */
+export const ownCauseKey = (monitorId: number) => `monitor:${monitorId}`;
+
 export function nodePath(node: ImpactNode): string {
   if (node.serviceId !== null) return `/services/${node.serviceId}`;
   if (node.assetUid !== null) return `/inventory/assets/${node.assetUid}`;

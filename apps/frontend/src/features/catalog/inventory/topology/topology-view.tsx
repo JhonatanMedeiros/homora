@@ -4,14 +4,20 @@ import { Button } from '@homora/ui/button';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
 import { Loaded } from '../section';
-import { AddDependency, AddPhysicalLink, AddSegmentLink } from './add-link';
+import { AddDependency, AddInternetLink, AddPhysicalLink, AddSegmentLink } from './add-link';
 import { TopologyContent } from './topology-content';
 import { TopologyControls } from './topology-controls';
 import { useTopologyFilters } from './use-topology-filters';
 import { HEADING_ID } from './use-focus-heading';
 
 function Actions({ data, onOpenMap }: { data: Topology; onOpenMap: () => void }) {
-  if (data.view === 'physical') return <AddPhysicalLink />;
+  if (data.view === 'physical')
+    return (
+      <>
+        <AddPhysicalLink />
+        <AddInternetLink data={data} />
+      </>
+    );
   if (data.view === 'logical') return <AddSegmentLink data={data} />;
   return (
     <>

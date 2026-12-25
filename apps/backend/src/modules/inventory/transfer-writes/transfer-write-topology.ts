@@ -8,7 +8,7 @@ export function writeTopologyLinks(context: ImportContext, section: InventorySec
   for (const { assetUid, to, label } of section.links ?? []) {
     const input: TopologyLinkInput = {
       fromUid: local(context, assetUid),
-      to: { ...to, uid: local(context, to.uid) },
+      to: to.type === 'internet' ? to : { ...to, uid: local(context, to.uid) },
       label,
     };
     // Named by the record it starts from, which is what the report can point a person to.

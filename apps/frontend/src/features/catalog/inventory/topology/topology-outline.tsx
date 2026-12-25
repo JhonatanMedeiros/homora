@@ -13,13 +13,16 @@ export function TopologyOutline({
   view,
   items,
   internet,
+  internetState,
   selected,
   onSelect,
   onToggle,
 }: {
   view: Topology['view'];
   items: readonly Item[];
+  /** The internet standing apart, while nobody has said where it enters. */
   internet: InternetStatus | null;
+  internetState: string;
   selected: string | null;
   onSelect: (id: string) => void;
   onToggle: (id: string) => void;
@@ -46,6 +49,7 @@ export function TopologyOutline({
             {item.kind === 'node' ? (
               <NodeButton
                 item={item}
+                internetState={internetState}
                 selected={selected === item.node.id}
                 onSelect={onSelect}
                 className="w-full"

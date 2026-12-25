@@ -26,8 +26,8 @@ function Results({
   const filtered = filters.category !== undefined || filters.device !== undefined;
   return (
     <>
-      <SourceNotes sources={data.sources} />
-      <Density data={data} filtered={filtered} />
+      <SourceNotes sources={data.sources} category={filters.category} />
+      <Density data={data} category={filters.category} filtered={filtered} />
       <div className="flex min-w-0 flex-col gap-3">
         {data.entries.length === 0 ? (
           <p className="text-sm text-muted-foreground">

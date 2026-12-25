@@ -149,7 +149,11 @@ export function IncidentInvestigationDialog({
               <h3 id="investigation-impact" className="font-semibold">
                 {t('impact.incidentTitle')}
               </h3>
-              <FailureImpact incidentId={current.incidentId} onNavigate={onClose} />
+              <FailureImpact
+                incidentId={current.incidentId}
+                monitorId={current.monitorId}
+                onNavigate={onClose}
+              />
             </section>
             <section aria-labelledby="investigation-facts">
               <h3 id="investigation-facts" className="font-semibold">

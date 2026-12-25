@@ -22,18 +22,22 @@ function LinkEntry({
   link,
   from,
   to,
+  reversed = false,
 }: {
   link: TopologyLink;
   from: TopologyNode;
   to: TopologyNode;
+  /** Read from the internet's side, which names where it enters. */
+  reversed?: boolean;
 }) {
-  const sentence = linkText(link, to);
+  const other = reversed ? from : to;
+  const sentence = reversed ? t('topo.link.internetAt', { name: from.name }) : linkText(link, to);
   const removable = link.kind === 'depends-on' && from.serviceId !== null && to.serviceId !== null;
   return (
     <li className="flex flex-wrap items-start justify-between gap-2 border-l-2 pl-3">
       <div className="min-w-0">
         <p className="break-words">
-          <Link to={nodePath(to)} className="underline underline-offset-4">
+          <Link to={nodePath(other)} className="underline underline-offset-4">
             {sentence}
           </Link>
           {link.label && link.kind !== 'address' ? ` (${link.label})` : ''}
@@ -47,7 +51,11 @@ function LinkEntry({
         ))}
       </div>
       {link.linkId === null ? null : (
-        <EndLink linkId={link.linkId} link={`${from.name}: ${sentence}`} />
+        <EndLink
+          linkId={link.linkId}
+          // From the internet's side the sentence already names the equipment.
+          link={reversed ? sentence : `${from.name}: ${sentence}`}
+        />
       )}
       {removable ? <RemoveDependency from={from} to={to} /> : null}
     </li>
@@ -70,15 +78,20 @@ function AccessPoints({ node }: { node: TopologyNode }) {
   ));
 }
 
+const NO_ENTRIES: readonly TopologyLink[] = [];
+
 export function NodeEntry({
   node,
   links,
   incoming,
   nodes,
+  entries = NO_ENTRIES,
 }: {
   node: TopologyNode;
   /** Links that start at this node. */
   links: readonly TopologyLink[];
+  /** Where the internet enters, listed in its own entry so each can be ended from there. */
+  entries?: readonly TopologyLink[];
   /** The nodes whose links end here; each says the rest in its own entry. */
   incoming: readonly TopologyNode[];
   nodes: ReadonlyMap<string, TopologyNode>;
@@ -105,14 +118,17 @@ export function NodeEntry({
         </p>
       ) : null}
       <AccessPoints node={node} />
-      {links.length > 0 ? (
+      {links.length + entries.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {links.map((link) => (
             <LinkEntry key={link.id} link={link} from={node} to={nodes.get(link.to)!} />
           ))}
+          {entries.map((link) => (
+            <LinkEntry key={link.id} link={link} from={nodes.get(link.from)!} to={node} reversed />
+          ))}
         </ul>
       ) : null}
-      {incoming.length > 0 ? (
+      {entries.length === 0 && incoming.length > 0 ? (
         <details>
           <summary className="cursor-pointer text-sm text-muted-foreground pointer-coarse:py-3">
             {t('topo.incoming', { count: incoming.length })}

@@ -2,8 +2,8 @@
  * The appearance and later migrations, for upgrade tests that rebuild an older schema by undoing
  * the newer ones: the tables to drop and how many rows of the migration journal go with them.
  */
-export const LATER_MIGRATIONS = 10;
-/** The dates of links and hosting, the newest migration. */
+export const LATER_MIGRATIONS = 11;
+/** The dates of links and hosting. */
 export const UNDO_LINK_DATES = `
   ALTER TABLE inventory_devices DROP COLUMN host_since;
   ALTER TABLE inventory_monitor_links DROP COLUMN linked_at;

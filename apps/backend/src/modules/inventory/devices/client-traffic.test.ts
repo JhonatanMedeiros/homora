@@ -273,3 +273,21 @@ it('adds up a roaming client without reading each interval it left behind', () =
   ]);
   expect(most).toBe(1);
 });
+
+it('says what a ranked record is from its category, never from the default one', () => {
+  const record = asset();
+  read(0, [{ n: 1, down: 0 }]);
+  link(record);
+  read(1, [{ n: 1, down: 500 }]);
+  const categorise = (key: string) =>
+    db
+      .prepare(
+        `UPDATE inventory_assets
+         SET category_id = (SELECT id FROM inventory_categories WHERE key = ?) WHERE id = ?`,
+      )
+      .run(key, record);
+  categorise('server');
+  expect(ranking(2).items[0]!.device).toMatchObject({ deviceType: 'server' });
+  categorise('network');
+  expect(ranking(2).items[0]!.device).toMatchObject({ deviceType: null });
+});

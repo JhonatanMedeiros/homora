@@ -112,7 +112,7 @@ export function Legend() {
   );
 }
 
-/** What the references say, standing apart: no record or source says what connects to it. */
+/** What the references say, standing apart while nobody has said where the internet enters. */
 export function InternetNode({
   status,
   className,
@@ -147,6 +147,7 @@ type Props = {
   items: readonly Item[];
   extra: readonly TopologyLink[];
   internet: InternetStatus | null;
+  internetState: string;
   selected: string | null;
   /** Links on the way from the chosen node to the start of its tree. */
   hot: ReadonlySet<string>;
@@ -159,6 +160,7 @@ export function TopologyDiagram({
   items,
   extra,
   internet,
+  internetState,
   selected,
   hot,
   onSelect,
@@ -219,6 +221,7 @@ export function TopologyDiagram({
             <NodeButton
               key={item.id}
               item={item}
+              internetState={internetState}
               selected={selected === item.node.id}
               onSelect={onSelect}
               className="absolute"

@@ -22,7 +22,7 @@ export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode }
  * (`runbooks`); version 11 adds the physical inventory (`inventory`); version 12 names uploaded
  * icons by content (`upload-sha256:`); version 13 adds the periods records were out of use
  * (`inventory.stoppages`); version 14 adds network device profiles (`inventory.devices`); version 15
- * adds manual topology links (`inventory.links`).
+ * adds manual topology links (`inventory.links`), where the internet enters among them.
  * Older versions remain readable; version 1 groups go to the first page.
  */
 export const TRANSFER_VERSION = 9;

@@ -35,6 +35,7 @@ import { z } from 'zod';
 import { InventoryError } from '../errors.js';
 import { assetRow } from '../lookups.js';
 import { assetMonitors, type MonitorState, type MonitorStates } from '../monitor-links.js';
+import { accessPointReports, deviceTypes, type ReportedPoint } from './access-points.js';
 import { deviceUsage } from './device-usage.js';
 import { readSightings, sightingView, type HeldSighting } from './sighting-status.js';
 
@@ -171,7 +172,21 @@ function loadDevices(db: DatabaseSync, states: MonitorStates, now: number, where
     for (const mac of hardware) claim(macOwners, mac, id);
   }
   const peers = recordedPeers(db, names);
-  return { rows, names, recorded, held, monitorsOf, claims, addressOwners, macOwners, peers };
+  const points = accessPointReports(db, now);
+  const types = deviceTypes(db);
+  return {
+    rows,
+    names,
+    recorded,
+    held,
+    monitorsOf,
+    claims,
+    addressOwners,
+    macOwners,
+    peers,
+    points,
+    types,
+  };
 }
 type Loaded = ReturnType<typeof loadDevices>;
 
@@ -192,15 +207,27 @@ function addressMismatch(recorded: readonly Recorded[], current: readonly HeldSi
   });
 }
 
-function deviceState(sightings: readonly HeldSighting[], primary: Primary | undefined) {
-  const present = sightings.some((item) => item.status === 'current' && item.presence);
+function deviceState(
+  sightings: readonly HeldSighting[],
+  primary: Primary | undefined,
+  points: readonly ReportedPoint[],
+) {
+  // A controller that reports the access point as connected sees it, as a client's source does.
+  const present =
+    sightings.some((item) => item.status === 'current' && item.presence) ||
+    points.some((point) => point.connected);
+  const gone = points.some((point) => !point.connected);
   const measured = primary && !primary.stale && primary.status !== 'unknown' ? primary : null;
   let state: DeviceState = 'unknown';
   let basis: NetworkDevice['stateBasis'] = null;
-  // A source that sees it and a check that cannot reach it disagree, so neither is believed.
-  const contradicted = present && measured?.status === 'unavailable';
+  // A source that sees it and a check that cannot reach it disagree, so neither is believed; so do
+  // a controller that lost an access point and anything that still sees it.
+  const unreachable = present && measured?.status === 'unavailable';
+  const disputed = gone && (present || measured?.status === 'available');
+  const contradicted = unreachable || disputed;
   if (present && !contradicted) [state, basis] = ['online', 'source'];
-  else if (!present && measured)
+  else if (gone && !contradicted) [state, basis] = ['offline', 'source'];
+  else if (!present && !gone && measured)
     [state, basis] = [measured.status === 'available' ? 'online' : 'offline', 'monitor'];
   // Out of date is evidence that expired: a reading just taken is not, and one from a source
   // that stopped speaking is no evidence at all.
@@ -211,19 +238,27 @@ function deviceState(sightings: readonly HeldSighting[], primary: Primary | unde
         sightings.some((item) => item.status === 'expired')))
   )
     state = 'stale';
-  return { state, stateBasis: basis, contradicted };
+  return { state, stateBasis: basis, unreachable, disputed };
 }
 
-function lastSeen(sightings: readonly HeldSighting[], primary: Primary | undefined) {
+function lastSeen(
+  sightings: readonly HeldSighting[],
+  primary: Primary | undefined,
+  points: readonly ReportedPoint[],
+) {
   // Sightings are ordered by when they were last seen.
   let latest: HeldSighting | undefined;
   for (const item of sightings) if (item.status !== 'ended') latest = item;
-  const checked = primary?.checkedAt ? Date.parse(primary.checkedAt) : Number.NaN;
-  if (primary && checked > (latest?.lastSeenAt ?? 0))
-    return { at: checked, origin: 'monitor' as const, name: primary.name };
-  return latest
+  let seen = latest
     ? { at: latest.lastSeenAt, origin: 'source' as const, name: latest.source.name }
     : null;
+  for (const point of points)
+    if (point.connected && point.at > (seen?.at ?? 0))
+      seen = { at: point.at, origin: 'source', name: point.source.name };
+  const checked = primary?.checkedAt ? Date.parse(primary.checkedAt) : Number.NaN;
+  if (primary && checked > (seen?.at ?? 0))
+    return { at: checked, origin: 'monitor' as const, name: primary.name };
+  return seen;
 }
 
 /** The latest current reading that says how the device is connected; a cable and Wi-Fi may both. */
@@ -286,7 +321,10 @@ function summarize(loaded: Loaded, { profile, asset }: DeviceRow): NetworkDevice
   const open = sightings.filter((item) => item.status !== 'ended');
   const recorded = loaded.recorded.get(id) ?? [];
   const primary = loaded.monitorsOf.get(id);
-  const { state, stateBasis, contradicted } = deviceState(sightings, primary);
+  const points = loaded.points.get(id) ?? [];
+  const { state, stateBasis, unreachable, disputed } = deviceState(sightings, primary, points);
+  // The one that sees it speaks for it, as above.
+  const point = points.find((item) => item.connected) ?? points[0];
   const current = open.filter((item) => item.status === 'current');
 
   const addresses = unique(
@@ -322,7 +360,8 @@ function summarize(loaded: Loaded, { profile, asset }: DeviceRow): NetworkDevice
 
   const claimed = loaded.claims.get(id)!;
   const found: [DeviceConflict, boolean][] = [
-    ['presence', contradicted],
+    ['presence', unreachable],
+    ['access-point-disagrees', disputed],
     ['address-shared', claimed.addresses.some((key) => shared(loaded.addressOwners, key))],
     ['address-mismatch', addressMismatch(recorded, current)],
     ['mac-shared', claimed.hardware.some((mac) => shared(loaded.macOwners, mac))],
@@ -337,15 +376,17 @@ function summarize(loaded: Loaded, { profile, asset }: DeviceRow): NetworkDevice
     icon: profile.icon,
     tags: storedList(profile.tags),
     linkType: profile.linkType,
+    deviceType: loaded.types.get(id) ?? null,
     state,
     stateBasis,
     conflicts,
     addresses,
     macs,
-    lastSeen: lastSeen(sightings, primary),
+    lastSeen: lastSeen(sightings, primary, points),
     host: loaded.names.get(profile.hostId ?? 0) ?? null,
     serviceCount: loaded.monitorsOf.counts.get(id) ?? 0,
     connection,
+    accessPoint: point ? { source: point.source, connected: point.connected } : null,
     peer: loaded.peers.get(id) ?? null,
     attention: attentionOf(state, conflicts, connection),
   };

@@ -8,6 +8,14 @@ export const ptBR = {
   'netevents.density.hours': '{count} horas',
   'netevents.density.legend':
     'Vermelho marca um incidente. O sombreado marca o tempo que uma fonte não leu por completo.',
+  'netevents.density.labelIncidents':
+    '{count} incidentes no período, com {gaps} trechos que o Homora não conseguiu medir.',
+  'netevents.density.legend.incidents':
+    'Só os incidentes registrados são contados. O sombreado marca o tempo que o Homora não conseguiu medir.',
+  'netevents.density.legend.internet':
+    'Só os incidentes das referências de conectividade externas são contados. O sombreado marca o tempo que o Homora não conseguiu medi-las.',
+  'netevents.internetOnly':
+    'Incidentes das sondas marcadas hoje como referências de conectividade externas. Dizem o que o Homora alcançou de onde ele roda, não o que o provedor fez.',
   'netevents.density.filtered':
     'Só a categoria e o dispositivo escolhidos são contados: uma barra vazia pode não ser um período calmo.',
   'netevents.density.truncated':
@@ -26,6 +34,8 @@ export const ptBR = {
   'netevents.category.presence': 'Presença',
   'netevents.category.access-point': 'Trocas de Wi-Fi',
   'netevents.category.connectivity': 'Falhas',
+  'netevents.category.incidents': 'Incidentes',
+  'netevents.category.internet': 'Internet',
   'netevents.device': 'Dispositivo',
   'netevents.device.all': 'Todos os dispositivos',
   'netevents.loadError': 'Não foi possível ler os eventos.',

@@ -52,6 +52,8 @@ export function buildForest({ nodes, links }: Pick<Topology, 'nodes' | 'links'>)
     .filter((node) => joined.has(node.id))
     .sort(
       (a, b) =>
+        // Where the internet enters, when a person said so, is where its tree starts.
+        Number(b.kind === 'internet') - Number(a.kind === 'internet') ||
         Number(rests.has(a.id)) - Number(rests.has(b.id)) ||
         joined.get(b.id)!.length - joined.get(a.id)!.length,
     );

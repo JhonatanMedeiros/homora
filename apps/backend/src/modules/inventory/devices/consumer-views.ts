@@ -12,6 +12,7 @@ import {
 } from '@homora/db';
 import { TRAFFIC_LIMITS, TRAFFIC_VIEWS, type ConsumerPeriod } from '@homora/shared';
 import { listDeviceSources, type Collects } from './device-sources.js';
+import { deviceTypes } from './access-points.js';
 
 const sightings = inventoryDeviceSightings;
 const traffic = networkClientTraffic;
@@ -32,6 +33,7 @@ function reportsCounters(db: DatabaseSync, connectionId: number) {
 
 /** One entry per client of the source, named by what was last seen of it. */
 function measured(db: DatabaseSync, connectionId: number, from: number): Consumer[] {
+  const types = deviceTypes(db);
   return syncDatabase(db)
     .select({
       // A client leaves a sighting behind at every change, so they are added up here rather than
@@ -40,6 +42,7 @@ function measured(db: DatabaseSync, connectionId: number, from: number): Consume
       sightingId: sightings.id,
       hostname: sightings.hostname,
       mac: sightings.mac,
+      assetId: inventoryAssets.id,
       deviceUid: inventoryAssets.uid,
       deviceName: inventoryAssets.name,
       deviceIcon: inventoryDevices.icon,
@@ -65,6 +68,7 @@ function measured(db: DatabaseSync, connectionId: number, from: number): Consume
               name: row.deviceName,
               icon: row.deviceIcon ?? '',
               linkType: row.deviceLink ?? 'unknown',
+              deviceType: types.get(row.assetId!) ?? null,
             }
           : null,
       downloadBytes: row.downloadBytes,

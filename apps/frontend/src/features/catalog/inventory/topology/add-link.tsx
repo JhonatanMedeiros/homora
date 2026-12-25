@@ -1,4 +1,5 @@
-/** The forms that record a link: between records, into a segment, or naming an access point. */
+/** The forms that record a link: between records, from the internet, into a segment, or naming an
+ * access point. */
 import { dependencies, networkTopologyRoutes, type Topology } from '@homora/contracts';
 import type { TopologyLinkInput, TopologyNode } from '@homora/contracts';
 import { TOPOLOGY_MEDIA, type TopologyMedium } from '@homora/shared';
@@ -34,19 +35,23 @@ function useEquipmentOptions() {
 const note = (): FieldSpec => ({ name: 'label', label: t('topo.label'), maxLength: 120 });
 
 function AddDialog({
+  title = t('topo.add'),
+  description = t('topo.addHint'),
   fields,
   initial,
   submit,
 }: {
+  title?: string;
+  description?: string;
   fields: readonly FieldSpec[];
   initial: FieldValues;
   submit: (values: FieldValues) => Promise<unknown>;
 }) {
   return (
     <FormDialog
-      trigger={t('topo.add')}
-      title={t('topo.add')}
-      description={t('topo.addHint')}
+      trigger={title}
+      title={title}
+      description={description}
       size="default"
       fields={fields}
       initial={initial}
@@ -78,6 +83,24 @@ export function AddPhysicalLink() {
           to: { type: 'device', uid: values.to!, medium: values.medium as TopologyMedium },
           label: values.label!,
         })
+      }
+    />
+  );
+}
+
+/** Says where the internet enters; nothing reports it, so only a person can. */
+export function AddInternetLink({ data }: { data: Topology }) {
+  const taken = new Set(data.links.filter((link) => link.kind === 'internet').map((l) => l.from));
+  const held = new Set(data.nodes.filter((node) => taken.has(node.id)).map((node) => node.uid));
+  const equipment = useEquipmentOptions().filter((option) => !held.has(option.value));
+  return (
+    <AddDialog
+      title={t('topo.internet.add')}
+      description={t('topo.internet.addHint')}
+      fields={[select('from', t('topo.internet.at'), choose(equipment)), note()]}
+      initial={{ from: '', label: '' }}
+      submit={(values) =>
+        create({ fromUid: values.from!, to: { type: 'internet' }, label: values.label! })
       }
     />
   );

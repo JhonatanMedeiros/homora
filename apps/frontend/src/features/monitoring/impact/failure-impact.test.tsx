@@ -167,6 +167,30 @@ it('does not offer an incident as the cause of itself', async () => {
   expect(screen.queryByText('Failing dependency')).toBeNull();
 });
 
+it('does not offer the incident itself as a cause in the full report, probes included', async () => {
+  // A probe has no service id: it is recognised by the key every monitor has.
+  const self = { ...report.causes[0]!, id: 'dependency:monitor:2', key: 'monitor:2' };
+  body = {
+    ...report,
+    incidentId: 4,
+    causes: [{ ...self, kind: 'dependency' }, report.causes[0]!],
+  };
+  render(
+    <MemoryRouter>
+      <FailureImpact incidentId={4} monitorId={2} />
+    </MemoryRouter>,
+  );
+  expect(
+    await screen.findByText('Other failures may follow from this one (inferred).'),
+  ).toBeTruthy();
+  expect(screen.queryByText('Failing dependency')).toBeNull();
+  // The other cause is still offered as one, and the evidence of both stays.
+  expect(screen.getAllByText('Possible cause (inferred)')).toHaveLength(1);
+  expect(screen.getAllByText('2 things on it failed within minutes of each other.')).toHaveLength(
+    2,
+  );
+});
+
 const notice = () =>
   render(
     <MemoryRouter>

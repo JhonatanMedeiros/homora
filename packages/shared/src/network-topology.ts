@@ -14,6 +14,8 @@ export const TOPOLOGY_NODE_KINDS = [
   'subnet',
   'vlan',
   'service',
+  /** Drawn only once a person says where the internet enters; never worked out. */
+  'internet',
 ] as const;
 export type TopologyNodeKind = (typeof TOPOLOGY_NODE_KINDS)[number];
 
@@ -26,6 +28,8 @@ export const TOPOLOGY_LINK_KINDS = [
   'part-of',
   'depends-on',
   'linked-service',
+  /** The internet enters at the `from` record. */
+  'internet',
 ] as const;
 export type TopologyLinkKind = (typeof TOPOLOGY_LINK_KINDS)[number];
 

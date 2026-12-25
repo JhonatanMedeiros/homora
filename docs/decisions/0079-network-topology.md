@@ -22,10 +22,14 @@ of little use without Proxmox. Lines of an inventory diagram are a drawing and c
   person; `observed` is what a consented source reports; `derived` is a subnet Homora chose because
   a reported address falls in exactly one recorded range. An address in more than one is placed in
   none. A sighting without consent, or ended, draws nothing; an expired one is marked out of date.
-- **One new table**, `inventory_topology_links`, holds only what no existing record can: a link
-  between two pieces of equipment, membership of a subnet or VLAN, and which record a reported
-  access point is. Service dependencies and monitor links are added and removed where they already
-  live.
+- **One new table**, `inventory_topology_links`, holds only what no existing record can: a link between two pieces of equipment, membership of a subnet or VLAN, which record a reported
+  access point is, and which equipment the internet enters at. Service dependencies and monitor links
+  are added and removed where they already live.
+- **The internet entry is a person's statement.** No source or record says where the internet comes
+  in, so it is never inferred, from a WAN interface, an address or a name. Without it the internet
+  stands apart. With it, it is a manual link like any other: dashed, listed, ended and erased the
+  same way. Several pieces of equipment may each have one, as with two providers. It adds no state:
+  what the node shows still comes from the connectivity references.
 - **Validity is an interval.** A manual link starts when it is recorded and ending it keeps the
   interval. A new link never changes a closed one. The newest 2,000 ended links are kept, access
   point identifications included, and one added by mistake can be erased. Archiving a record ends
@@ -54,7 +58,8 @@ of little use without Proxmox. Lines of an inventory diagram are a drawing and c
 
 ## Portability
 
-A portable file carries the manual links in force (format version 15, only when there are any).
+A portable file carries the manual links in force, internet entries included (format version 15,
+only when there are any).
 Access point identifications and ended links stay in the installation. An import adds a link only
 when the same pair was never linked here, so importing a file again does not bring back one a person
 ended.
@@ -63,6 +68,6 @@ ended.
 
 The topology works with no integration, Proxmox or Docker. Wired clients have no observed link,
 because no adapter reads switch ports. The layout is automatic; positions cannot be arranged by
-hand, which inventory diagrams still allow. The migration adds one table and invents no link from
-existing data. An older release cannot open the migrated database or import a version 15 file. Real
+hand, which inventory diagrams still allow. The migrations add one table, and then rebuild it to add the internet entry, keeping every row
+and identifier. They invent no link from existing data. An older release cannot open the migrated database or import a version 15 file. Real
 networks and screen readers were not used to validate this.

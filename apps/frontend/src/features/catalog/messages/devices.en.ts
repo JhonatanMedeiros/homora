@@ -96,7 +96,13 @@ export const en = {
     'A source reports an address that differs from the recorded one or from another source.',
   'netdev.conflict.mac-shared':
     'Another device has the same MAC address. The records stay separate.',
+  'netdev.conflict.access-point-disagrees':
+    'A controller reports this access point as disconnected, but something else still sees it. The state stays unknown.',
   'netdev.conflicts': 'Review these differences',
+  'netdev.basis.connected': 'Access point connected, as reported by {source}.',
+  'netdev.basis.disconnected': 'Access point disconnected, as reported by {source}.',
+  'netdev.basis.disputed': 'What is known about this device disagrees, so nothing is concluded.',
+  'netdev.reportedBy': 'per {source}',
   'netdev.openInventory': 'Open in inventory',
   'netdev.gone': 'This device no longer exists.',
   'netdev.loadError': 'Devices could not be read.',

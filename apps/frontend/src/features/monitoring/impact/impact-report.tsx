@@ -4,16 +4,20 @@ import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
 import { ImpactCauseItem } from './impact-cause';
 import { ImpactEntries } from './impact-entries';
-import { gapText } from './impact-text';
+import { gapText, ownCauseKey } from './impact-text';
 
 export function ImpactReportView({
   report,
+  monitorId,
   onNavigate,
 }: {
   report: ImpactReport;
+  /** Whose incident the report explains, when it is one. */
+  monitorId?: number;
   onNavigate?: () => void;
 }) {
   const nodes = new Map(report.nodes.map((node) => [node.key, node]));
+  const own = monitorId === undefined ? null : ownCauseKey(monitorId);
   const quiet = report.incidentId === null && report.failing === 0;
   // Silence while Homora cannot measure, or has not looked lately, is not good news.
   const unsure = (['measurement-held', 'stale-checks', 'stale-references'] as const).some((gap) =>
@@ -26,7 +30,13 @@ export function ImpactReportView({
       {report.causes.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {report.causes.map((cause) => (
-            <ImpactCauseItem key={cause.id} cause={cause} nodes={nodes} onNavigate={onNavigate} />
+            <ImpactCauseItem
+              key={cause.id}
+              cause={cause}
+              nodes={nodes}
+              own={cause.key === own}
+              onNavigate={onNavigate}
+            />
           ))}
         </ul>
       )}

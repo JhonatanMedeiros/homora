@@ -1,11 +1,23 @@
-/** What limits the list: no source, collection off, or a source not read yet. */
+/**
+ * What limits the list: no source, collection off, or a source not read yet. Incidents come from
+ * Homora's monitoring, so under their filters sources limit nothing.
+ */
 import { Link } from 'react-router';
 import type { NetworkEventSource } from '@homora/contracts';
+import { isIncidentCategory, type NetworkEventCategory } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { formatShortDateTime, t } from '@/i18n';
 import { Section } from '../section';
+import { InternetNote } from './internet-note';
 
-export function SourceNotes({ sources }: { sources: readonly NetworkEventSource[] }) {
+export function SourceNotes({
+  sources,
+  category,
+}: {
+  sources: readonly NetworkEventSource[];
+  category?: NetworkEventCategory;
+}) {
+  if (isIncidentCategory(category)) return category === 'internet' ? <InternetNote /> : null;
   const consented = sources.filter((source) => source.consented);
   if (consented.length === 0) {
     const none = sources.length === 0;

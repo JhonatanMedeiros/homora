@@ -85,6 +85,11 @@ the inventory shows, never a second copy.
 A device can have an icon from the built-in set, tags, a connection type (wired, Wi-Fi or virtual), MAC addresses and a
 **host**. The host is something you confirm; Homora never guesses it. Open a device for its sheet.
 
+In the list, on the topology map and in **Top consumers**, the icon you chose comes first. Without one, Homora draws
+what the record says it is: an access point you identified in [Topology](#topology), or the **Server**, **Mini PC**,
+**NAS** or **UPS** category. Otherwise it draws the connection type you recorded. It does not guess from a name or a
+maker, and the **Networking equipment** category gives no icon, because every new device starts in it.
+
 Search by name, tag, address, MAC or host. The quick filters **All**, **Online**, **Wi-Fi**, **Wired** and
 **Attention** show how many devices each holds; **More filters** has state, connection type and source. A device needs
 **Attention** when it does not answer, has a difference to review or reports a signal of -70 dBm or weaker.
@@ -94,12 +99,19 @@ hours. On a phone it keeps the device, its rate and the 24-hour volume. **—** 
 Rates are averages of a five-minute block, not live. Rate and volume need individual collection and a source that
 counts per client, and include local traffic.
 
-| State             | What it rests on                                                                                                                                                                               |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Online**        | A connected source currently reports it as present, or its availability check answers.                                                                                                         |
-| **Not answering** | Its availability check does not answer and no source says it is there.                                                                                                                         |
-| **Out of date**   | The last evidence is no longer current. That does not mean the device is off.                                                                                                                  |
-| **Unknown**       | Nothing shows whether it is on: nothing observes it, a source only lists it (an address lease, for example) or had its collection turned off, or a source and the availability check disagree. |
+| State             | What it rests on                                                                                                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Online**        | A connected source currently reports it as present, its availability check answers, or a controller reports the access point you identified it as connected.                                             |
+| **Not answering** | Its availability check does not answer and no source says it is there, or a controller reports its access point disconnected and nothing else sees it.                                                   |
+| **Out of date**   | The last evidence is no longer current. That does not mean the device is off.                                                                                                                            |
+| **Unknown**       | Nothing shows whether it is on: nothing observes it, a source only lists it (an address lease, for example) or had its collection turned off, or what says it is there and what says it is not disagree. |
+
+**Access points.** A controller reports its access points, not which of your records each one is. Once you say so in
+[Topology](#topology) with **Which device is it?**, that record is **Online** or **Not answering** as the controller
+reports it, and the list shows **per** and the name of the connection. This needs individual collection on. A reading
+that is old, failed or does not list the access point says nothing, and the record falls back to what else is known. If
+the controller reports it disconnected while a source or its availability check still sees it, the state is **Unknown**
+and the difference is listed for you to review.
 
 Records are never merged or linked because an address, a name or a MAC address matches. The same address in two networks
 belongs to two devices, a device keeps its notes when its address changes, and a private or random MAC address is marked
@@ -185,10 +197,14 @@ then lists incidents only.
 
 Entries are grouped by day and hour. **When it happened** shows how they spread over the period: red marks an
 incident, and shading marks time a source did not fully read. With a category or device filter, the bars count only
-what matches it, as the list does.
+what matches it, as the list does. Under **Incidents** and **Internet** they count incidents alone, and the shading
+marks time Homora could not measure.
 
-Filter by period (24 hours, 7 or 30 days), category and device. A device filter shows the changes of
-that device and the incidents of the probes linked to it. An incident entry opens its updates and
+Filter by period (24 hours, 7 or 30 days), category and device. **Incidents** shows the incidents Homora recorded,
+with the times it could not measure. **Internet** narrows that to the probes marked today as
+[external connectivity references](services-and-monitoring.md#when-homora-itself-is-offline), at a public address; if
+none is, the screen says so. Both leave out what network sources saw. A device filter shows the changes of that device
+and the incidents of the probes linked to it. An incident entry opens its updates and
 investigation, like on the service page.
 
 Read it with these limits in mind:
@@ -227,8 +243,10 @@ neither is confirmed.
 
 **Map** draws each group as a tree, with the router on the left and what hangs from it to the right; on a phone it is
 an indented outline. A link you added is a dashed line, a subnet worked out from an address is dotted, a conflict is
-red, and the rest are solid. **Internet** stands apart, because no record or source says which equipment connects to
-it. If the connectivity references cannot be read, it stays on the map as unknown. Items without a link are listed under the drawing. In a large network, the many items under one node fold into a
+red, and the rest are solid. **Internet** stands apart until you say which equipment it enters at: use **Add internet entry**
+in the physical view. That is a link you added, dashed on the map, listed in **List** and ended or erased like the
+others. Nothing detects or checks it, and you can record more than one, for two providers for example. The state the
+node shows still comes from the connectivity references; if they cannot be read, it stays on the map as unknown. Items without a link are listed under the drawing. In a large network, the many items under one node fold into a
 group such as **40 items**; select it to show them. Items that do not answer or need review stay outside the group.
 
 Select a node to see everything recorded about it under the drawing, with the way to its record. **Map** and
@@ -238,7 +256,8 @@ address, not since when you said which record or subnet that is), ends links and
 narrows both. The map draws at most 150 boxes, though a group you open always shows at least eight of its
 members; the rest are counted in it. A network that does not fit even folded is listed until you narrow it.
 
-To add one, use **Add link** (physical and logical) or **Add dependency** (services). For an access
+To add one, use **Add link** (physical and logical), **Add internet entry** (physical) or **Add dependency**
+(services). For an access
 point a source reports, **Which device is it?** joins it to your record; editing the connection ends
 that. **End link** keeps the link in **Ended links** with the time it held, as do the access point
 answers that ended; **Erase** removes one added by mistake.

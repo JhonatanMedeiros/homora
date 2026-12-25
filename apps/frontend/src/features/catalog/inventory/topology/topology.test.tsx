@@ -20,6 +20,8 @@ const node = (id: string, name: string, more: Partial<TopologyNode> = {}): Topol
   serviceId: null,
   accessPoints: [],
   icon: '',
+  deviceType: null,
+  linkType: null,
   status: null,
   conflicts: [],
   unregistered: 0,
@@ -102,6 +104,16 @@ const physical: Topology = {
 
 const empty: Topology = { ...physical, nodes: [], links: [], ended: [], sources: [] };
 
+/** The same network once a person said the internet enters at the switch. */
+const entered: Topology = {
+  ...physical,
+  nodes: [...physical.nodes, node('internet', 'Internet', { kind: 'internet', uid: null })],
+  links: [
+    ...physical.links,
+    link('switch', 'internet', { kind: 'internet', label: 'ONT port', linkId: 11 }),
+  ],
+};
+
 function serve(answers: Partial<Record<Topology['view'], Topology | null>>) {
   const writes: { path: string; method: string; body: unknown }[] = [];
   vi.stubGlobal(
@@ -176,6 +188,29 @@ describe('the topology view', () => {
     expect(screen.getByText(/is out of date\. That reading did not cover/u)).toBeTruthy();
   });
 
+  it('draws a node with what its record says it is, or else how it connects', async () => {
+    serve({
+      physical: {
+        ...physical,
+        nodes: physical.nodes.map((item) =>
+          item.id === 'desk'
+            ? { ...item, deviceType: 'mini-pc', linkType: 'wired' }
+            : item.id === 'phone'
+              ? { ...item, linkType: 'wifi' }
+              : item,
+        ),
+      },
+    });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    const drawn = (name: RegExp) =>
+      within(map).getByRole('button', { name }).querySelector('svg')!.getAttribute('class');
+    expect(drawn(/^Desk/u)).toMatch(/lucide-pc-case/u);
+    expect(drawn(/^Phone/u)).toMatch(/lucide-wifi/u);
+    // Nothing said about it: the icon of its kind of node.
+    expect(drawn(/^Switch/u)).toMatch(/lucide-server/u);
+  });
+
   it('keeps the internet on the map when the references cannot be read', async () => {
     // Nothing answers the connectivity references here.
     serve({ physical });
@@ -184,6 +219,77 @@ describe('the topology view', () => {
     const internet = await within(map).findByRole('link', { name: /Internet/u });
     expect(internet.textContent).toMatch(/Unknown/u);
     expect(screen.getByRole('alert').textContent).toMatch(/could not be read/u);
+  });
+
+  it('starts the tree at the internet once a person said where it enters', async () => {
+    serve({ physical: entered });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    const internet = within(map).getByRole('button', { name: /^Internet/u });
+    // Drawn once, as a node of the tree, and no longer standing apart.
+    expect(within(map).queryByRole('link', { name: /Internet/u })).toBeNull();
+    expect(screen.queryByText(/The internet stands apart/u)).toBeNull();
+    await waitFor(() => expect(internet.textContent).toBe('InternetUnknown'));
+    const entry = within(map).getByRole('button', { name: /^Switch/u });
+    expect(entry.textContent).toMatch(/Internet enters here.*Link added by you/u);
+    expect(map.querySelectorAll('path[stroke-dasharray="7 5"]')).toHaveLength(2);
+    fireEvent.click(internet);
+    const detail = screen.getByRole('region', { name: 'Details of Internet' });
+    expect(within(detail).getByRole('link', { name: 'Enters at Switch' })).toBeTruthy();
+    expect(
+      within(detail).getByRole('button', { name: 'End the link: Enters at Switch' }),
+    ).toBeTruthy();
+  });
+
+  it('does not call the internet apart when a search only hides where it enters', async () => {
+    serve({ physical: entered });
+    show('/network/topology?q=Phone');
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    expect(within(map).queryByRole('link', { name: /Internet/u })).toBeNull();
+    expect(within(map).queryByRole('button', { name: /^Internet/u })).toBeNull();
+    expect(screen.queryByText(/The internet stands apart/u)).toBeNull();
+  });
+
+  it('records and ends where the internet enters from the list form', async () => {
+    const answers = { physical };
+    const writes = serve(answers);
+    show('/network/topology?as=list');
+    fireEvent.click(await screen.findByRole('button', { name: 'Add internet entry' }));
+    const form = await screen.findByRole('form', { name: 'Add internet entry' });
+    const add = within(form).getByRole<HTMLButtonElement>('button', { name: 'Add' });
+    // Nothing is assumed: the person has to choose the equipment.
+    expect(add.disabled).toBe(true);
+    fireEvent.keyDown(within(form).getByRole('combobox'), { key: 'ArrowDown' });
+    fireEvent.keyDown(await screen.findByRole('option', { name: 'Switch' }), { key: 'Enter' });
+    await waitFor(() => expect(add.disabled).toBe(false));
+    answers.physical = entered;
+    fireEvent.click(add);
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toMatchObject({
+      path: '/api/inventory/topology/links',
+      body: { fromUid: 'uid-switch', to: { type: 'internet' }, label: '' },
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // Each side of the link says it, and either can end it.
+    expect(await screen.findByRole('link', { name: 'The internet enters here' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Enters at Switch' })).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'End the link: Switch: The internet enters here' }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'End link' }));
+    await waitFor(() => expect(writes).toHaveLength(2));
+    expect(writes[1]).toMatchObject({ path: '/api/inventory/topology/links/11/end' });
+  });
+
+  it('does not offer equipment the internet already enters at, in Portuguese too', async () => {
+    setLocale('pt-BR');
+    serve({ physical: entered });
+    show('/network/topology?as=list');
+    fireEvent.click(await screen.findByRole('button', { name: 'Informar entrada da internet' }));
+    const form = await screen.findByRole('form', { name: 'Informar entrada da internet' });
+    fireEvent.keyDown(within(form).getByRole('combobox'), { key: 'ArrowDown' });
+    expect(await screen.findByRole('option', { name: 'Desk' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: 'Switch' })).toBeNull();
   });
 
   it('brings the detail into view when a node is chosen, not at every refresh', async () => {

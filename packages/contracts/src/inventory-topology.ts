@@ -6,6 +6,8 @@ import { z } from 'zod';
 import {
   DEVICE_BANDS,
   DEVICE_CONFLICTS,
+  DEVICE_LINK_TYPES,
+  DEVICE_TYPES,
   INVENTORY_LIMITS,
   TOPOLOGY_CONFIRMATIONS,
   TOPOLOGY_CONFLICTS,
@@ -47,6 +49,9 @@ export const topologyNodeSchema = z.object({
     }),
   ),
   icon: z.string(),
+  /** What the record says it is, and how its network device connects; null without either. */
+  deviceType: z.enum(DEVICE_TYPES).nullable(),
+  linkType: z.enum(DEVICE_LINK_TYPES).nullable(),
   status: z.enum(TOPOLOGY_NODE_STATUSES).nullable(),
   /** Disagreements the device view already reports about this record. */
   conflicts: z.array(z.enum(DEVICE_CONFLICTS)),
@@ -126,7 +131,10 @@ export type Topology = z.output<typeof topologySchema>;
 
 const label = shortText.default('');
 
-/** A manual link from a record; `access-point` says the record is that access point. */
+/**
+ * A manual link from a record; `access-point` says the record is that access point, and `internet`
+ * that the internet enters there.
+ */
 export const topologyLinkInput = z.strictObject({
   fromUid: inventoryUid,
   to: z.discriminatedUnion('type', [
@@ -142,6 +150,7 @@ export const topologyLinkInput = z.strictObject({
       connectionId: z.number().int().positive(),
       key: z.string().min(1).max(INVENTORY_LIMITS.identifier),
     }),
+    z.strictObject({ type: z.literal('internet') }),
   ]),
   label,
 });

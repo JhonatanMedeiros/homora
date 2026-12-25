@@ -23,7 +23,12 @@ export function TopologyContent({ data, filters }: { data: Topology; filters: To
           {filters.display === 'list' ? (
             <TopologyList data={shown} />
           ) : (
-            <TopologyMap data={shown} searching={filters.search.trim() !== ''} />
+            <TopologyMap
+              data={shown}
+              searching={filters.search.trim() !== ''}
+              // A search may leave the link out of what is shown; it is recorded all the same.
+              entered={data.links.some((link) => link.kind === 'internet')}
+            />
           )}
         </>
       )}

@@ -24,11 +24,13 @@ import {
 import {
   NETWORK_EVENT_KINDS,
   NETWORK_EVENT_LIMITS,
+  isIncidentCategory,
   NETWORK_READ_FAILURES,
   type NetworkEventCategory,
   type NetworkEventKind,
   type NetworkEventPeriod,
 } from '@homora/shared';
+import { connectivityReferences } from '../../devices/index.js';
 import { incidentsBetween, measurementFailuresBetween } from '../../monitoring/index.js';
 import { InventoryError } from '../errors.js';
 import { assetRow } from '../lookups.js';
@@ -54,6 +56,8 @@ const KINDS: Record<NetworkEventCategory, NetworkEventKind[]> = {
   presence: ['connected', 'left', 'intermittent'],
   'access-point': ['roamed'],
   connectivity: ['ap-offline', 'ap-online', 'ap-intermittent'],
+  incidents: [],
+  internet: [],
 };
 
 /**
@@ -254,15 +258,12 @@ function sourceHistory(db: DatabaseSync, collects: Collects, now: number, from: 
   return { listed, gaps };
 }
 
-/** The monitor's incidents and measurement failures, of one record's probes when filtered. */
-function monitoring(
-  db: DatabaseSync,
-  from: number,
-  to: number,
-  assetId: number | null,
-  limit: number,
-): NetworkEventEntry[] {
-  const monitorIds =
+/**
+ * The monitors a filter leaves, null for all of them: those of one record, the references marked
+ * today as outside the network, or both.
+ */
+function chosenMonitors(db: DatabaseSync, assetId: number | null, external: boolean) {
+  const linked =
     assetId === null
       ? null
       : syncDatabase(db)
@@ -271,6 +272,21 @@ function monitoring(
           .where(eq(inventoryMonitorLinks.assetId, assetId))
           .all()
           .map((row) => row.id);
+  if (!external) return linked;
+  const references = connectivityReferences(db).flatMap(({ monitor, kind }) =>
+    kind === 'external' ? [monitor.id] : [],
+  );
+  return linked ? references.filter((id) => linked.includes(id)) : references;
+}
+
+/** The monitor's incidents and measurement failures. */
+function monitoring(
+  db: DatabaseSync,
+  from: number,
+  to: number,
+  monitorIds: number[] | null,
+  limit: number,
+): NetworkEventEntry[] {
   if (monitorIds?.length === 0) return [];
   return [
     ...incidentsBetween(db, from, to, monitorIds, limit).map(
@@ -331,12 +347,16 @@ export function listNetworkEvents(
   const assetId = query.device ? deviceId(db, query.device) : null;
   const one = query.limit + 1;
   const history = sourceHistory(db, collects, now, from);
+  const { category } = query;
+  const monitored =
+    category === undefined || category === 'connectivity' || isIncidentCategory(category);
   const entries: NetworkEventEntry[] = [
-    ...changes(db, now, from, { category: query.category, assetId }, one),
-    // A gap qualifies whatever is, or is not, listed around it, so no filter hides one.
-    ...history.gaps,
-    ...(query.category === undefined || query.category === 'connectivity'
-      ? monitoring(db, from, now, assetId, one)
+    ...changes(db, now, from, { category, assetId }, one),
+    // A gap of a source qualifies what sources report, so no filter of theirs hides one. Incidents
+    // do not come from sources: their gaps are the measurement failures listed with them.
+    ...(isIncidentCategory(category) ? [] : history.gaps),
+    ...(monitored
+      ? monitoring(db, from, now, chosenMonitors(db, assetId, category === 'internet'), one)
       : []),
   ];
   entries.sort((a, b) => positionOf(b) - positionOf(a) || a.id.localeCompare(b.id));

@@ -99,7 +99,14 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Uma fonte informa um endereço diferente do registrado ou do informado por outra fonte.',
   'netdev.conflict.mac-shared':
     'Outro dispositivo tem o mesmo endereço MAC. Os cadastros continuam separados.',
+  'netdev.conflict.access-point-disagrees':
+    'Um controlador informa este ponto de acesso como desconectado, mas algo ainda o vê. O estado fica desconhecido.',
   'netdev.conflicts': 'Revise estas diferenças',
+  'netdev.basis.connected': 'Ponto de acesso conectado, segundo {source}.',
+  'netdev.basis.disconnected': 'Ponto de acesso desconectado, segundo {source}.',
+  'netdev.basis.disputed':
+    'O que se sabe sobre este dispositivo não coincide, por isso nada é concluído.',
+  'netdev.reportedBy': 'segundo {source}',
   'netdev.openInventory': 'Abrir no inventário',
   'netdev.gone': 'Este dispositivo não existe mais.',
   'netdev.loadError': 'Não foi possível ler os dispositivos.',

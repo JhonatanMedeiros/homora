@@ -1,6 +1,6 @@
 /**
- * What is joined to what: links a person recorded, the host of a device, and the access point a
- * consented source currently puts a wireless client on. Nothing here is inferred from an address,
+ * What is joined to what: links a person recorded (where the internet enters included), the host of
+ * a device, and the access point a consented source currently puts a wireless client on. Nothing here is inferred from an address,
  * a name or an absence.
  */
 import type { DatabaseSync } from 'node:sqlite';
@@ -14,7 +14,7 @@ import {
   type DeviceSummaryRow,
   type HeldSighting,
 } from '../devices/index.js';
-import { assetNode, bare, markLink, type Assets, type Graph } from './graph.js';
+import { assetNode, bare, INTERNET_NODE_ID, markLink, type Assets, type Graph } from './graph.js';
 import type { LinkRow } from './links.js';
 
 const apStatus: Record<AccessPointState, TopologyNodeStatus> = {
@@ -132,16 +132,23 @@ export function physicalView(
   for (const item of summaries) node(item.assetId);
   const places = placeAccessPoints(graph, db, assets, devices, rows, now);
 
+  const internet = () =>
+    graph.node(INTERNET_NODE_ID, () => ({
+      ...bare,
+      accessPoints: [],
+      kind: 'internet',
+      name: 'Internet',
+    }));
   for (const row of rows) {
-    if (row.peerAssetId === null) continue;
+    if (row.peerAssetId === null && !row.internet) continue;
     const from = node(row.assetId);
-    const to = node(row.peerAssetId);
+    const to = from && (row.internet ? internet() : node(row.peerAssetId!));
     if (from && to)
       graph.link({
         id: `manual:${row.id}`,
         from: from.id,
         to: to.id,
-        kind: row.medium!,
+        kind: row.internet ? 'internet' : row.medium!,
         origin: 'manual-link',
         confirmation: 'confirmed',
         since: row.createdAt,

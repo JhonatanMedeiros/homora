@@ -6,6 +6,7 @@ import { nodeFacts } from './node-facts';
 import type { TopologyNode } from '@homora/contracts';
 import { ServiceIcon } from '@/components/service-icon';
 import { t } from '@/i18n';
+import { DeviceGlyph } from '../devices/index';
 import type { GroupItem, NodeItem } from './tree';
 
 const BY_KIND = {
@@ -15,17 +16,20 @@ const BY_KIND = {
   subnet: Network,
   vlan: Layers,
   service: Globe,
+  internet: Globe,
 };
 
+/** A record nobody said anything about keeps the icon of its kind of node. */
+function Fallback({ node: { kind, deviceType, linkType } }: { node: TopologyNode }) {
+  if (deviceType || linkType) return <DeviceGlyph type={deviceType} link={linkType ?? 'unknown'} />;
+  const Glyph = BY_KIND[kind];
+  return <Glyph aria-hidden="true" />;
+}
+
 export function NodeIcon({ node }: { node: TopologyNode }) {
-  const Fallback = BY_KIND[node.kind];
   return (
     <span className="grid size-6 shrink-0 place-items-center [&_img]:size-5 [&_svg]:size-4">
-      {node.icon ? (
-        <ServiceIcon icon={node.icon} name={node.name} />
-      ) : (
-        <Fallback aria-hidden="true" />
-      )}
+      {node.icon ? <ServiceIcon icon={node.icon} name={node.name} /> : <Fallback node={node} />}
     </span>
   );
 }
@@ -43,12 +47,15 @@ const BOX =
 
 export function NodeButton({
   item,
+  internetState,
   selected,
   onSelect,
   className,
   style,
 }: {
   item: NodeItem;
+  /** What the references answer, for the internet node: it has no record to take a state from. */
+  internetState?: string;
   selected: boolean;
   onSelect: (id: string) => void;
   className?: string;
@@ -69,7 +76,9 @@ export function NodeButton({
       <NodeIcon node={node} />
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
         <span className="truncate font-medium">{node.name}</span>
-        <span className="truncate text-xs text-muted-foreground">{nodeFacts(item)}</span>
+        <span className="truncate text-xs text-muted-foreground">
+          {node.kind === 'internet' ? internetState : nodeFacts(item)}
+        </span>
       </span>
       {link?.origin === 'manual-link' ? (
         <span className="sr-only">{t('topo.addedByYou')}</span>

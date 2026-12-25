@@ -1,8 +1,10 @@
 /**
  * How many entries fall in each stretch of the period. A stretch without readings is shaded, so
- * that an empty bar there is not read as a quiet time.
+ * that an empty bar there is not read as a quiet time. Under a filter of incidents, only they are
+ * counted and the shading is the time Homora could not measure.
  */
-import type { NetworkEvents } from '@homora/contracts';
+import type { NetworkEventEntry, NetworkEvents } from '@homora/contracts';
+import { isIncidentCategory, type NetworkEventCategory } from '@homora/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@homora/ui/card';
 import { cn } from '@homora/ui/lib/utils';
 import { formatNumber, formatShortDateTime, t } from '@/i18n';
@@ -10,7 +12,13 @@ import { timeOf } from './entry-time';
 
 const BARS = 48;
 
-function buckets({ entries, from, to }: NetworkEvents) {
+/** When an entry says something could not be known; null for the others. */
+function unknownSpan(entry: NetworkEventEntry, incidentsOnly: boolean, to: number) {
+  if (entry.type !== (incidentsOnly ? 'measurement' : 'gap')) return null;
+  return { from: entry.at, until: entry.until ?? to };
+}
+
+function buckets({ entries, from, to }: NetworkEvents, incidentsOnly: boolean) {
   const width = (to - from) / BARS;
   const oldest = entries.length > 0 ? Math.min(...entries.map((entry) => timeOf(entry))) : from;
   return Array.from({ length: BARS }, (_, index) => {
@@ -18,7 +26,7 @@ function buckets({ entries, from, to }: NetworkEvents) {
     const end = start + width;
     const inside = entries.filter(
       (entry) =>
-        entry.type !== 'gap' &&
+        (incidentsOnly ? entry.type === 'incident' : entry.type !== 'gap') &&
         timeOf(entry) >= start &&
         (timeOf(entry) < end || index === BARS - 1),
     );
@@ -27,18 +35,35 @@ function buckets({ entries, from, to }: NetworkEvents) {
       end,
       count: inside.length,
       failing: inside.some((entry) => entry.type === 'incident'),
-      unread: entries.some(
-        (entry) => entry.type === 'gap' && entry.at < end && (entry.until ?? to) > start,
-      ),
+      unread: entries.some((entry) => {
+        const span = unknownSpan(entry, incidentsOnly, to);
+        return span !== null && span.from < end && span.until > start;
+      }),
       // With a shortened list, what is older than it was not counted at all.
       oldest,
     };
   });
 }
 
+function legendText(category: NetworkEventCategory | undefined) {
+  if (category === 'internet') return t('netevents.density.legend.internet');
+  return t(
+    category === 'incidents' ? 'netevents.density.legend.incidents' : 'netevents.density.legend',
+  );
+}
+
 /** `filtered` says the bars count only what the list below shows. */
-export function Density({ data, filtered }: { data: NetworkEvents; filtered: boolean }) {
-  const bars = buckets(data);
+export function Density({
+  data,
+  category,
+  filtered,
+}: {
+  data: NetworkEvents;
+  category?: NetworkEventCategory;
+  filtered: boolean;
+}) {
+  const incidentsOnly = isIncidentCategory(category);
+  const bars = buckets(data, incidentsOnly);
   const max = Math.max(1, ...bars.map((bar) => bar.count));
   const total = bars.reduce((sum, bar) => sum + bar.count, 0);
   const minutes = (data.to - data.from) / BARS / 60_000;
@@ -59,10 +84,12 @@ export function Density({ data, filtered }: { data: NetworkEvents; filtered: boo
         <div
           role="img"
           aria-label={[
-            t('netevents.density.label', {
+            t(incidentsOnly ? 'netevents.density.labelIncidents' : 'netevents.density.label', {
               count: total,
-              gaps: data.entries.filter((entry) => entry.type === 'gap').length,
+              gaps: data.entries.filter((entry) => unknownSpan(entry, incidentsOnly, data.to))
+                .length,
             }),
+            incidentsOnly ? legendText(category) : '',
             filtered ? t('netevents.density.filtered') : '',
           ]
             .filter(Boolean)
@@ -105,7 +132,7 @@ export function Density({ data, filtered }: { data: NetworkEvents; filtered: boo
         <p className="text-xs text-muted-foreground">
           {[
             t('netevents.density.each', { step }),
-            t('netevents.density.legend'),
+            legendText(category),
             filtered ? t('netevents.density.filtered') : '',
             data.truncated ? t('netevents.density.truncated') : '',
           ]

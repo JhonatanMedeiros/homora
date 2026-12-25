@@ -9,11 +9,13 @@ import { ImpactReportView } from './impact-report';
 type Props = {
   /** One recorded incident; without it, what is failing now. */
   incidentId?: number;
+  /** Whose incident that is: it cannot be offered as the cause of itself. */
+  monitorId?: number;
   onNavigate?: () => void;
 };
 
 /** Likely causes of the failures with their evidence, and what they reach. */
-export function FailureImpact({ incidentId, onNavigate }: Props) {
+export function FailureImpact({ incidentId, monitorId, onNavigate }: Props) {
   const { data, isError, refetch } = useApiQuery(
     networkImpactRoutes.get,
     { query: incidentId === undefined ? {} : { incident: String(incidentId) } },
@@ -22,7 +24,9 @@ export function FailureImpact({ incidentId, onNavigate }: Props) {
   return (
     <>
       {isError && <LoadErrorAlert message={t('impact.failed')} onRetry={() => void refetch()} />}
-      {data ? <ImpactReportView report={data} onNavigate={onNavigate} /> : null}
+      {data ? (
+        <ImpactReportView report={data} monitorId={monitorId} onNavigate={onNavigate} />
+      ) : null}
       {!data && !isError && (
         <LoadingRegion label={t('impact.loading')}>
           <Skeleton className="h-16 w-full" />

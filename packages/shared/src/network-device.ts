@@ -4,6 +4,19 @@
 export const DEVICE_LINK_TYPES = ['unknown', 'wired', 'wifi', 'virtual'] as const;
 export type DeviceLinkType = (typeof DEVICE_LINK_TYPES)[number];
 
+/**
+ * What the record says a thing is, for the icon it gets when nobody chose one. The starter
+ * category `network` is left out: every new device starts in it, so it says nothing.
+ */
+export const DEVICE_TYPES = ['access-point', 'server', 'mini-pc', 'nas', 'ups'] as const;
+export type DeviceType = (typeof DEVICE_TYPES)[number];
+
+export const recordedDeviceType = (
+  category: string | null,
+  accessPoint: boolean,
+): DeviceType | null =>
+  accessPoint ? 'access-point' : (DEVICE_TYPES.find((type) => type === category) ?? null);
+
 /** `stale` had evidence that is no longer current; `unknown` never had any. */
 export const DEVICE_STATES = ['online', 'offline', 'stale', 'unknown'] as const;
 export type DeviceState = (typeof DEVICE_STATES)[number];
@@ -14,6 +27,8 @@ export const DEVICE_CONFLICTS = [
   'address-shared',
   'address-mismatch',
   'mac-shared',
+  // A controller reports the access point as disconnected while something else sees it.
+  'access-point-disagrees',
 ] as const;
 export type DeviceConflict = (typeof DEVICE_CONFLICTS)[number];
 

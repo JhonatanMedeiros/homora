@@ -74,6 +74,57 @@ it('filters incidents by category and by the probes of a device', async () => {
   expect(own.devices).toEqual([{ uid: device, name: 'Synthetic NAS' }]);
 });
 
+const listedKinds = async (query: string) =>
+  (await events(query)).entries.map((entry) =>
+    entry.type === 'incident' ? entry.incident.serviceId : entry.type,
+  );
+
+it('lists only incidents, or only those of external references, without source gaps', async () => {
+  const { nas, other } = await fill();
+  const probe = (name: string, url: string) =>
+    Number(
+      lab.sqlite
+        .prepare(
+          `INSERT INTO monitors(name,check_type,check_url,connectivity_reference)
+           VALUES(?,'http',?,1) RETURNING id`,
+        )
+        .get(name, url)!.id,
+    );
+  const outside = probe('Outside', 'https://reference.example.com');
+  const router = probe('Router page', 'http://192.168.77.1');
+  const now = Date.now();
+  const incident = lab.sqlite.prepare(
+    'INSERT INTO service_incidents(service_id,started_at,ended_at,reason,origin) VALUES(?,?,?,?,?)',
+  );
+  incident.run(outside, now - 4 * HOUR, now - 4 * HOUR + 60_000, 'no-response', 'automatic');
+  incident.run(router, now - 5 * HOUR, now - 5 * HOUR + 60_000, 'no-response', 'automatic');
+  // A consented source with a stretch nobody read.
+  const source = Number(
+    lab.sqlite
+      .prepare('INSERT INTO integration_instances(type,name) VALUES(?,?) RETURNING id')
+      .get(SYNTHETIC, 'Controller')!.id,
+  );
+  await lab.send('PUT', `/api/inventory/network-sources/${source}`, { individual: true });
+  lab.sqlite
+    .prepare(
+      `INSERT INTO network_source_periods(connection_id,generation,start_at,end_at)
+       VALUES(?,1,?,?)`,
+    )
+    .run(source, now - 3 * HOUR, now - 2 * HOUR);
+  expect(await listedKinds('')).toContain('gap');
+  expect(await listedKinds('?category=connectivity')).toContain('gap');
+
+  expect(await listedKinds('?category=incidents')).toEqual([
+    nas,
+    'measurement',
+    other,
+    outside,
+    router,
+  ]);
+  // A private address is inside the network, so its reference says nothing about the internet.
+  expect(await listedKinds('?category=internet')).toEqual([outside]);
+});
+
 it('lists a source that can report clients, on or off, without naming any client elsewhere', async () => {
   const id = Number(
     lab.sqlite

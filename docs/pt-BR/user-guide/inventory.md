@@ -86,6 +86,12 @@ mesmos que o inventário mostra, nunca uma segunda cópia.
 Um dispositivo pode ter um ícone do conjunto incluído, tags, um tipo de conexão (cabo, Wi-Fi ou virtual), endereços MAC
 e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Abra um dispositivo para ver sua ficha.
 
+Na lista, no mapa da topologia e em **Maiores consumidores**, o ícone que você escolheu vem primeiro. Sem ele, o Homora
+desenha o que o cadastro diz que aquilo é: um ponto de acesso que você identificou na [Topologia](#topologia), ou a
+categoria **Servidor**, **Mini PC**, **NAS** ou **Nobreak**. Fora isso, desenha o tipo de conexão que você registrou.
+Ele não adivinha por nome ou fabricante, e a categoria **Equipamento de rede** não define ícone, porque todo dispositivo novo começa
+nela.
+
 Busque por nome, tag, endereço, MAC ou host. Os filtros rápidos **Todos**, **Online**, **Wi-Fi**, **Cabo** e
 **Atenção** mostram quantos dispositivos cada um reúne; **Mais filtros** tem estado, tipo de conexão e fonte. Um
 dispositivo precisa de **Atenção** quando não responde, tem uma diferença para revisar ou informa sinal de -70 dBm ou
@@ -96,12 +102,19 @@ No celular ficam o dispositivo, a taxa e o volume de 24 horas. **—** significa
 zero. As taxas são médias de um bloco de cinco minutos, não são ao vivo. Taxa e volume exigem a coleta individual e
 uma fonte que conte por cliente, e incluem o tráfego local.
 
-| Estado           | Em que se baseia                                                                                                                                                                                |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Online**       | Uma fonte conectada informa agora que ele está presente, ou sua verificação de disponibilidade responde.                                                                                        |
-| **Sem resposta** | A verificação de disponibilidade não responde e nenhuma fonte diz que ele está lá.                                                                                                              |
-| **Dado vencido** | A última evidência não vale mais. Isso não significa que o dispositivo está desligado.                                                                                                          |
-| **Desconhecido** | Nada mostra se está ligado: nada o observa, uma fonte apenas o lista (um lease de endereço, por exemplo) ou teve a coleta desligada, ou uma fonte e a verificação de disponibilidade discordam. |
+| Estado           | Em que se baseia                                                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Online**       | Uma fonte conectada informa agora que ele está presente, sua verificação de disponibilidade responde, ou um controlador informa como conectado o ponto de acesso que você disse que ele é.            |
+| **Sem resposta** | A verificação de disponibilidade não responde e nenhuma fonte diz que ele está lá, ou um controlador informa o ponto de acesso dele como desconectado e nada mais o vê.                               |
+| **Dado vencido** | A última evidência não vale mais. Isso não significa que o dispositivo está desligado.                                                                                                                |
+| **Desconhecido** | Nada mostra se está ligado: nada o observa, uma fonte apenas o lista (um lease de endereço, por exemplo) ou teve a coleta desligada, ou o que diz que ele está lá e o que diz que não está discordam. |
+
+**Pontos de acesso.** Um controlador informa os pontos de acesso dele, não qual cadastro seu é cada um. Depois que
+você diz isso na [Topologia](#topologia), em **Qual dispositivo é?**, o cadastro fica **Online** ou **Sem resposta**
+conforme o controlador informa, e a lista mostra **segundo** e o nome da conexão. Isso exige a coleta individual
+ligada. Uma leitura vencida, com falha ou que não lista o ponto de acesso não diz nada, e o cadastro volta ao que mais
+se sabe dele. Se o controlador o informa como desconectado enquanto uma fonte ou a verificação de disponibilidade ainda
+o vê, o estado é **Desconhecido** e a diferença aparece para você revisar.
 
 Registros nunca são unidos nem vinculados porque um endereço, um nome ou um MAC coincide. O mesmo endereço em duas redes
 pertence a dois dispositivos, um dispositivo mantém as anotações quando o endereço muda, e um MAC privado ou aleatório é
@@ -187,10 +200,14 @@ nenhuma integração e, nesse caso, lista apenas os incidentes.
 
 As entradas são agrupadas por dia e hora. **Quando aconteceu** mostra como elas se distribuem no período: vermelho
 marca um incidente, e o sombreado marca o tempo que uma fonte não leu por completo. Com um filtro de categoria ou
-dispositivo, as barras contam só o que corresponde a ele, como a lista.
+dispositivo, as barras contam só o que corresponde a ele, como a lista. Em **Incidentes** e **Internet** elas contam só
+incidentes, e o sombreado marca o tempo que o Homora não conseguiu medir.
 
-Filtre por período (24 horas, 7 ou 30 dias), categoria e dispositivo. O filtro de dispositivo mostra
-as mudanças dele e os incidentes das verificações vinculadas a ele. A entrada de um incidente abre as
+Filtre por período (24 horas, 7 ou 30 dias), categoria e dispositivo. **Incidentes** mostra os incidentes que o
+Homora registrou, com os períodos que ele não conseguiu medir. **Internet** reduz isso às verificações marcadas hoje
+como [referências externas de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline), em um
+endereço público; se não houver nenhuma, a tela informa. Os dois deixam de fora o que as fontes de rede viram. O filtro
+de dispositivo mostra as mudanças dele e os incidentes das verificações vinculadas a ele. A entrada de um incidente abre as
 atualizações e a investigação, como na página do serviço.
 
 Leia a lista com estes limites em mente:
@@ -234,9 +251,11 @@ endereço informado; nenhum dos dois é confirmado.
 
 O **Mapa** desenha cada grupo como uma árvore, com o roteador à esquerda e o que depende dele à direita; no celular,
 é uma lista recuada. Um vínculo que você adicionou é uma linha tracejada, uma sub-rede calculada a partir de um
-endereço é pontilhada, um conflito é vermelho e os demais são contínuos. A **Internet** fica à parte, porque nenhum
-cadastro ou fonte diz qual equipamento se liga a ela. Se as referências de conectividade não puderem ser lidas, ela
-continua no mapa como desconhecida. Itens sem vínculo são listados abaixo do desenho. Em uma rede
+endereço é pontilhada, um conflito é vermelho e os demais são contínuos. A **Internet** fica à parte até você dizer por qual equipamento ela entra: use **Informar
+entrada da internet** na visão física. É um vínculo que você adicionou, tracejado no mapa, listado em **Lista** e
+encerrado ou apagado como os outros. Nada detecta nem confere isso, e você pode registrar mais de um, para dois
+provedores, por exemplo. O estado que o nó mostra continua vindo das referências de conectividade; se elas não puderem
+ser lidas, ele continua no mapa como desconhecido. Itens sem vínculo são listados abaixo do desenho. Em uma rede
 grande, os muitos itens de um mesmo nó são recolhidos em um grupo como **40 itens**; selecione-o para mostrá-los. Os
 que não respondem ou precisam de revisão ficam fora do grupo.
 
@@ -246,7 +265,8 @@ mesmo ponto de acesso ou endereço, e não desde quando você disse que registro
 encerra vínculos e é a que se usa com teclado ou leitor de tela. A busca reduz as duas. O mapa desenha no máximo 150 caixas, mas um grupo que você abre sempre mostra pelo menos oito
 dos seus itens; os demais são contados nele. Uma rede que não cabe nem recolhida fica em lista até você reduzi-la.
 
-Para adicionar, use **Adicionar vínculo** (física e lógica) ou **Adicionar dependência** (serviços).
+Para adicionar, use **Adicionar vínculo** (física e lógica), **Informar entrada da internet** (física) ou
+**Adicionar dependência** (serviços).
 Num ponto de acesso informado por uma fonte, **Qual dispositivo é?** o liga ao seu registro; editar a
 conexão encerra isso. **Encerrar vínculo** mantém o vínculo em **Vínculos encerrados** com o período
 em que valeu, assim como as respostas sobre pontos de acesso que foram encerradas; **Apagar** remove

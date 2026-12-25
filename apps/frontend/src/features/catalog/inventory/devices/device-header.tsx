@@ -10,7 +10,13 @@ import { RemoveDevice } from './remove-device';
 
 /** Why the state is what it is; an unknown one asks for an indicator only when none is linked. */
 function basis(device: NetworkDeviceDetail) {
+  const { accessPoint } = device;
+  if (accessPoint && device.stateBasis === 'source')
+    return t(`netdev.basis.${accessPoint.connected ? 'connected' : 'disconnected'}`, {
+      source: accessPoint.source.name,
+    });
   if (device.stateBasis) return t(`netdev.basis.${device.stateBasis}`);
+  if (device.conflicts.includes('access-point-disagrees')) return t('netdev.basis.disputed');
   if (device.state === 'stale') return t('netdev.basis.stale');
   const linked = device.services.some((monitor) => monitor.primary);
   return t(linked ? 'netdev.basis.unsettled' : 'netdev.basis.unknown');

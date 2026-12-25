@@ -10,7 +10,9 @@ export function NodeBadges({ node }: { node: TopologyNode }) {
   const Icon = node.status ? ICONS[node.status] : null;
   return (
     <>
-      <Badge variant="outline">{t(`topo.kind.${node.kind}`)}</Badge>
+      {node.kind === 'internet' ? null : (
+        <Badge variant="outline">{t(`topo.kind.${node.kind}`)}</Badge>
+      )}
       {Icon ? (
         <Badge variant={node.status === 'offline' ? 'destructive' : 'secondary'}>
           <Icon aria-hidden="true" />

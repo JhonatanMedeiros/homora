@@ -9,7 +9,7 @@ import { Disclosure } from '@homora/ui/disclosure';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
 import { ImpactCauseItem } from './impact-cause';
-import { contraryText, nodeName, supportText, unknownText } from './impact-text';
+import { contraryText, nodeName, ownCauseKey, supportText, unknownText } from './impact-text';
 
 export function CauseSummary({ report }: { report: ImpactReport }) {
   const nodes = new Map(report.nodes.map((node) => [node.key, node]));
@@ -76,7 +76,7 @@ export function IncidentCause({
       </p>
     );
   const nodes = new Map(report.data.nodes.map((node) => [node.key, node]));
-  const own = (key: string) => nodes.get(key)?.serviceId === serviceId;
+  const own = (key: string) => key === ownCauseKey(serviceId);
   // Nothing to weigh: one quiet line, not a box around it.
   if (report.data.causes.length === 0) return <CauseSummary report={report.data} />;
   return (

@@ -10,6 +10,7 @@ export function nodePath({ kind, uid, serviceId }: TopologyNode) {
   if (kind === 'subnet') return subnetPath(uid!);
   if (kind === 'vlan') return networkPath;
   if (kind === 'access-point') return '/network/wifi';
+  if (kind === 'internet') return '/network/internet';
   return serviceId === null ? '/manage/probes' : `/services/${serviceId}`;
 }
 

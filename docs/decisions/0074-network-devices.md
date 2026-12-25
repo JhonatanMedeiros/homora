@@ -32,6 +32,14 @@ monitor links, and [ADR 0073](0073-network-observations.md) sets the rules for i
   date either. Expired evidence is out of date, not offline. A source that sees a device whose
   check fails leaves it unknown. A source without consent, or edited since it was read, decides
   neither state nor conflicts, though what it said stays on the sheet.
+- **A reported access point.** Once a person says which record an access point is
+  ([ADR 0079](0079-network-topology.md)), a current reading that states it connected or disconnected
+  counts as evidence about that record, named as the source's. An old or failed reading, one that
+  does not list it and any other state count for nothing. A report of disconnected that another
+  source or a passing check contradicts leaves the state unknown, as a conflict.
+- **The icon.** The one a person chose; without it, what the record says it is, from a starter
+  category or an identified access point; otherwise its recorded connection type. Never a name or a
+  maker, and never the networking category, which every new device starts in.
 - **Consent.** Off by default, per connection. Editing the connection turns it off and starts a new
   generation, even for a change of name. Deleting the connection deletes consent and sightings in
   the same statement, by foreign key. `scripts/backup.mjs` clears consent in the copy, and so does

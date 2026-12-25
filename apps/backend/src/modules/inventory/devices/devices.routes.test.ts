@@ -3,6 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
+  Topology,
   DeviceSource,
   ImportPreview,
   NetworkDeviceDetail,
@@ -498,6 +499,171 @@ describe('freshness and state', () => {
       stateBasis: 'monitor',
       conflicts: [],
     });
+  });
+});
+
+/** What the last collection of a source left beside the consent. */
+const report = (
+  connectionId: number,
+  state: string,
+  { observedAt = Date.now(), failure = null as string | null, key = 'point-1' } = {},
+) =>
+  lab.sqlite
+    .prepare('UPDATE inventory_device_sources SET collection = ? WHERE connection_id = ?')
+    .run(
+      JSON.stringify({
+        attemptedAt: Date.now(),
+        failure,
+        reading: {
+          observedAt,
+          gaps: [],
+          connected: null,
+          wired: null,
+          wireless: null,
+          unattributed: 0,
+          accessPoints: [
+            {
+              id: key,
+              name: 'Synthetic point',
+              state,
+              clients: { '2.4': 0, '5': 0, '6': 0, unknown: 0 },
+            },
+          ],
+        },
+      }),
+      connectionId,
+    );
+const firstListed = async () => (await list()).items[0]!;
+
+const identifiedAccessPoint = async () => {
+  const source = connection();
+  await consent(source);
+  report(source, 'connected');
+  const uid = await register('Hall AP');
+  await lab.send('POST', '/api/inventory/topology/links', {
+    fromUid: uid,
+    to: { type: 'access-point', connectionId: source, key: 'point-1' },
+  });
+  return { source, uid };
+};
+
+describe('an access point a person identified', () => {
+  it('is online or offline as the controller says, with the controller named', async () => {
+    const { source, uid } = await identifiedAccessPoint();
+    const at = Date.now();
+    report(source, 'connected', { observedAt: at });
+    expect(await firstListed()).toMatchObject({
+      state: 'online',
+      stateBasis: 'source',
+      accessPoint: { source: { connectionId: source, name: 'Lab controller' }, connected: true },
+      lastSeen: { at, origin: 'source', name: 'Lab controller' },
+      attention: [],
+    });
+    expect((await list('?state=online')).counts).toMatchObject({ online: 1, observed: 1 });
+    expect((await device(uid)).state).toBe('online');
+    const topology = await lab.send<Topology>('GET', '/api/inventory/topology?view=physical');
+    expect(topology.nodes.map((node) => node.status)).toEqual(['online']);
+
+    report(source, 'disconnected');
+    expect(await firstListed()).toMatchObject({
+      state: 'offline',
+      stateBasis: 'source',
+      accessPoint: { connected: false },
+      lastSeen: null,
+      attention: ['offline'],
+    });
+    const page = await list('?attention=1');
+    expect(page.total).toBe(1);
+    expect(page.counts).toMatchObject({ online: 0, observed: 1, attention: 1 });
+    expect(page.attention).toEqual([{ uid, name: 'Hall AP', reasons: ['offline'] }]);
+  });
+
+  it.each([
+    [
+      'the reading is out of date',
+      (source: number) => report(source, 'connected', { observedAt: Date.now() - 3_600_000 }),
+    ],
+    [
+      'the last attempt failed',
+      (source: number) => report(source, 'disconnected', { failure: 'unavailable' }),
+    ],
+    [
+      'the reading does not list it',
+      (source: number) => report(source, 'connected', { key: 'another-point' }),
+    ],
+    ['the controller cannot tell', (source: number) => report(source, 'heartbeat-missed')],
+    ['consent is withdrawn', async (source: number) => void (await consent(source, false))],
+  ])('is unknown when %s', async (_, stop) => {
+    const { source, uid } = await identifiedAccessPoint();
+    await stop(source);
+    expect(await firstListed()).toMatchObject({
+      state: 'unknown',
+      stateBasis: null,
+      accessPoint: null,
+      conflicts: [],
+      attention: [],
+    });
+    expect((await list()).counts).toMatchObject({ online: 0, observed: 0, attention: 0 });
+    expect((await device(uid)).state).toBe('unknown');
+  });
+
+  it('says nothing once the identification is ended', async () => {
+    await identifiedAccessPoint();
+    const { id } = lab.sqlite.prepare('SELECT id FROM inventory_topology_links').get()!;
+    await lab.send('POST', `/api/inventory/topology/links/${Number(id)}/end`);
+    expect(await firstListed()).toMatchObject({ state: 'unknown', accessPoint: null });
+  });
+
+  it('concludes nothing when the controller and the check disagree', async () => {
+    const { source, uid } = await identifiedAccessPoint();
+    const monitorId = lab.service('Ping', 'https://point.example.test');
+    await linkServices(uid, [{ monitorId, primary: true }]);
+    const check = (status: 'available' | 'unavailable') => () =>
+      new Map([[monitorId, { status, stale: false, checkedAt: null }]]);
+    expect(getDevice(lab.sqlite, check('unavailable'), uid)).toMatchObject({
+      state: 'unknown',
+      conflicts: ['presence'],
+    });
+    report(source, 'disconnected');
+    expect(getDevice(lab.sqlite, check('available'), uid)).toMatchObject({
+      state: 'unknown',
+      stateBasis: null,
+      conflicts: ['access-point-disagrees'],
+    });
+    expect(getDevice(lab.sqlite, check('unavailable'), uid)).toMatchObject({
+      state: 'offline',
+      stateBasis: 'source',
+      conflicts: [],
+    });
+    // A failed reading leaves the check to speak alone, as for any other device.
+    report(source, 'disconnected', { failure: 'unavailable' });
+    expect(getDevice(lab.sqlite, check('available'), uid)).toMatchObject({
+      state: 'online',
+      stateBasis: 'monitor',
+      accessPoint: null,
+    });
+  });
+});
+
+describe('what a record says it is', () => {
+  it('comes from a category somebody chose, never from the default one or the name', async () => {
+    await register('NAS server phone');
+    await register('Box', { categoryUid: 'category-nas', linkType: 'wired' });
+    expect((await list()).items.map((found) => [found.name, found.deviceType])).toEqual([
+      ['Box', 'nas'],
+      ['NAS server phone', null],
+    ]);
+  });
+
+  it('is an access point once a person says so, whether or not the controller answers', async () => {
+    const { source, uid } = await identifiedAccessPoint();
+    report(source, 'connected', { failure: 'unavailable' });
+    expect((await device(uid)).deviceType).toBe('access-point');
+    const topology = await lab.send<Topology>('GET', '/api/inventory/topology?view=physical');
+    expect(topology.nodes).toMatchObject([{ deviceType: 'access-point', linkType: 'unknown' }]);
+    const { id } = lab.sqlite.prepare('SELECT id FROM inventory_topology_links').get()!;
+    await lab.send('POST', `/api/inventory/topology/links/${Number(id)}/end`);
+    expect((await device(uid)).deviceType).toBeNull();
   });
 });
 

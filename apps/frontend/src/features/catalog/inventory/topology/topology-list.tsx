@@ -18,9 +18,12 @@ function index(data: Topology) {
     const held = into.get(link.to) ?? new Map<string, TopologyNode>();
     into.set(link.to, held.set(link.from, nodes.get(link.from)!));
   }
+  const entries = new Map<string, TopologyLink[]>();
+  for (const link of data.links)
+    if (link.kind === 'internet') entries.set(link.to, [...(entries.get(link.to) ?? []), link]);
   const joined = data.nodes.filter((node) => from.has(node.id) || into.has(node.id));
   const alone = data.nodes.filter((node) => !from.has(node.id) && !into.has(node.id));
-  return { nodes, from, into, joined, alone };
+  return { nodes, from, into, entries, joined, alone };
 }
 
 function Group({
@@ -45,6 +48,7 @@ function Group({
             key={node.id}
             node={node}
             links={graph.from.get(node.id) ?? []}
+            entries={graph.entries.get(node.id)}
             incoming={[...(graph.into.get(node.id)?.values() ?? [])]}
             nodes={graph.nodes}
           />
@@ -65,6 +69,11 @@ export function TopologyList({ data }: { data: Topology }) {
   );
 }
 
+function endedKey(kind: Topology['ended'][number]['kind']) {
+  if (kind === 'access-point') return 'topo.endedAccessPoint';
+  return kind === 'internet' ? 'topo.endedInternet' : 'topo.endedEntry';
+}
+
 export function EndedLinks({ ended }: { ended: Topology['ended'] }) {
   if (ended.length === 0) return null;
   return (
@@ -77,7 +86,7 @@ export function EndedLinks({ ended }: { ended: Topology['ended'] }) {
         {ended.map((link) => (
           <li key={link.linkId} className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 text-sm break-words">
-              {t(link.kind === 'access-point' ? 'topo.endedAccessPoint' : 'topo.endedEntry', {
+              {t(endedKey(link.kind), {
                 from: link.fromName,
                 to: link.toName,
                 since: formatShortDateTime(link.since),

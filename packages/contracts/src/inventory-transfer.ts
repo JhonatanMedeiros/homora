@@ -83,6 +83,7 @@ export const inventorySectionSchema = z.strictObject({
           }),
           z.strictObject({ type: z.literal('subnet'), uid: inventoryUid }),
           z.strictObject({ type: z.literal('vlan'), uid: inventoryUid }),
+          z.strictObject({ type: z.literal('internet') }),
         ]),
         label: shortText,
       }),

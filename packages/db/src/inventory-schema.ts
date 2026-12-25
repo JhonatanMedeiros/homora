@@ -610,7 +610,7 @@ export const inventoryDeviceSightings = sqliteTable(
 
 /**
  * A topology link a person recorded, over an interval: ending one keeps what was true until then.
- * Exactly one target is set. Links the inventory already holds (a device's host, a planned
+ * Exactly one target is set; `internet` says the internet enters at the record. Links the inventory already holds (a device's host, a planned
  * address, a service dependency, a monitor link) are not repeated here.
  */
 export const inventoryTopologyLinks = sqliteTable(
@@ -630,6 +630,7 @@ export const inventoryTopologyLinks = sqliteTable(
       onDelete: 'cascade',
     }),
     accessPointKey: text('access_point_key'),
+    internet: integer('internet', { mode: 'boolean' }).notNull().default(false),
     /** How two records are joined; null for the other targets. */
     medium: text('medium', { enum: ['cable', 'wireless', 'virtual', 'other'] }),
     label: text('label').notNull().default(''),
@@ -649,11 +650,14 @@ export const inventoryTopologyLinks = sqliteTable(
     uniqueIndex('inventory_topology_links_access_point_idx')
       .on(table.connectionId, table.accessPointKey)
       .where(sql`${table.endedAt} IS NULL`),
+    uniqueIndex('inventory_topology_links_internet_idx')
+      .on(table.assetId)
+      .where(sql`${table.internet} = 1 AND ${table.endedAt} IS NULL`),
     index('inventory_topology_links_asset_idx').on(table.assetId),
     index('inventory_topology_links_peer_asset_idx').on(table.peerAssetId),
     check(
       'inventory_topology_links_target',
-      sql`(${table.peerAssetId} IS NOT NULL) + (${table.subnetId} IS NOT NULL) + (${table.vlanId} IS NOT NULL) + (${table.accessPointKey} IS NOT NULL) = 1`,
+      sql`(${table.peerAssetId} IS NOT NULL) + (${table.subnetId} IS NOT NULL) + (${table.vlanId} IS NOT NULL) + (${table.accessPointKey} IS NOT NULL) + ${table.internet} = 1`,
     ),
     check(
       'inventory_topology_links_access_point',

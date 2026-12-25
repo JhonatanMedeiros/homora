@@ -20,6 +20,7 @@ function Row({ consumer, max }: { consumer: Consumer; max: number }) {
         icon={consumer.device?.icon ?? ''}
         name={name}
         link={consumer.device?.linkType ?? 'unknown'}
+        type={consumer.device?.deviceType ?? null}
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex min-h-5 items-baseline justify-between gap-2">

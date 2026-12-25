@@ -72,6 +72,7 @@ export function DeviceRow({ device }: { device: ListedDevice }) {
             icon={device.icon}
             name={device.name}
             link={device.linkType}
+            type={device.deviceType}
             className="max-[400px]:hidden"
           />
           <span className="flex min-w-0 flex-col gap-0.5">
@@ -83,6 +84,11 @@ export function DeviceRow({ device }: { device: ListedDevice }) {
             </Link>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <DeviceState state={device.state} className="text-xs" />
+              {device.accessPoint && device.stateBasis === 'source' ? (
+                <span className="text-xs text-muted-foreground">
+                  {t('netdev.reportedBy', { source: device.accessPoint.source.name })}
+                </span>
+              ) : null}
               {address ? (
                 <span className="font-mono text-xs break-all text-muted-foreground">{address}</span>
               ) : null}

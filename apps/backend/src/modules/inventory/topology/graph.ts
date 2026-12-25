@@ -2,7 +2,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { TopologyLink, TopologyNode } from '@homora/contracts';
 import { inventoryAssets, syncDatabase } from '@homora/db';
-import type { DeviceSummaryRow } from '../devices/index.js';
+import { deviceTypes, type DeviceSummaryRow } from '../devices/index.js';
 
 export function createGraph() {
   const nodes = new Map<string, TopologyNode>();
@@ -52,15 +52,19 @@ export const bare = {
   serviceId: null,
   accessPoints: [],
   icon: '',
+  deviceType: null,
+  linkType: null,
   status: null,
   conflicts: [],
   unregistered: 0,
 } satisfies Partial<TopologyNode>;
 
 export const assetNodeId = (assetId: number) => `asset:${assetId}`;
+export const INTERNET_NODE_ID = 'internet';
 
 /** Records in use, by row id: an archived one takes no part in the topology. */
 export function assetsInUse(db: DatabaseSync) {
+  const types = deviceTypes(db);
   return new Map(
     syncDatabase(db)
       .select({
@@ -73,7 +77,9 @@ export function assetsInUse(db: DatabaseSync) {
       .from(inventoryAssets)
       .all()
       .flatMap((row) =>
-        row.archivedAt === null && row.kind === 'equipment' ? [[row.id, row] as const] : [],
+        row.archivedAt === null && row.kind === 'equipment'
+          ? [[row.id, { ...row, deviceType: types.get(row.id) ?? null }] as const]
+          : [],
       ),
   );
 }
@@ -97,6 +103,8 @@ export function assetNode(
     name: asset.name,
     uid: asset.uid,
     icon: device?.icon ?? '',
+    deviceType: asset.deviceType,
+    linkType: device?.linkType ?? null,
     status: device?.state ?? null,
     conflicts: device?.conflicts ?? [],
   }));

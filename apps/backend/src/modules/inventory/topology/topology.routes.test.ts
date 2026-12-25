@@ -154,6 +154,62 @@ describe('without any source or integration', () => {
     expect(await view('physical')).toMatchObject({ links: [], ended: [] });
   });
 
+  it('draws where the internet enters only once a person says so, and lets them take it back', async () => {
+    const router = await register('Router');
+    const desk = await register('Desk');
+    await cable(desk, router);
+    const before = await view('physical');
+    expect(before.nodes.map((node) => node.kind)).toEqual(['device', 'device']);
+
+    expect((await addLink(router, { type: 'internet' }, 'ONT port')).statusCode).toBe(201);
+    expect((await addLink(router, { type: 'internet' })).statusCode).toBe(409);
+    expect((await addLink('missing', { type: 'internet' })).statusCode).toBe(404);
+    expect((await addLink(router, { type: 'internet', uid: desk })).statusCode).toBe(400);
+    const linked = await view('physical');
+    expect(linked.nodes.find((node) => node.kind === 'internet')).toMatchObject({
+      name: 'Internet',
+      uid: null,
+      // What the references answer is not a state of this node.
+      status: null,
+    });
+    const link = linked.links.find((item) => item.kind === 'internet')!;
+    expect(sentence(linked, link)).toBe('Router internet Internet');
+    expect(link).toMatchObject({
+      origin: 'manual-link',
+      confirmation: 'confirmed',
+      label: 'ONT port',
+    });
+    // The other views are about segments and services.
+    expect(JSON.stringify(await view('logical'))).not.toContain('"internet"');
+    expect(JSON.stringify(await view('services'))).not.toContain('"internet"');
+
+    // A second line in, on another record, is as much the person's to say.
+    expect((await addLink(desk, { type: 'internet' })).statusCode).toBe(201);
+    expect((await view('physical')).links.filter((item) => item.kind === 'internet')).toHaveLength(
+      2,
+    );
+
+    await lab.send('POST', `/api/inventory/topology/links/${link.linkId}/end`);
+    const ended = await view('physical');
+    expect(ended.ended).toMatchObject([
+      { fromName: 'Router', toName: 'Internet', kind: 'internet', label: 'ONT port' },
+    ]);
+    await lab.send('DELETE', `/api/inventory/topology/links/${link.linkId}`);
+    expect((await view('physical')).ended).toEqual([]);
+  });
+
+  it('ends the internet entry with its record', async () => {
+    const router = await register('Router');
+    await addLink(router, { type: 'internet' });
+    const impact = await lab.send<{ topologyLinks: number }>(
+      'GET',
+      `/api/inventory/assets/${router}/deletion`,
+    );
+    expect(impact.topologyLinks).toBe(1);
+    await lab.send('DELETE', `/api/inventory/network-devices/${router}`);
+    expect(await view('physical')).toMatchObject({ nodes: [], links: [], ended: [] });
+  });
+
   it('shows cable rings as they are and reports hosting loops without hanging', async () => {
     const [a, b, c] = [await register('A'), await register('B'), await register('C')];
     await cable(a, b);
@@ -512,6 +568,7 @@ it('carries manual links in a portable file, once, under a new version', async (
   const b = await register('Router');
   await addLink(a, { type: 'device', uid: b, medium: 'cable' }, 'port 3');
   await addLink(a, { type: 'subnet', uid: plan.subnet });
+  await addLink(b, { type: 'internet' }, 'fiber');
   const content = (await lab.call('GET', '/api/config/export?format=json&inventory=true')).body;
   expect(JSON.parse(content)).toMatchObject({ version: 15 });
 
@@ -524,16 +581,19 @@ it('carries manual links in a portable file, once, under a new version', async (
     await target.send('POST', '/api/config/import/apply', { content });
     const held = () =>
       target.sqlite
-        .prepare('SELECT medium, label, ended_at FROM inventory_topology_links ORDER BY id')
+        .prepare(
+          'SELECT medium, internet, label, ended_at FROM inventory_topology_links ORDER BY id',
+        )
         .all();
     expect(held()).toEqual([
-      { medium: 'cable', label: 'port 3', ended_at: null },
-      { medium: null, label: '', ended_at: null },
+      { medium: 'cable', internet: 0, label: 'port 3', ended_at: null },
+      { medium: null, internet: 0, label: '', ended_at: null },
+      { medium: null, internet: 1, label: 'fiber', ended_at: null },
     ]);
     // Ended here on purpose: importing the same file again does not bring it back.
     target.sqlite.prepare('UPDATE inventory_topology_links SET ended_at = created_at').run();
     await target.send('POST', '/api/config/import/apply', { content });
-    expect(held()).toHaveLength(2);
+    expect(held()).toHaveLength(3);
   } finally {
     await target.close();
   }

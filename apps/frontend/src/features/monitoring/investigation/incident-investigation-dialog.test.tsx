@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { IncidentInvestigationDialog } from './incident-investigation-dialog';
 import { service } from '@/test-api-responses';
 
@@ -121,6 +122,70 @@ it('shows cited facts, a qualified hypothesis, missing data and proposed next st
   expect(
     within(dialog).getByText(/verifique as dependências|verify relevant dependencies/i),
   ).toBeTruthy();
+});
+
+it('does not offer the incident own monitor as its cause in the report', async () => {
+  const at = '2026-01-01T12:00:00Z';
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (url.startsWith('/api/services')) return Response.json([]);
+      if (!url.startsWith('/api/inventory/impact'))
+        return Response.json({
+          incidentId: 3,
+          monitorId: 7,
+          from: at,
+          to: at,
+          truncated: false,
+          evidence: { version: 1, evaluatedAt: at, items: [] },
+        });
+      return Response.json({
+        generatedAt: 1,
+        incidentId: 3,
+        failing: 1,
+        unconfirmed: 0,
+        causes: [
+          {
+            id: 'dependency:monitor:7',
+            kind: 'dependency',
+            confidence: 'inferred',
+            strength: 'probable',
+            key: 'monitor:7',
+            host: [],
+            supporting: [{ code: 'dependency-failed', key: 'monitor:7', count: null }],
+            contrary: [],
+            unknown: [],
+            affected: [],
+            affectedTotal: 0,
+          },
+        ],
+        unexplained: [],
+        unexplainedTotal: 0,
+        unrelated: 0,
+        nodes: [
+          {
+            key: 'monitor:7',
+            type: 'probe',
+            name: 'Synthetic probe',
+            state: 'down',
+            serviceId: null,
+            assetUid: null,
+          },
+        ],
+        gaps: [],
+      });
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <IncidentInvestigationDialog incidentId={3} onClose={() => {}} />
+    </MemoryRouter>,
+  );
+  const dialog = await screen.findByRole('dialog');
+  expect(
+    await within(dialog).findByText(/podem decorrer desta|may follow from this one/i),
+  ).toBeTruthy();
+  expect(within(dialog).queryByText(/Causa provável \(|Probable cause \(/)).toBeNull();
 });
 
 it('reports an unavailable incident instead of claiming no events', async () => {

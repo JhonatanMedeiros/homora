@@ -74,23 +74,29 @@ function endedLinks(db: DatabaseSync, view: TopologyView): Topology['ended'] {
     .all()
     .flatMap((row) => {
       const identified = row.accessPointKey !== null;
-      if ((row.peerAssetId !== null || identified) !== physical) return [];
+      if ((row.peerAssetId !== null || identified || row.internet) !== physical) return [];
       const fromName = assets.get(row.assetId);
       // The access point's key may be a hardware address; the connection is enough to name it.
-      const toName = identified
-        ? connections.get(row.connectionId!)
-        : physical
-          ? assets.get(row.peerAssetId!)
-          : row.subnetId === null
-            ? vlans.get(row.vlanId!)
-            : subnets.get(row.subnetId);
+      const toName = row.internet
+        ? 'Internet'
+        : identified
+          ? connections.get(row.connectionId!)
+          : physical
+            ? assets.get(row.peerAssetId!)
+            : row.subnetId === null
+              ? vlans.get(row.vlanId!)
+              : subnets.get(row.subnetId);
       if (fromName === undefined || toName === undefined) return [];
       return [
         {
           linkId: row.id,
           fromName,
           toName,
-          kind: identified ? ('access-point' as const) : (row.medium ?? ('member' as const)),
+          kind: row.internet
+            ? ('internet' as const)
+            : identified
+              ? ('access-point' as const)
+              : (row.medium ?? ('member' as const)),
           label: row.label,
           since: row.createdAt,
           until: row.endedAt!,

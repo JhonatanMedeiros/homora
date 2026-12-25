@@ -1,8 +1,21 @@
 /** Vocabulary and bounds of what changed on the network over time. */
 
 /** What an event is about, as the events screen filters it. */
-export const NETWORK_EVENT_CATEGORIES = ['presence', 'access-point', 'connectivity'] as const;
+export const NETWORK_EVENT_CATEGORIES = [
+  'presence',
+  'access-point',
+  'connectivity',
+  'incidents',
+  'internet',
+] as const;
 export type NetworkEventCategory = (typeof NETWORK_EVENT_CATEGORIES)[number];
+
+/**
+ * Categories that list only what Homora's monitoring recorded, so nothing about network sources,
+ * their readings included, belongs in them. `internet` is the external connectivity references.
+ */
+export const isIncidentCategory = (category: NetworkEventCategory | undefined) =>
+  category === 'incidents' || category === 'internet';
 
 export const NETWORK_EVENT_PERIODS = ['24h', '7d', '30d'] as const;
 export type NetworkEventPeriod = (typeof NETWORK_EVENT_PERIODS)[number];

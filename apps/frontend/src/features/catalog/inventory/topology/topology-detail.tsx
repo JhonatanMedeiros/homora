@@ -47,6 +47,7 @@ export function TopologyDetail({
         <NodeEntry
           node={node}
           links={data.links.filter((link) => link.from === node.id)}
+          entries={data.links.filter((link) => link.to === node.id && link.kind === 'internet')}
           incoming={[...incoming].map((id) => nodes.get(id)!)}
           nodes={nodes}
         />

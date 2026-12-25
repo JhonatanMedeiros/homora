@@ -11,6 +11,7 @@ import {
   DEVICE_CONFLICTS,
   DEVICE_LIMITS,
   DEVICE_LINK_TYPES,
+  DEVICE_TYPES,
   DEVICE_STATES,
   DEVICE_USAGE_POINTS,
   INVENTORY_LIMITS,
@@ -89,6 +90,8 @@ export const networkDeviceSchema = z.object({
   icon: z.string(),
   tags: z.array(z.string()),
   linkType,
+  /** What the record says it is, for the icon when nobody chose one; null when it does not say. */
+  deviceType: z.enum(DEVICE_TYPES).nullable(),
   state,
   /** What the state rests on; null when there is nothing current to rest it on. */
   stateBasis: z.enum(['source', 'monitor']).nullable(),
@@ -112,6 +115,11 @@ export const networkDeviceSchema = z.object({
       signalPercent: z.number().int().nullable(),
     })
     .nullable(),
+  /**
+   * What a controller currently says of the access point a person said this record is; null when
+   * no current reading states that it is connected or disconnected.
+   */
+  accessPoint: z.object({ source: sourceRef, connected: z.boolean() }).nullable(),
   /** A link a person recorded from this device to other equipment. */
   peer: inventoryRef.extend({ medium: z.enum(TOPOLOGY_MEDIA) }).nullable(),
   attention: z.array(z.enum(DEVICE_ATTENTION)),
@@ -406,7 +414,9 @@ export const consumerSchema = z.object({
   hostname: z.string().nullable(),
   mac: z.string().nullable(),
   /** The record a person linked it to, with how it is drawn. */
-  device: inventoryRef.extend({ icon: z.string(), linkType }).nullable(),
+  device: inventoryRef
+    .extend({ icon: z.string(), linkType, deviceType: z.enum(DEVICE_TYPES).nullable() })
+    .nullable(),
   downloadBytes: count,
   uploadBytes: count,
 });

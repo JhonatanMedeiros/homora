@@ -219,3 +219,57 @@ it('says nothing about filters when none is chosen', async () => {
   await screen.findByRole('img', { name: /entries in the period/u });
   expect(screen.queryByText(/Only the chosen category and device/u)).toBeNull();
 });
+
+const measurement: NetworkEventEntry = {
+  type: 'measurement',
+  id: 'measurement-1',
+  at: now - 3 * 60 * minute,
+  until: now - 2 * 60 * minute,
+  reason: 'timeout',
+  failing: 4,
+  measured: 5,
+  remote: false,
+};
+const shaded = (strip: HTMLElement) => strip.querySelectorAll('[class*="bg-warning"]').length;
+
+it.each([
+  ['Incidents', 'incidents', 'Only recorded incidents are counted.'],
+  ['Internet', 'internet', 'Only incidents of external connectivity references are counted.'],
+])('counts and explains only incidents under the %s filter', async (name, category, legend) => {
+  const searches = serve(
+    answer({
+      entries: [incident, measurement],
+      sources: [{ ...source, consented: true, since: now - 60 * minute }],
+    }),
+  );
+  show();
+  fireEvent.click(await screen.findByRole('radio', { name }));
+  await waitFor(() => expect(searches.at(-1)!.get('category')).toBe(category));
+  const strip = await screen.findByRole('img', { name: /1 incidents in the period, with 1/u });
+  expect(strip.getAttribute('aria-label')).toContain(legend);
+  expect(screen.getByText(new RegExp(legend.replace('.', '\\.'), 'u'))).toBeTruthy();
+  // The shading is when Homora could not measure, an hour of the day here.
+  expect(shaded(strip)).toBeGreaterThan(0);
+  // What sources read limits nothing here.
+  expect(screen.queryByText(/readings kept since/u)).toBeNull();
+});
+
+it('asks for an external reference under the Internet filter when none is marked', async () => {
+  const connectivity = { generatedAt: now, items: [], total: 0 };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string) => {
+      const { pathname } = new URL(input, 'http://localhost');
+      if (pathname === '/api/inventory/network-events')
+        return Response.json(answer({ entries: [], sources: [] }));
+      return Response.json(connectivity);
+    }),
+  );
+  setLocale('pt-BR');
+  show('/network/events?category=internet');
+  expect(await screen.findByText('Nenhuma sondagem marcada como referência externa.')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Abrir sondas' }).getAttribute('href')).toBe(
+    '/manage/probes',
+  );
+  expect(screen.queryByRole('heading', { name: /Nenhuma fonte/u })).toBeNull();
+});

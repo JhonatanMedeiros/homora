@@ -75,7 +75,7 @@ export function reportedAccessPoints(collection: string | null) {
   return collectionView(collection, 0)?.reading?.accessPoints ?? [];
 }
 
-/** How the two records, or the record and the segment, are named in the table. */
+/** How the records, the segment or the internet entry are named in the table. */
 function target(db: DatabaseSync, input: TopologyLinkInput, assetId: number, now: number) {
   const to = input.to;
   if (to.type === 'device') {
@@ -90,6 +90,11 @@ function target(db: DatabaseSync, input: TopologyLinkInput, assetId: number, now
       ),
     };
   }
+  if (to.type === 'internet')
+    return {
+      values: { internet: true },
+      same: and(eq(links.assetId, assetId), eq(links.internet, true)),
+    };
   if (to.type === 'access-point') {
     requireReported(db, to.connectionId, to.key, now);
     return {

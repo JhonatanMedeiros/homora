@@ -7,6 +7,14 @@ export const en = {
   'netevents.density.hours': '{count} hours',
   'netevents.density.legend':
     'Red marks an incident. Shading marks time a source did not fully read.',
+  'netevents.density.labelIncidents':
+    '{count} incidents in the period, with {gaps} stretches Homora could not measure.',
+  'netevents.density.legend.incidents':
+    'Only recorded incidents are counted. Shading marks time Homora could not measure.',
+  'netevents.density.legend.internet':
+    'Only incidents of external connectivity references are counted. Shading marks time Homora could not measure them.',
+  'netevents.internetOnly':
+    'Incidents of the probes marked today as external connectivity references. They say what Homora reached from where it runs, not what the provider did.',
   'netevents.density.filtered':
     'Only the chosen category and device are counted: an empty bar may not be a quiet time.',
   'netevents.density.truncated': 'Older entries are not loaded, so that time is shaded too.',
@@ -24,6 +32,8 @@ export const en = {
   'netevents.category.presence': 'Presence',
   'netevents.category.access-point': 'Wi-Fi moves',
   'netevents.category.connectivity': 'Failures',
+  'netevents.category.incidents': 'Incidents',
+  'netevents.category.internet': 'Internet',
   'netevents.device': 'Device',
   'netevents.device.all': 'All devices',
   'netevents.loadError': 'Events could not be read.',
