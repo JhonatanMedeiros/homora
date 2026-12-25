@@ -23,27 +23,34 @@ const NO_NAMES =
 export function registerMcpNetworkTools(server: McpServer, context: Context) {
   const { database, authorize, unauthorized, failed, result } = context;
   let audit: AuditLog | undefined;
-  /** Runs a read for an agent that holds the scope now, and records that it did. */
+  /** Runs a read for an agent that holds the scope now, and records it, answered or not. */
   const read = (tool: string, work: () => unknown) => {
     const agent = authorize('network:read');
     if (!agent) return unauthorized();
+    const record = (outcome: 'ok' | 'failed') =>
+      (audit ??= createAuditLog(database)).record({
+        actor: agent,
+        action: 'network-read',
+        result: outcome,
+        detail: tool,
+      });
     try {
       const value = work();
-      if (value === null)
+      // A missing incident still tells the agent something: whether that identifier exists.
+      if (value === null) {
+        record('failed');
         return {
           content: [
             { type: 'text' as const, text: JSON.stringify({ code: 'incident-not-found' }) },
           ],
           isError: true as const,
         };
-      (audit ??= createAuditLog(database)).record({
-        actor: agent,
-        action: 'network-read',
-        result: 'ok',
-        detail: tool,
-      });
-      return result(value);
+      }
+      const answer = result(value);
+      record('ok');
+      return answer;
     } catch (error) {
+      record('failed');
       return failed(error);
     }
   };

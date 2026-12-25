@@ -117,7 +117,8 @@ dispositivos de rede não recebem referência nenhuma. Nada sobre clientes indiv
 
 `null` significa desconhecido e `0` é um zero medido. Uma resposta traz no máximo 20 fontes, 8 séries de tráfego de 45
 pontos e, no impacto, 5 causas com 15 monitores afetados cada; `truncated` avisa quando algo ficou de fora. Cada leitura
-respondida aparece em **Atividade** com o nome do agente e a ferramenta. Veja a
+feita por um token com o escopo aparece em **Atividade** com o nome do agente e a ferramenta, marcada como falha quando o
+incidente não existe ou a leitura não pôde ser concluída. Uma chamada recusada não aparece. Veja a
 [ADR 0082](../../decisions/0082-network-queries-for-agents.md).
 
 ## Inventário físico

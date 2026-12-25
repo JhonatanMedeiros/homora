@@ -242,7 +242,7 @@ describe('who may ask about the network', () => {
     expect(await reader.listed()).toEqual([]);
   });
 
-  it('records each answered read, and nothing else, without changing any other row', async () => {
+  it('records every read the scope allowed, and no refusal, without changing any other row', async () => {
     const { media } = await hostileNetwork();
     const reader = await agent(['network:read']);
     const nobody = await agent(['services:read']);
@@ -252,12 +252,30 @@ describe('who may ask about the network', () => {
     for (const tool of TOOLS) await reader.call(tool);
     await nobody.call('get_network_impact');
     await reader.call('get_network_impact', { incidentId: media + 999 });
-    expect(changes() - before).toBe(TOOLS.length);
+    expect(changes() - before).toBe(TOOLS.length + 1);
     expect(
       lab.sqlite
-        .prepare("SELECT actor,detail FROM audit_events WHERE action='network-read' ORDER BY id")
+        .prepare(
+          "SELECT actor,detail,result FROM audit_events WHERE action='network-read' ORDER BY id",
+        )
         .all(),
-    ).toEqual(TOOLS.map((tool) => ({ actor: reader.id, detail: tool })));
+    ).toEqual([
+      ...TOOLS.map((tool) => ({ actor: reader.id, detail: tool, result: 'ok' })),
+      { actor: reader.id, detail: 'get_network_impact', result: 'failed' },
+    ]);
+  });
+
+  it('records a read that broke as failed, without repeating the error to the agent', async () => {
+    const reader = await agent(['network:read']);
+    lab.sqlite.exec('DROP TABLE inventory_device_sources');
+    const answer = await reader.call('get_network_availability');
+    expect(answer.isError).toBe(true);
+    expect(answer.text).not.toContain('inventory_device_sources');
+    expect(
+      lab.sqlite
+        .prepare("SELECT actor,detail,result FROM audit_events WHERE action='network-read'")
+        .all(),
+    ).toEqual([{ actor: reader.id, detail: 'get_network_availability', result: 'failed' }]);
   });
 
   it('cannot be granted by an agent that proposes identities', async () => {

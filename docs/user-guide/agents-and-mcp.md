@@ -222,8 +222,9 @@ the scope that already lists them (`services:read`, `probes:read` or `inventory:
 devices get no reference at all. Nothing about individual clients is returned, not even a count.
 
 `null` means unknown and `0` is a measured zero. One answer holds at most 20 sources, 8 traffic series of 45 points and,
-for impact, 5 causes with 15 affected monitors each; `truncated` says when something was left out. Each answered read is
-listed in **Activity** with the agent's name and the tool. See
+for impact, 5 causes with 15 affected monitors each; `truncated` says when something was left out. Each read by a token
+with the scope is listed in **Activity** with the agent's name and the tool, marked as failed when the incident does not
+exist or the read could not be completed. A refused call is not listed. See
 [ADR 0082](../decisions/0082-network-queries-for-agents.md).
 
 ### Physical inventory

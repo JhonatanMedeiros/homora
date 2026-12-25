@@ -40,9 +40,10 @@ existing MCP server, so authentication, revocation, scoped listing and compact m
   said.
 - **Nothing is collected or probed.** The tools read what is stored. Speed-test history is read from
   its service on demand and is therefore not offered.
-- **Each answered read is recorded** in the activity history with the agent and the tool, as REST
-  reads are. Other MCP reads are not recorded; this one is because it says when a household was
-  offline.
+- **Each read the scope allowed is recorded** in the activity history with the agent and the tool, as
+  REST reads are: successful when a report was returned, failed when the incident does not exist or
+  the read broke, so that trying identifiers one by one shows. A refused call is not recorded. Other
+  MCP reads are not recorded; these are because they say when a household was offline.
 
 ## Consequences
 
