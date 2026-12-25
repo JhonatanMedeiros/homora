@@ -21,11 +21,20 @@ export function usePeriodTests(id: number, days: Period) {
   const first = useApiQuery(integrations.speedtests, pageWhere(id, days, 1), {
     refetchInterval: 60_000,
   });
-  const lastPage = first.data?.lastPage ?? 1;
-  const tooMany = lastPage > MEDIAN_PAGES;
+  const claimed = first.data?.lastPage ?? 1;
+  const long = claimed > MEDIAN_PAGES;
+  // A service that ignores the date filter counts its whole history until a page reaches past the
+  // period, so the last page a median could read is asked before the period is called too long.
+  const probe = useApiQuery(integrations.speedtests, pageWhere(id, days, MEDIAN_PAGES), {
+    enabled: long,
+    refetchInterval: 300_000,
+  });
+  const lastPage = long ? (probe.data?.lastPage ?? claimed) : claimed;
+  const readable = lastPage <= MEDIAN_PAGES;
+  const tooMany = !readable && !(long && probe.isPending);
   const rest = useQueries(
     {
-      queries: Array.from({ length: tooMany ? 0 : lastPage - 1 }, (_, index) => {
+      queries: Array.from({ length: readable ? lastPage - 1 : 0 }, (_, index) => {
         const where = pageWhere(id, days, index + 2);
         return {
           queryKey: queryKeyOf(integrations.speedtests, where),
@@ -39,7 +48,7 @@ export function usePeriodTests(id: number, days: Period) {
     queryClient,
   );
   const pages = [first.data, ...rest.map((query) => query.data)];
-  const complete = !tooMany && pages.every((page) => page !== undefined);
+  const complete = readable && pages.every((page) => page !== undefined);
   // A test queued while pages were read moves the list by one: the same id counts once.
   const results = new Map(
     (complete ? pages : [first.data]).flatMap((page) =>

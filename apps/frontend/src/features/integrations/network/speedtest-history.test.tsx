@@ -164,7 +164,35 @@ it('claims no median for a period too long to read whole', async () => {
   expect(
     screen.getByText('The charts show the tests of this page, of 225 in the period.'),
   ).toBeTruthy();
-  expect(sent.every((search) => search.includes('page=1'))).toBe(true);
+  // The first page and the last one a median could read, and nothing between.
+  expect(sent.every((search) => /page=(1|8)&/.test(search))).toBe(true);
+});
+
+it('reads a short period whole when the first page still counts the whole history', async () => {
+  // The service ignored the date filter: only a page that reaches past the period says where it ends.
+  const all = Array.from({ length: 40 }, (_, index) =>
+    result(40 - index, { downloadBps: (40 - index) * 1_000_000 }),
+  );
+  serve({});
+  const base = globalThis.fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string) => {
+      const { pathname, searchParams } = new URL(input, 'http://localhost');
+      if (pathname !== '/api/connections/2/speedtests') return base(input);
+      const page = Number(searchParams.get('page'));
+      return Response.json({
+        results: all.slice((page - 1) * 25, page * 25),
+        page,
+        lastPage: page === 1 ? 90 : page === 2 ? 2 : page - 1,
+        total: page === 1 ? 2231 : 40,
+      });
+    }),
+  );
+  show();
+  await waitFor(() =>
+    expect(total('Download')).toEqual(['40 Mbps', 'period median 20.5 Mbps (40 tests)']),
+  );
 });
 
 it('shows the speeds of the last finished test and the state of the newest one', async () => {
