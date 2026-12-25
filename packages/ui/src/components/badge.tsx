@@ -13,6 +13,7 @@ const badgeVariants = cva(
         destructive:
           'border-destructive/25 bg-destructive/12 text-destructive [a&]:hover:bg-destructive/20',
         success: 'border-success/25 bg-success/12 text-success',
+        info: 'border-info/25 bg-info/12 text-info',
         warning: 'border-warning/30 bg-warning/15 text-warning',
         outline:
           'border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',

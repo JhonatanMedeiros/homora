@@ -10,6 +10,10 @@ showcase; this guide is the manual.
 > Homora is in early development. Where a feature is experimental or unvalidated, the guide says so. The screenshots
 > use a demo installation with synthetic data ([how they are made](../screenshots/README.md)).
 
+Some features carry a maturity badge in the interface. **Beta** marks features available for everyday use with limited
+validation. **Experimental** flags flows that still need validation in real environments. In the integration picker,
+these badges appear beside the integration name, alongside the connection status shown on the card.
+
 ## Start here
 
 | If you want to...                            | Read                                  |

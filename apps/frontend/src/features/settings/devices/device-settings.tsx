@@ -1,10 +1,10 @@
 import { Alert, AlertDescription } from '@homora/ui/alert';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
-import { Input } from '@homora/ui/input';
+import { MaturityBadge } from '@/components/maturity-badge';
 import { SectionSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n/index';
 import { DeviceCreateForm } from './device-create-form';
 import { DeviceLists } from './device-lists';
+import { DeviceServerField } from './device-server-field';
 import { IssuedDeviceCard } from './issued-device-card';
 import { RevokeDeviceDialog } from './revoke-device-dialog';
 import { useDevices } from './use-devices';
@@ -28,9 +28,12 @@ export function DeviceSettings() {
   return (
     <section aria-labelledby="devices-title" className="flex max-w-2xl flex-col gap-8">
       <div>
-        <h2 id="devices-title" className="text-xl">
-          {t('devices.title')}
-        </h2>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h2 id="devices-title" className="text-xl">
+            {t('devices.title')}
+          </h2>
+          <MaturityBadge maturity="beta" />
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">{t('devices.hint')}</p>
       </div>
       {error && (
@@ -38,13 +41,7 @@ export function DeviceSettings() {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="device-server">{t('devices.server')}</FieldLabel>
-          <Input id="device-server" readOnly value={window.location.origin} className="font-mono" />
-          <FieldDescription>{t('devices.serverHint')}</FieldDescription>
-        </Field>
-      </FieldGroup>
+      <DeviceServerField />
       <DeviceCreateForm name={name} busy={busy} onName={setName} onSubmit={() => void create()} />
       {issued && (
         <IssuedDeviceCard

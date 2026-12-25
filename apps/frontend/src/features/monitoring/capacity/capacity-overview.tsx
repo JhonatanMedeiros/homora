@@ -1,3 +1,4 @@
+import { MaturityBadge } from '@/components/maturity-badge';
 import { PageHeader } from '@/components/page-header';
 import { t } from '@/i18n/index';
 import { AddMetric } from './capacity-add-sheet';
@@ -11,6 +12,7 @@ export function CapacityOverview() {
     <section aria-label={t('capacitySettings.title')} className="flex min-w-0 flex-col gap-6">
       <PageHeader
         title={t('capacitySettings.title')}
+        badge={<MaturityBadge maturity="beta" />}
         description={t('capacitySettings.pageHint')}
         actions={<AddMetric options={options} />}
       />
