@@ -175,7 +175,7 @@ mudam o Modo TV nem os aplicativos de celular e relógio. Filtros, tags, favorit
 Pressione `Ctrl K` (`⌘ K` no macOS) ou `/` em qualquer tela.
 
 - Digite parte do nome, apelido do link curto, grupo, descrição ou host. A busca tolera acentos e letras faltando.
-- Filtre com prefixos: `status:down` (também `up`, `online`, `unknown`) e `grupo:Mídia` ou `grupo:"Ferramentas"`.
+- Filtre com prefixos: `status:down` (também `fora`, `indisponível`, `disponível`, `up`, `online`, `unknown`) e `grupo:Mídia` ou `grupo:"Ferramentas"`.
   Comece com `>` para listar só comandos, ou `@` para buscar só no inventário. Com o campo vazio, esses filtros
   aparecem como botões logo abaixo.
 - Ordene por **Relevância**, **Nome** ou **Status** no menu abaixo do campo.
@@ -189,7 +189,8 @@ Pressione `Ctrl K` (`⌘ K` no macOS) ou `/` em qualquer tela.
   Subseções de Configurações e da Conta aparecem ao digitar, também por palavras relacionadas, como "senha" ou
   "exportar".
 - A partir de dois caracteres, ela também encontra equipamentos do inventário, integrações, sondas, heartbeats,
-  agentes, runbooks e soluções registradas.
+  agentes, runbooks e soluções registradas. Uma integração ou um agente abre os detalhes; uma sonda ou um heartbeat
+  fica destacado na lista. Se parte da busca não puder ser carregada, a paleta avisa.
 - Com o campo vazio, são listados os cinco últimos serviços e comandos usados neste navegador.
 
 ## Busca na web e IA

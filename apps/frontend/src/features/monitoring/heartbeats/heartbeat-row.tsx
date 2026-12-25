@@ -2,6 +2,7 @@ import type { Heartbeat } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
 import { Badge } from '@homora/ui/badge';
 import { StatusLight } from '@/components/status-light';
+import { LINKED_ROW } from '@/hooks/use-linked-item';
 import { formatDateTime, t } from '@/i18n';
 import { HeartbeatPlanTrack, HeartbeatRunTrack } from './heartbeat-plan-track';
 
@@ -23,7 +24,11 @@ type Props = {
 
 export function HeartbeatRow(props: Props) {
   return (
-    <li className="flex flex-wrap items-start gap-4 p-4">
+    <li
+      className={`flex flex-wrap items-start gap-4 p-4 ${LINKED_ROW}`}
+      data-heartbeat={props.heartbeat.id}
+      tabIndex={-1}
+    >
       <HeartbeatFacts heartbeat={props.heartbeat} />
       <HeartbeatActions {...props} />
     </li>

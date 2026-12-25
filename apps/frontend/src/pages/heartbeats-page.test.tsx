@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { setLocale } from '@/i18n';
 import { HeartbeatsPage } from './heartbeats-page';
 
@@ -27,7 +28,7 @@ it('shows an empty state and previews a heartbeat before saving', async () => {
     'fetch',
     vi.fn((url: string, init?: RequestInit) => Promise.resolve(responses[url](init))),
   );
-  render(<HeartbeatsPage />);
+  render(<HeartbeatsPage />, { wrapper: MemoryRouter });
   expect(await screen.findByText('No heartbeats yet')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Add heartbeat' }));
   const dialog = await screen.findByRole('dialog');

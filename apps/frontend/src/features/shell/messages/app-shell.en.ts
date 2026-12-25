@@ -38,6 +38,7 @@ export const en = {
   'palette.close': 'Close',
   'palette.stepPlaceholder': 'Choose an option',
   'palette.searching': 'Searching…',
+  'palette.searchFailed': 'Some results could not be loaded.',
   'palette.actionsFor': 'Actions for {name}',
   'palette.openNewTab': 'Open in a new tab',
   'palette.openSameTab': 'Open in this tab',

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router';
 import type { Probe } from '@homora/shared';
 import { ProbesPage } from './probes-page';
 
@@ -61,7 +62,7 @@ function stub(
 
 it('offers examples when nothing is monitored without a card, and starts the form from one', async () => {
   stub([]);
-  render(<ProbesPage />);
+  render(<ProbesPage />, { wrapper: MemoryRouter });
   expect(
     await screen.findByText(
       /Nada é monitorado sem um card ainda|Nothing is monitored without a card yet/,
@@ -77,7 +78,7 @@ it('offers examples when nothing is monitored without a card, and starts the for
 
 it('lists a probe with its state and address', async () => {
   stub([wan]);
-  render(<ProbesPage />);
+  render(<ProbesPage />, { wrapper: MemoryRouter });
   const row = await screen.findByText('WAN');
   const item = row.closest('li')!;
   expect(within(item).getByText('http://1.1.1.1')).toBeTruthy();
@@ -86,7 +87,7 @@ it('lists a probe with its state and address', async () => {
 
 it('sends the form and shows the reason the server refused it', async () => {
   const writes = stub([], { status: 400, body: { code: 'invalid-probe-address' } });
-  render(<ProbesPage />);
+  render(<ProbesPage />, { wrapper: MemoryRouter });
   fireEvent.click(await screen.findByRole('button', { name: /Internet \(ping 1\.1\.1\.1\)/ }));
   const dialog = await screen.findByRole('dialog');
   fireEvent.change(within(dialog).getByLabelText(/Endereço|Address/), {
@@ -108,7 +109,7 @@ it('sends the form and shows the reason the server refused it', async () => {
 it('saves a connectivity reference and opens that switch from the systemic hint', async () => {
   const reference = { ...wan, connectivityReference: true };
   const writes = stub([reference]);
-  render(<ProbesPage />);
+  render(<ProbesPage />, { wrapper: MemoryRouter });
   const item = (await screen.findByText('WAN')).closest('li')!;
   expect(within(item).getByText(/Referência|Reference/)).toBeTruthy();
   fireEvent.click(within(item).getByRole('button', { name: /Editar WAN|Edit WAN/ }));
@@ -128,7 +129,7 @@ it('saves a connectivity reference and opens that switch from the systemic hint'
 it('points at the reference switch when checks fail alike and none is marked', async () => {
   const down = { status: 'unavailable', lastAttempt: null, reason: 'no-response' };
   stub([wan], undefined, { 1: down, 2: down, 3: down });
-  render(<ProbesPage />);
+  render(<ProbesPage />, { wrapper: MemoryRouter });
   fireEvent.click(
     await screen.findByRole('button', { name: /Escolher uma referência|Choose a reference/ }),
   );
@@ -142,7 +143,7 @@ it('points at the reference switch when checks fail alike and none is marked', a
 
 it('asks before deleting and removes the probe', async () => {
   const writes = stub([wan]);
-  render(<ProbesPage />);
+  render(<ProbesPage />, { wrapper: MemoryRouter });
   fireEvent.click(await screen.findByRole('button', { name: /Excluir WAN|Delete WAN/ }));
   const confirm = await screen.findByRole('alertdialog');
   expect(writes).toEqual([]);
@@ -162,7 +163,7 @@ it('shows which agent checks a monitor and edits only its name and public flag',
     agent: { sourceId: 'b'.repeat(32), name: 'Branch office' },
   };
   const writes = stub([fed]);
-  render(<ProbesPage />);
+  render(<ProbesPage />, { wrapper: MemoryRouter });
   const item = (await screen.findByText('NAS web')).closest('li')!;
   expect(
     within(item).getByText(
@@ -186,4 +187,21 @@ it('shows which agent checks a monitor and edits only its name and public flag',
     method: 'PUT',
     body: { name: 'Storage' },
   });
+});
+
+function Address() {
+  return <output data-testid="address">{useLocation().search}</output>;
+}
+
+it('brings the linked probe into view and takes it out of the address', async () => {
+  stub([wan]);
+  render(
+    <MemoryRouter initialEntries={[`/manage/probes?item=${wan.id}`]}>
+      <ProbesPage />
+      <Address />
+    </MemoryRouter>,
+  );
+  const row = (await screen.findByText('WAN')).closest('li')!;
+  await waitFor(() => expect(document.activeElement).toBe(row));
+  expect(screen.getByTestId('address').textContent).toBe('');
 });

@@ -4,6 +4,7 @@ import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { CopyButton } from '@/components/copy-button';
 import { StatusLight } from '@/components/status-light';
+import { LINKED_ROW } from '@/hooks/use-linked-item';
 import { t } from '@/i18n';
 import { isPrivateHost } from '@/lib/services';
 import { describeStatus } from '@/lib/status-text';
@@ -105,8 +106,9 @@ export function ProbeList({
         return (
           <li
             key={probe.id}
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4"
+            className={`flex flex-wrap items-center gap-x-4 gap-y-2 p-4 ${LINKED_ROW}`}
             data-probe={probe.id}
+            tabIndex={-1}
           >
             <StatusLight state={view.state} blocked={view.blocked} label={view.label} />
             <div className="min-w-0 flex-1 basis-48">

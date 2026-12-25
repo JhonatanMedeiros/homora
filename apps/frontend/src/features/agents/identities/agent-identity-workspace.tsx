@@ -9,6 +9,7 @@ import { ConnectDialog } from '../connecting/index';
 import { NewAgentDialog } from './new-agent-dialog';
 import { TokenDialog } from '../connecting/index';
 import { TabsContent } from '@homora/ui/tabs';
+import { useLinkedItem } from '@/hooks/use-linked-item';
 import { t } from '@/i18n/index';
 
 type Props = {
@@ -30,6 +31,8 @@ type Props = {
   onCreate: (name: string, scopes: AgentScope[]) => Promise<boolean>;
   onRotate: (agent: Agent) => Promise<void>;
   onRevoke: (agent: Agent) => Promise<void>;
+  /** A link asked for one agent: brings this list forward. */
+  onLinked: () => void;
 };
 
 /** Identity management: list states, creation, token handling, rotation, and revocation. */
@@ -51,8 +54,16 @@ export function AgentIdentityWorkspace({
   onCreate,
   onRotate,
   onRevoke,
+  onLinked,
 }: Props) {
   const [opened, setOpened] = useState<Agent | null>(null);
+
+  useLinkedItem(agentsLoaded, (id) => {
+    const agent = activeAgents.find((entry) => entry.id === id);
+    if (!agent) return;
+    onLinked();
+    setOpened(agent);
+  });
 
   const create = async (name: string, scopes: AgentScope[]) => {
     const created = await onCreate(name, scopes);

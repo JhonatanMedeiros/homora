@@ -17,13 +17,17 @@ export type ParsedQuery = {
 const STATUS_ALIASES: Record<string, Availability> = {
   down: 'unavailable',
   fora: 'unavailable',
+  indisponivel: 'unavailable',
   unavailable: 'unavailable',
   up: 'available',
   online: 'available',
   available: 'available',
+  disponivel: 'available',
   unknown: 'unknown',
   desconhecido: 'unknown',
 };
+
+const fold = (value: string) => value.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
 
 // key:value or key:"value with spaces"
 const PREFIX = /(?:^|\s)(status|grupo|group):(?:"([^"]*)"|(\S*))/gi;
@@ -42,7 +46,7 @@ export function parseQuery(input: string): ParsedQuery {
         // A prefix still being typed (`status:`) is dropped so it does not hide everything.
         if (!value) return ' ';
         if (key.toLowerCase() === 'status') {
-          const parsed = STATUS_ALIASES[value.toLowerCase()];
+          const parsed = STATUS_ALIASES[fold(value)];
           // Unknown status values are kept as text, so nothing matches instead of everything.
           if (!parsed) return match;
           status = parsed;
@@ -60,8 +64,6 @@ export function parseQuery(input: string): ParsedQuery {
 /** Name, alias, group, description and host, the fields the search covers. */
 export const searchFields = (service: Service) =>
   `${service.name} ${service.alias ?? ''} ${service.category} ${service.description} ${hostOf(service.url)} ${service.url}`;
-
-const fold = (value: string) => value.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
 
 /** 0 means no match; substring matches rank above scattered-letter matches and earlier is better. */
 export function score(haystack: string, needle: string): number {

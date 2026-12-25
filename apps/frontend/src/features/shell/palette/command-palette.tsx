@@ -78,7 +78,9 @@ export function CommandPalette(props: Props) {
       <CommandList className="max-h-[min(60dvh,30rem)] max-sm:max-h-none max-sm:min-h-0 max-sm:flex-1">
         {palette.listed && (
           <>
-            <CommandEmpty>{t(emptyMessage(parsed, palette.entities.searching))}</CommandEmpty>
+            {!palette.entities.failed && (
+              <CommandEmpty>{t(emptyMessage(parsed, palette.entities.searching))}</CommandEmpty>
+            )}
             <PaletteBody
               {...row}
               onPickGroup={(prefix) => {
@@ -89,6 +91,11 @@ export function CommandPalette(props: Props) {
           </>
         )}
       </CommandList>
+      {palette.entities.failed && (
+        <p role="status" className="border-t px-3 py-2 text-xs text-muted-foreground">
+          {t('palette.searchFailed')}
+        </p>
+      )}
       <PaletteHints />
     </CommandDialog>
   );

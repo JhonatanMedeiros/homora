@@ -1,4 +1,5 @@
 import { Tabs, TabsContent } from '@homora/ui/tabs';
+import { focusLinkedRow, useLinkedItem } from '@/hooks/use-linked-item';
 import { t } from '@/i18n/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import {
@@ -18,6 +19,14 @@ export function Connections({ initialDraft }: { initialDraft?: ConnectionFormSta
   const playground = isPlaygroundMode();
   const state = useConnectionsPage(initialDraft);
   const { items, widgets, tab, setTab, removingWidget, setRemovingWidget } = state;
+  useLinkedItem(items !== null, (id) => {
+    const item = items?.find((entry) => String(entry.id) === id);
+    if (!item) return;
+    setTab('connections');
+    // The Playground has no details to open.
+    if (playground) focusLinkedRow(`[data-connection="${id}"] button`);
+    else state.select(item);
+  });
   return (
     <section aria-label={t('connections.title')} className="flex flex-col gap-4">
       {items && <ConnectionsSummary items={items} widgets={widgets} />}
