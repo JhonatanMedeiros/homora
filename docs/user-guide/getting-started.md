@@ -9,19 +9,41 @@ or an AI agent.
 
 ## Before you begin
 
-- **Docker with Compose** on a machine you control (a laptop, a mini PC, a NAS or a VM).
+- **Docker** (with Compose recommended) on a machine you control (a laptop, a mini PC, a NAS or a VM).
 - A modern browser; the same interface works on a phone.
 
 ## 1. Install
 
+Homora is published to GHCR as a single multi-architecture image (`linux/amd64` and `linux/arm64`), so you do not need
+to clone or build the repository.
+
+Save this `compose.yml` and run `docker compose up -d`:
+
+```yaml
+services:
+  backend:
+    image: ghcr.io/jhonatanmedeiros/homora:latest
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - homora-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  homora-data:
+```
+
+Or start it directly with `docker run`:
+
 ```bash
-git clone https://github.com/JhonatanMedeiros/homora.git
-cd homora
-docker compose up -d --build
+docker run -d --name homora --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 -v homora-data:/app/data \
+  ghcr.io/jhonatanmedeiros/homora:latest
 ```
 
 Open <http://localhost:8080>. The port is bound to `127.0.0.1`, so only this machine can reach it, and your data lives in
-the `homora-data` Docker volume.
+the `homora-data` Docker volume. See [Deployment and upgrades](deployment.md) to pin a release version, set environment
+variables, or build from source.
 
 > **Do the first setup from the machine itself.** Until the first administrator exists, anyone who can reach the port
 > can create it. To reach Homora from other devices, use an HTTPS reverse proxy as described in
@@ -106,8 +128,8 @@ loopback addresses such as `127.0.0.1` are always blocked.
 
 **I forgot my password.** Run `bun run auth:reset` on the server; see [Accounts and security](accounts-and-security.md).
 
-**How do I update?** Back up, pull the new version and run `docker compose up -d --build`. See
-[Deployment and upgrades](deployment.md#upgrade).
+**How do I update?** Back up, then run `docker compose pull && docker compose up -d` (or `docker compose up -d --build`
+if you build from source). See [Deployment and upgrades](deployment.md#upgrade).
 
 ### Monitoring changes
 

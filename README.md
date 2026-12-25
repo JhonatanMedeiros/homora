@@ -34,24 +34,37 @@ answers the question you actually have when something feels off: **what is down,
 
 ## Quick start
 
-You need Docker with Compose.
+Homora is published to GHCR as a single multi-architecture image (`linux/amd64` and `linux/arm64`), so you do not need
+to clone or build the repository.
 
-```bash
-git clone https://github.com/JhonatanMedeiros/homora.git
-cd homora
-docker compose up -d --build
+Save this `compose.yml` and run `docker compose up -d`:
+
+```yaml
+services:
+  backend:
+    image: ghcr.io/jhonatanmedeiros/homora:latest
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - homora-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  homora-data:
 ```
 
-Open <http://localhost:8080>, create the administrator account, then press **Add your first service**. Your data lives
-in the `homora-data` Docker volume, and the port is bound to `127.0.0.1` by default.
-
-Homora is also published as a single multi-architecture image (amd64 and arm64):
+Or run it directly with `docker run`:
 
 ```bash
 docker run -d --name homora --restart unless-stopped \
   -p 127.0.0.1:8080:8080 -v homora-data:/app/data \
   ghcr.io/jhonatanmedeiros/homora:latest
 ```
+
+Open <http://localhost:8080>, create the administrator account, then press **Add your first service**. Your data lives
+in the `homora-data` Docker volume, and the port is bound to `127.0.0.1` by default. Pin a release tag such as
+`ghcr.io/jhonatanmedeiros/homora:<version>` when you want reproducible upgrades, or build from source with `git clone`
+and `docker compose up -d --build` (see [Deployment and upgrades](docs/user-guide/deployment.md)).
 
 > **Do not expose Homora to a network you do not control.** Until the first account exists, anyone who can
 > reach the port can create it, so do the first setup from the machine itself. Read

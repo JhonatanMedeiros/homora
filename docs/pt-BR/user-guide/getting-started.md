@@ -4,17 +4,40 @@ Instale o Homora, crie sua conta e adicione o primeiro serviço. Você não prec
 
 ## Antes de começar
 
-Você precisa do Docker com Compose em uma máquina sob seu controle e de um navegador moderno.
+Você precisa do Docker (de preferência com Compose) em uma máquina sob seu controle e de um navegador moderno.
 
 ## Instale
 
-```bash
-git clone https://github.com/JhonatanMedeiros/homora.git
-cd homora
-docker compose up -d --build
+O Homora é publicado no GHCR como uma única imagem multiarquitetura (`linux/amd64` e `linux/arm64`), então você não
+precisa clonar nem compilar o repositório.
+
+Salve este `compose.yml` e execute `docker compose up -d`:
+
+```yaml
+services:
+  backend:
+    image: ghcr.io/jhonatanmedeiros/homora:latest
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - homora-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  homora-data:
 ```
 
-Acesse <http://localhost:8080>. Por padrão, a porta fica restrita à própria máquina e os dados ficam no volume Docker `homora-data`.
+Ou inicie diretamente com `docker run`:
+
+```bash
+docker run -d --name homora --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 -v homora-data:/app/data \
+  ghcr.io/jhonatanmedeiros/homora:latest
+```
+
+Acesse <http://localhost:8080>. Por padrão, a porta fica restrita à própria máquina e os dados ficam no volume Docker
+`homora-data`. Veja [instalação e atualizações](deployment.md) para fixar uma versão de release, definir variáveis de
+ambiente ou compilar a partir do código-fonte.
 
 > Faça a configuração inicial na própria máquina. Antes da criação da conta administradora, qualquer pessoa com acesso à porta pode criá-la. Para acesso pela rede privada, consulte [instalação e atualizações](deployment.md). O Homora não é destinado à exposição direta na internet.
 
