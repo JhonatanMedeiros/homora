@@ -16,17 +16,18 @@ export function FailureNotice() {
     { refetchInterval: 60_000 },
   );
   const failing = (data?.failing ?? 0) > 0;
+  const confirmed = data ? data.failing - data.unconfirmed : 0;
   const quietButUnsure =
     !failing &&
     data?.gaps.some((gap) =>
       ['measurement-held', 'stale-checks', 'stale-references'].includes(gap),
     );
   return (
-    <Card className={cn(failing && 'border-l-[3px] border-l-destructive')}>
+    <Card className={cn(confirmed > 0 && 'border-l-[3px] border-l-destructive')}>
       <CardHeader>
         <CardTitle role="heading" aria-level={2}>
-          {failing && !isError
-            ? t('impact.failingNow', { count: data!.failing })
+          {confirmed > 0 && !isError
+            ? t('impact.failingNow', { count: confirmed })
             : t('impact.title')}
         </CardTitle>
       </CardHeader>

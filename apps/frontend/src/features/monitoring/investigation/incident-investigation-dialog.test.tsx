@@ -27,6 +27,7 @@ it('shows cited facts, a qualified hypothesis, missing data and proposed next st
               generatedAt: 1,
               incidentId: 1,
               failing: 1,
+              unconfirmed: 0,
               causes: [],
               unexplained: [],
               unexplainedTotal: 0,

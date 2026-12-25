@@ -184,7 +184,8 @@ then lists incidents only.
   and probes, times Homora could not measure, and times a source could not be read.
 
 Entries are grouped by day and hour. **When it happened** shows how they spread over the period: red marks an
-incident, and shading marks time a source did not fully read.
+incident, and shading marks time a source did not fully read. With a category or device filter, the bars count only
+what matches it, as the list does.
 
 Filter by period (24 hours, 7 or 30 days), category and device. A device filter shows the changes of
 that device and the incidents of the probes linked to it. An incident entry opens its updates and
@@ -227,15 +228,15 @@ neither is confirmed.
 **Map** draws each group as a tree, with the router on the left and what hangs from it to the right; on a phone it is
 an indented outline. A link you added is a dashed line, a subnet worked out from an address is dotted, a conflict is
 red, and the rest are solid. **Internet** stands apart, because no record or source says which equipment connects to
-it. Items without a link are listed under the drawing. In a large network, the many items under one node fold into a
+it. If the connectivity references cannot be read, it stays on the map as unknown. Items without a link are listed under the drawing. In a large network, the many items under one node fold into a
 group such as **40 items**; select it to show them. Items that do not answer or need review stay outside the group.
 
 Select a node to see everything recorded about it under the drawing, with the way to its record. **Map** and
 **List** show the same links; the list also says
 since when each is known (for what a source reports, since when it has listed the same access point or
 address, not since when you said which record or subnet that is), ends links and is the one to use with a keyboard or a screen reader. Search
-narrows both. The map draws at most 150 boxes: what a group cannot open is counted in it, and a network that does
-not fit even folded is listed until you narrow it.
+narrows both. The map draws at most 150 boxes, though a group you open always shows at least eight of its
+members; the rest are counted in it. A network that does not fit even folded is listed until you narrow it.
 
 To add one, use **Add link** (physical and logical) or **Add dependency** (services). For an access
 point a source reports, **Which device is it?** joins it to your record; editing the connection ends

@@ -8,6 +8,8 @@ export const ptBR = {
   'netevents.density.hours': '{count} horas',
   'netevents.density.legend':
     'Vermelho marca um incidente. O sombreado marca o tempo que uma fonte não leu por completo.',
+  'netevents.density.filtered':
+    'Só a categoria e o dispositivo escolhidos são contados: uma barra vazia pode não ser um período calmo.',
   'netevents.density.truncated':
     'Registros mais antigos não foram carregados, então esse tempo também fica sombreado.',
   'netevents.title': 'Eventos e incidentes',

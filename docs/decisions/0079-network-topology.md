@@ -49,7 +49,8 @@ of little use without Proxmox. Lines of an inventory diagram are a drawing and c
   SVG behind ordinary buttons; on a narrow screen it is an indented outline. The list says every link
   in words and is the accessible form. In a large network the leaves of one node fold into a group
   that a person can open, those not answering or in conflict staying outside it. At most 150 boxes
-  are drawn; a network that does not fit even folded is listed until a search narrows it.
+  are drawn, except that a group a person opens always shows eight of its members; a network that
+  does not fit even folded is listed until a search narrows it.
 
 ## Portability
 

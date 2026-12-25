@@ -100,15 +100,17 @@ Por padrão, o Resumo começa com os fixados, as contagens por estado e o que pr
 A **Visão geral** funciona sem nenhuma integração e se lê de cima para baixo:
 
 - **Quatro números**: se as suas [referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline)
-  respondem, quantos dispositivos cadastrados estão online, o último teste de velocidade e o que precisa de atenção.
-  Cada um abre a tela correspondente.
+  respondem, quantos dispositivos cadastrados estão online, o último teste de velocidade e o que precisa de atenção,
+  com os dispositivos que não respondem citados primeiro. Cada um abre a tela correspondente.
 - **Tráfego da internet** da última hora, quando uma conexão OpenWrt o registra: recebido acima, enviado abaixo,
   uma barra por minuto. Os números ao lado são a média de um minuto, com o horário, e não o tráfego neste instante.
   O trecho sombreado não foi medido. **Valores por minuto** traz os mesmos números em tabela. Sem tráfego
-  registrado, as referências de conectividade e o teste de velocidade ocupam esse lugar.
+  registrado, as referências de conectividade e o teste de velocidade ocupam esse lugar. Se as fontes de tráfego não
+  puderem ser lidas, a tela avisa e oferece tentar novamente.
 - **Quem mais usou em 24 h**, por fonte, quando alguma fonte conta o tráfego por cliente. Inclui o tráfego local.
 - **O que está falhando agora**, com a [causa provável](#impacto-das-falhas), e os **pontos de acesso** com os
-  clientes e os sinais fracos.
+  clientes e os sinais fracos. Como em **Wi-Fi**, **≥** marca a contagem de uma leitura parcial e **—** uma que a
+  fonte não conseguiu fazer.
 - Abaixo, as referências de conectividade separadas em destinos locais e externos, o que cada conexão informa e os
   incidentes dos últimos 7 dias. Os incidentes são todos os do Homora, não apenas os de rede.
 
@@ -130,7 +132,8 @@ registro, e os maiores consumidores. A página não existe no Playground.
 ### Impacto das falhas
 
 Na Visão geral, um cartão diz quantas coisas estão falhando agora, cita quais são e a causa provável; **Evidências e o
-que foi afetado** abre o relatório **Impacto das falhas** completo. O mesmo relatório é **Causas prováveis e impacto** ao
+que foi afetado** abre o relatório **Impacto das falhas** completo. Falhas suspensas, ou sem verificação recente, não
+contam como falhando agora: o cartão diz quantas não estão confirmadas. O mesmo relatório é **Causas prováveis e impacto** ao
 investigar um incidente. Ele coloca o que está falhando ao lado do que você registrou. Funciona sem nenhuma integração. Toda causa é
 uma inferência e aparece como **provável** ou **possível**, com as evidências a favor, as contrárias, o
 que não se sabe, o que ela afeta e o caminho até o equipamento em que cada coisa roda.

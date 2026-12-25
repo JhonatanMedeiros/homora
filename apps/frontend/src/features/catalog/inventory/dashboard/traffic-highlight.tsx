@@ -84,7 +84,7 @@ export function TrafficHighlight({
                   <span className="text-lg font-semibold text-info">
                     <span aria-hidden="true">↑ </span>
                     <span className="sr-only">{t('netdev.upload')}: </span>
-                    {formatMbps(latest.up!)}
+                    {latest.up === null ? t('netdev.notMeasured') : formatMbps(latest.up)}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {t(old ? 'netdash.lastMeasured' : 'netdash.minuteAverage', {

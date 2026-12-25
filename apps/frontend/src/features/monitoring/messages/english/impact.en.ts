@@ -10,6 +10,10 @@ export const en = {
   'impact.failingNow': '{count} failing now',
   'impact.failingNow_one': '{count} failing now',
   'impact.failingNow_other': '{count} failing now',
+  'impact.unconfirmed': '{count} failures not confirmed now: held back or not checked lately.',
+  'impact.unconfirmed_one': '{count} failure not confirmed now: held back or not checked lately.',
+  'impact.unconfirmed_other':
+    '{count} failures not confirmed now: held back or not checked lately.',
   'impact.evidence': 'Evidence and what is affected',
   'impact.title': 'Failure impact',
   'impact.hint':

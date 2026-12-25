@@ -1,7 +1,7 @@
 /** Network devices through the API, fed by a synthetic source. No controller is contacted. */
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   DeviceSource,
   ImportPreview,
@@ -12,7 +12,7 @@ import type {
 import { DEVICE_LIMITS } from '@homora/shared';
 import { inventoryApp, type InventoryApp } from '../../../test-support/inventory-app.js';
 import { createMcp } from '../../agents/mcp/index.js';
-import { getDevice } from './device-views.js';
+import { getDevice, listDevices } from './device-views.js';
 import { resetDeviceSource, withdrawAllConsent } from './device-sources.js';
 import { purgeSightings, recordSightings, type SightingBatch } from './sightings.js';
 
@@ -154,6 +154,69 @@ describe('quick filters and attention', () => {
       name: 'Printer',
       medium: 'cable',
     });
+  });
+});
+
+const moved = (index: number) =>
+  item('laptop', { hostname: `host-${index}`, linkType: 'wifi', accessPointKey: `ap-${index}` });
+
+/** The most rows any one query on the sightings returned while `run` did its reading. */
+async function sightingRows(run: () => Promise<unknown>) {
+  const prepare = lab.sqlite.prepare.bind(lab.sqlite);
+  let most = 0;
+  const spy = vi.spyOn(lab.sqlite, 'prepare').mockImplementation((text) => {
+    const statement = prepare(text);
+    if (/from "inventory_device_sightings"/u.test(text)) {
+      const all = statement.all.bind(statement) as (...params: unknown[]) => unknown[];
+      statement.all = ((...params: unknown[]) => {
+        const rows = all(...params);
+        most = Math.max(most, rows.length);
+        return rows;
+      }) as typeof statement.all;
+    }
+    return statement;
+  });
+  await run();
+  spy.mockRestore();
+  return most;
+}
+
+describe('what the list reads', () => {
+  it('leaves ended intervals unread, except to search by a name the device had', async () => {
+    const source = connection();
+    await consent(source);
+    const uid = await register('Laptop');
+    const start = Date.now() - 60_000;
+    collect(source, [moved(0)], {}, start);
+    await linkFirst(uid);
+    for (let index = 1; index < 10; index++)
+      collect(source, [moved(index)], {}, start + index * 1000);
+    expect(held()).toBe(10);
+
+    expect(await sightingRows(() => list())).toBe(1);
+    expect((await list('?q=host-3')).items.map((entry) => entry.uid)).toEqual([uid]);
+  });
+
+  it('keeps a device that does not answer within the names that need a look', async () => {
+    // Twenty devices that share an address come first by name, which is all that is listed.
+    for (let index = 0; index < 20; index++)
+      await register(`Box ${String(index).padStart(2, '0')}`, { macs: [NAS_MAC] });
+    const zebra = await register('Zebra');
+    const monitorId = lab.service('Files', 'https://files.example.test');
+    await linkServices(zebra, [{ monitorId, primary: true }]);
+
+    const page = listDevices(
+      lab.sqlite,
+      () =>
+        new Map([
+          [monitorId, { status: 'unavailable', stale: false, checkedAt: new Date().toISOString() }],
+        ]),
+      {},
+    );
+    expect(page.counts.attention).toBe(21);
+    expect(page.attention).toHaveLength(20);
+    expect(page.attention[0]).toEqual({ uid: zebra, name: 'Zebra', reasons: ['offline'] });
+    expect(page.attention[1]!.name).toBe('Box 00');
   });
 });
 

@@ -32,11 +32,12 @@ function reportsCounters(db: DatabaseSync, connectionId: number) {
 
 /** One entry per client of the source, named by what was last seen of it. */
 function measured(db: DatabaseSync, connectionId: number, from: number): Consumer[] {
-  const rows = syncDatabase(db)
+  return syncDatabase(db)
     .select({
+      // A client leaves a sighting behind at every change, so they are added up here rather than
+      // read one by one. SQLite takes the other columns from the row that holds this maximum.
+      lastSeenAt: sql<number>`max(${sightings.lastSeenAt})`,
       sightingId: sightings.id,
-      externalId: sightings.externalId,
-      lastSeenAt: sightings.lastSeenAt,
       hostname: sightings.hostname,
       mac: sightings.mac,
       deviceUid: inventoryAssets.uid,
@@ -51,36 +52,25 @@ function measured(db: DatabaseSync, connectionId: number, from: number): Consume
     .leftJoin(inventoryAssets, eq(inventoryAssets.id, sightings.assetId))
     .leftJoin(inventoryDevices, eq(inventoryDevices.assetId, sightings.assetId))
     .where(and(eq(sightings.connectionId, connectionId), gte(traffic.startAt, from)))
-    .groupBy(sightings.id)
-    .all();
-  const clients = new Map<string, Consumer>();
-  // When the name shown for each client was last seen.
-  const seenAt = new Map<string, number>();
-  for (const row of rows) {
-    const held = clients.get(row.externalId);
-    const newest = !held || row.lastSeenAt >= seenAt.get(row.externalId)!;
-    if (newest) seenAt.set(row.externalId, row.lastSeenAt);
-    clients.set(row.externalId, {
-      id: newest ? row.sightingId : held.id,
-      hostname: newest ? row.hostname : held.hostname,
-      mac: newest ? row.mac : held.mac,
-      device: newest
-        ? row.deviceUid && row.deviceName !== null
+    .groupBy(sightings.externalId)
+    .all()
+    .map((row) => ({
+      id: row.sightingId,
+      hostname: row.hostname,
+      mac: row.mac,
+      device:
+        row.deviceUid && row.deviceName !== null
           ? {
               uid: row.deviceUid,
               name: row.deviceName,
               icon: row.deviceIcon ?? '',
               linkType: row.deviceLink ?? 'unknown',
             }
-          : null
-        : held.device,
-      downloadBytes: (held?.downloadBytes ?? 0) + row.downloadBytes,
-      uploadBytes: (held?.uploadBytes ?? 0) + row.uploadBytes,
-    });
-  }
-  return Array.from(clients.values()).sort(
-    (a, b) => b.downloadBytes + b.uploadBytes - (a.downloadBytes + a.uploadBytes),
-  );
+          : null,
+      downloadBytes: row.downloadBytes,
+      uploadBytes: row.uploadBytes,
+    }))
+    .sort((a, b) => b.downloadBytes + b.uploadBytes - (a.downloadBytes + a.uploadBytes));
 }
 
 function consumersOf(db: DatabaseSync, source: DeviceSource, from: number): ConsumerSource {

@@ -48,6 +48,7 @@ const noImpact = {
   generatedAt: 1,
   incidentId: null,
   failing: 0,
+  unconfirmed: 0,
   causes: [],
   unexplained: [],
   unexplainedTotal: 0,
@@ -212,4 +213,66 @@ it('leads with the internet traffic when a source records it, and says it is an 
   expect(await screen.findByText(/average of the minute from/)).toBeTruthy();
   expect(screen.getByRole('img', { name: /1 minute not measured/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Values by minute' })).toBeTruthy();
+});
+
+const at = Date.parse('2026-01-01T10:00:00.000Z');
+const router = (connectionId: number, name: string, device: string, label: string, more = {}) => ({
+  connectionId,
+  name,
+  provider: 'openwrt',
+  collects: true,
+  recording: true,
+  devices: [{ device, names: [label], skipped: null }],
+  attemptedAt: at,
+  failure: null,
+  ...more,
+});
+const oneMinute = (txBytes: number | null) => ({
+  period: '1h',
+  from: at,
+  to: at + 60_000,
+  stepMs: 60_000,
+  rxBytes: 60_000_000,
+  txBytes,
+  coveredMs: 60_000,
+  points: [{ at, coveredMs: 60_000, rxBytes: 60_000_000, txBytes }],
+});
+
+it('does not take a failed read of the traffic sources for having none', async () => {
+  answer({ ...base, '/api/connections': [] });
+  show();
+  expect(await screen.findByText('Traffic sources could not be read.')).toBeTruthy();
+  // The references stay below with the rest, not in the place of the traffic.
+  const more = screen.getByRole('region', { name: 'References, connections and recent incidents' });
+  expect(await within(more).findByText('No connectivity reference yet')).toBeTruthy();
+});
+
+it.each([
+  ['a name that only starts alike', router(1, 'Guest', 'eth9', 'wanted')],
+  ['a source that stopped', router(1, 'Old', 'eth9', 'wan', { recording: false })],
+])('leads with the internet interface being read, not %s', async (_case, other) => {
+  answer({
+    ...base,
+    '/api/connections': [],
+    '/api/network-traffic/sources': {
+      sources: [other, router(2, 'Synthetic router', 'eth1', 'wan6')],
+    },
+    '/api/network-traffic': oneMinute(0),
+  });
+  show();
+  expect(await screen.findByRole('heading', { name: 'Internet traffic' })).toBeTruthy();
+  expect(screen.getByText('Synthetic router')).toBeTruthy();
+});
+
+it('does not show an upload nobody measured as zero', async () => {
+  answer({
+    ...base,
+    '/api/connections': [],
+    '/api/network-traffic/sources': { sources: [router(1, 'Synthetic router', 'eth1', 'wan')] },
+    '/api/network-traffic': oneMinute(null),
+  });
+  show();
+  const upload = (await screen.findByText('Upload:', { exact: false })).parentElement!;
+  expect(upload.textContent).toContain('Not measured');
+  expect(upload.textContent).not.toContain('0 Mbps');
 });

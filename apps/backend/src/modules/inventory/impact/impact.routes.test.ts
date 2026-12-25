@@ -179,6 +179,8 @@ describe('internet outage', () => {
 
     const report = await impact();
 
+    // The two held checks are affected, not known to be down.
+    expect(report).toMatchObject({ failing: 3, unconfirmed: 2 });
     expect(report.causes).toHaveLength(1);
     const [cause] = report.causes;
     expect(cause).toMatchObject({
@@ -458,6 +460,8 @@ describe('a source that is out of date', () => {
     incident(wiki, 5);
 
     const report = await impact();
+    // The indicator's incident is still open, but nobody read it lately.
+    expect(report).toMatchObject({ failing: 3, unconfirmed: 1 });
     const [cause] = report.causes;
     expect(cause).toMatchObject({ key: server.key, strength: 'possible' });
     expect(codes(cause!.unknown)).toEqual(['indicator-stale']);

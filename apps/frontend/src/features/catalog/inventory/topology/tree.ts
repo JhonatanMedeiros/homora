@@ -133,7 +133,8 @@ function walk(roots: readonly Branch[], { above, open, room }: Fold) {
       const { group, rest } = step;
       items.push(group);
       if (!group.expanded) continue;
-      const shown = rest.slice(0, Math.max(0, left));
+      // An opened group always shows some, even when the drawing is already at its limit.
+      const shown = rest.slice(0, Math.max(LEAVES_SHOWN, left));
       left -= shown.length;
       group.omitted = rest.length - shown.length;
       for (const { node, link } of shown)

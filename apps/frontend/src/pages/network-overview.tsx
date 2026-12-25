@@ -1,5 +1,6 @@
 /** The overview: the figures first, then the traffic, then what to look at. */
 import { Link } from 'react-router';
+import { LoadErrorAlert } from '@/components/load-error-alert';
 import {
   AccessPoints,
   AttentionStat,
@@ -34,6 +35,9 @@ export function NetworkOverview() {
         <AttentionStat />
       </div>
       {traffic.found ? <TrafficHighlight {...traffic.found} /> : null}
+      {traffic.failed ? (
+        <LoadErrorAlert message={t('nettraffic.loadError')} onRetry={traffic.retry} />
+      ) : null}
       {/* Without recorded traffic, the references and the speed tests lead. */}
       {traffic.none ? <div className="grid gap-4 lg:grid-cols-2">{references}</div> : null}
       {traffic.none && traffic.off ? (

@@ -186,7 +186,8 @@ nenhuma integração e, nesse caso, lista apenas os incidentes.
   em que uma fonte não pôde ser lida.
 
 As entradas são agrupadas por dia e hora. **Quando aconteceu** mostra como elas se distribuem no período: vermelho
-marca um incidente, e o sombreado marca o tempo que uma fonte não leu por completo.
+marca um incidente, e o sombreado marca o tempo que uma fonte não leu por completo. Com um filtro de categoria ou
+dispositivo, as barras contam só o que corresponde a ele, como a lista.
 
 Filtre por período (24 horas, 7 ou 30 dias), categoria e dispositivo. O filtro de dispositivo mostra
 as mudanças dele e os incidentes das verificações vinculadas a ele. A entrada de um incidente abre as
@@ -234,15 +235,16 @@ endereço informado; nenhum dos dois é confirmado.
 O **Mapa** desenha cada grupo como uma árvore, com o roteador à esquerda e o que depende dele à direita; no celular,
 é uma lista recuada. Um vínculo que você adicionou é uma linha tracejada, uma sub-rede calculada a partir de um
 endereço é pontilhada, um conflito é vermelho e os demais são contínuos. A **Internet** fica à parte, porque nenhum
-cadastro ou fonte diz qual equipamento se liga a ela. Itens sem vínculo são listados abaixo do desenho. Em uma rede
+cadastro ou fonte diz qual equipamento se liga a ela. Se as referências de conectividade não puderem ser lidas, ela
+continua no mapa como desconhecida. Itens sem vínculo são listados abaixo do desenho. Em uma rede
 grande, os muitos itens de um mesmo nó são recolhidos em um grupo como **40 itens**; selecione-o para mostrá-los. Os
 que não respondem ou precisam de revisão ficam fora do grupo.
 
 Selecione um nó para ver abaixo do desenho tudo o que está registrado sobre ele, com o caminho até a ficha.
 **Mapa** e **Lista** mostram os mesmos vínculos; a lista também diz desde quando cada um é conhecido (para o que uma fonte informa, desde quando ela lista o
 mesmo ponto de acesso ou endereço, e não desde quando você disse que registro ou sub-rede é aquele),
-encerra vínculos e é a que se usa com teclado ou leitor de tela. A busca reduz as duas. O mapa desenha no máximo 150 caixas: o que um grupo não consegue abrir é contado nele, e uma
-rede que não cabe nem recolhida fica em lista até você reduzi-la.
+encerra vínculos e é a que se usa com teclado ou leitor de tela. A busca reduz as duas. O mapa desenha no máximo 150 caixas, mas um grupo que você abre sempre mostra pelo menos oito
+dos seus itens; os demais são contados nele. Uma rede que não cabe nem recolhida fica em lista até você reduzi-la.
 
 Para adicionar, use **Adicionar vínculo** (física e lógica) ou **Adicionar dependência** (serviços).
 Num ponto de acesso informado por uma fonte, **Qual dispositivo é?** o liga ao seu registro; editar a

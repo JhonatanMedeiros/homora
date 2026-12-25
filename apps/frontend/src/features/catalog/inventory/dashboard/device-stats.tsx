@@ -15,11 +15,14 @@ export function DevicesStat() {
   const detail = () => {
     if (!data) return t(isError ? 'netdev.loadError' : 'common.loading');
     if (registered === 0) return t('netdash.noDevices');
-    const { onlineWifi, onlineWired, observed, all } = data.counts;
+    const { online, onlineWifi, onlineWired, observed, all } = data.counts;
+    // Virtual links, and ones nobody informed, are online too: the parts add up to the figure.
+    const other = online - onlineWifi - onlineWired;
     return [
       observed > 0
         ? t('netdash.onlineBy', { wifi: onlineWifi, wired: onlineWired })
         : t('netdash.noReading'),
+      other > 0 ? t('netdash.onlineOther', { count: other }) : '',
       observed > 0 && all > observed ? t('netdash.unobserved', { count: all - observed }) : '',
       isError ? t('netdash.old') : '',
     ]
@@ -52,7 +55,8 @@ export function AttentionStat() {
   const { data, isError } = useDevices();
   const impact = useApiQuery(networkImpactRoutes.get, { query: {} }, { refetchInterval: 60_000 });
   const devices = data?.counts.attention ?? 0;
-  const failing = impact.data?.failing ?? 0;
+  const unconfirmed = impact.data?.unconfirmed ?? 0;
+  const failing = (impact.data?.failing ?? 0) - unconfirmed;
   const offline = data?.attention.some((item) => item.reasons.includes('offline'));
   const names = data?.attention.slice(0, NAMED).map((item) => item.name) ?? [];
   const detail = () => {
@@ -62,6 +66,7 @@ export function AttentionStat() {
       [
         shown,
         failing > 0 ? t('netdash.failingChecks', { count: failing }) : '',
+        unconfirmed > 0 ? t('netdash.unconfirmedChecks', { count: unconfirmed }) : '',
         isError || impact.isError ? t('netdash.old') : '',
       ]
         .filter(Boolean)

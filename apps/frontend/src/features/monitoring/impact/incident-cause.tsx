@@ -76,11 +76,12 @@ export function IncidentCause({
       </p>
     );
   const nodes = new Map(report.data.nodes.map((node) => [node.key, node]));
+  const own = (key: string) => nodes.get(key)?.serviceId === serviceId;
   // Nothing to weigh: one quiet line, not a box around it.
   if (report.data.causes.length === 0) return <CauseSummary report={report.data} />;
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-md border border-dashed p-2">
-      {nodes.get(report.data.causes[0]!.key)?.serviceId === serviceId ? (
+      {own(report.data.causes[0]!.key) ? (
         <p className="break-words">{t('impact.ownCause')}</p>
       ) : (
         <CauseSummary report={report.data} />
@@ -88,7 +89,7 @@ export function IncidentCause({
       <Disclosure label={t('impact.allEvidence')}>
         <ul className="m-0 flex list-none flex-col gap-3 p-0 pt-2">
           {report.data.causes.map((cause) => (
-            <ImpactCauseItem key={cause.id} cause={cause} nodes={nodes} />
+            <ImpactCauseItem key={cause.id} cause={cause} nodes={nodes} own={own(cause.key)} />
           ))}
         </ul>
       </Disclosure>

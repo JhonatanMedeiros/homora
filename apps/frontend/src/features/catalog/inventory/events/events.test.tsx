@@ -204,3 +204,18 @@ it('dates each row by the moment that places it in the list', async () => {
     [now - minute, now - 20 * minute].map((time) => new Date(time).toISOString()),
   );
 });
+
+it('says that the bars count only what the filters chose', async () => {
+  serve(answer({ entries: [incident] }));
+  show('/network/events?category=connectivity');
+  const note = /Only the chosen category and device are counted/u;
+  expect(await screen.findByRole('img', { name: note })).toBeTruthy();
+  expect(screen.getByText(note)).toBeTruthy();
+});
+
+it('says nothing about filters when none is chosen', async () => {
+  serve(answer());
+  show();
+  await screen.findByRole('img', { name: /entries in the period/u });
+  expect(screen.queryByText(/Only the chosen category and device/u)).toBeNull();
+});

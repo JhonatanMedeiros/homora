@@ -30,6 +30,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'topo.select': 'Escolha um item para ver os vínculos.',
   'topo.internetApart':
     'A internet fica à parte: nenhum cadastro ou fonte diz qual equipamento se liga a ela.',
+  'topo.internetUnread':
+    'Não foi possível ler as referências de conectividade, então o estado da internet não é atual.',
   'topo.legend.reported': 'Informado ou do seu cadastro',
   'topo.legend.manual': 'Vínculo cadastrado por você',
   'topo.title': 'Topologia',

@@ -28,6 +28,8 @@ export const en = {
   'topo.select': 'Choose an item to see its links.',
   'topo.internetApart':
     'The internet stands apart: no record or source says which equipment connects to it.',
+  'topo.internetUnread':
+    'The connectivity references could not be read, so the state of the internet is not current.',
   'topo.legend.reported': 'Reported or from your records',
   'topo.legend.manual': 'Link you added',
   'topo.title': 'Topology',

@@ -390,14 +390,23 @@ const linkOf = (device: NetworkDevice) =>
 
 const ATTENTION_SHOWN = 20;
 
+const offline = (device: NetworkDevice) => device.attention.includes('offline');
+
 export function listDevices(
   db: DatabaseSync,
   states: MonitorStates,
   query: NetworkDeviceQuery,
   now = Date.now(),
 ): NetworkDevicePage {
-  const read = loadDevices(db, states, now);
   const wanted = query.q?.trim().toLocaleLowerCase('en');
+  // Only a search reads ended intervals, for the names a device had: the overview asks for this
+  // list all the time, and a roaming client leaves many of them.
+  const read = loadDevices(
+    db,
+    states,
+    now,
+    wanted ? undefined : isNull(inventoryDeviceSightings.endedAt),
+  );
   const fromSource = (assetId: number) => {
     const open = (read.held.get(assetId) ?? []).filter((item) => item.status !== 'ended');
     if (query.source === 'manual') return open.length === 0;
@@ -445,6 +454,8 @@ export function listDevices(
     },
     attention: all
       .filter(({ device }) => device.attention.length > 0)
+      // Those not answering first, so the cut never hides that something is off.
+      .sort((a, b) => Number(offline(b.device)) - Number(offline(a.device)))
       .slice(0, ATTENTION_SHOWN)
       .map(({ device }) => ({ uid: device.uid, name: device.name, reasons: device.attention })),
   };

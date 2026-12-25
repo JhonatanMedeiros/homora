@@ -27,7 +27,7 @@ function Results({
   return (
     <>
       <SourceNotes sources={data.sources} />
-      <Density data={data} />
+      <Density data={data} filtered={filtered} />
       <div className="flex min-w-0 flex-col gap-3">
         {data.entries.length === 0 ? (
           <p className="text-sm text-muted-foreground">

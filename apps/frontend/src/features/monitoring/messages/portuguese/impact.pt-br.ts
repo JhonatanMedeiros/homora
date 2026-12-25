@@ -11,6 +11,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   'impact.failingNow': '{count} em falha agora',
   'impact.failingNow_one': '{count} em falha agora',
   'impact.failingNow_other': '{count} em falha agora',
+  'impact.unconfirmed':
+    '{count} falhas não confirmadas agora: suspensas ou sem verificação recente.',
+  'impact.unconfirmed_one':
+    '{count} falha não confirmada agora: suspensa ou sem verificação recente.',
+  'impact.unconfirmed_other':
+    '{count} falhas não confirmadas agora: suspensas ou sem verificação recente.',
   'impact.evidence': 'Evidências e o que foi afetado',
   'impact.title': 'Impacto das falhas',
   'impact.hint':

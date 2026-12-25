@@ -1,7 +1,7 @@
 /** Per client traffic: what counts, what resets it, the ranking and every way it is removed. */
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import type { NetworkClientsReading } from '@homora/integrations/backend';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { recordClientTraffic } from './client-traffic.js';
 import { listConsumers } from './consumer-views.js';
 import { deviceUsage } from './device-usage.js';
@@ -242,4 +242,34 @@ it('keeps no usage for a record once consent is withdrawn', () => {
   read(1, [{ n: 1, down: 500 }]);
   setDeviceSource(db, collects, id, { individual: false, erase: false }, START + 2 * MINUTE);
   expect(deviceUsage(db, [record], START + 2 * MINUTE).size).toBe(0);
+});
+
+it('adds up a roaming client without reading each interval it left behind', () => {
+  // Two readings on each access point, so that every interval has something counted.
+  for (let minute = 0; minute < 20; minute++)
+    read(minute, [{ n: 1, down: minute * 1000, ap: `ap${Math.floor(minute / 2)}` }]);
+  expect(db.prepare('SELECT count(*) AS n FROM inventory_device_sightings').get()).toEqual({
+    n: 10,
+  });
+
+  const prepare = db.prepare.bind(db);
+  let most = 0;
+  const spy = vi.spyOn(db, 'prepare').mockImplementation((text) => {
+    const statement = prepare(text);
+    // Array mode is how Drizzle reads the rows of this query.
+    const all = statement.all.bind(statement) as (...params: unknown[]) => unknown[];
+    statement.all = ((...params: unknown[]) => {
+      const rows = all(...params);
+      if (text.includes('sum("network_client_traffic"')) most = Math.max(most, rows.length);
+      return rows;
+    }) as typeof statement.all;
+    return statement;
+  });
+  const items = ranking(19).items;
+  spy.mockRestore();
+
+  expect(items.map((item) => [item.hostname, item.downloadBytes])).toEqual([
+    ['synthetic-1', 10_000],
+  ]);
+  expect(most).toBe(1);
 });

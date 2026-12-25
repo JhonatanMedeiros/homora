@@ -176,6 +176,43 @@ describe('the topology view', () => {
     expect(screen.getByText(/is out of date\. That reading did not cover/u)).toBeTruthy();
   });
 
+  it('keeps the internet on the map when the references cannot be read', async () => {
+    // Nothing answers the connectivity references here.
+    serve({ physical });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    const internet = await within(map).findByRole('link', { name: /Internet/u });
+    expect(internet.textContent).toMatch(/Unknown/u);
+    expect(screen.getByRole('alert').textContent).toMatch(/could not be read/u);
+  });
+
+  it('brings the detail into view when a node is chosen, not at every refresh', async () => {
+    const answers: Partial<Record<Topology['view'], Topology>> = { physical };
+    serve(answers);
+    show();
+    const scrolled = vi.fn<() => void>();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrolled;
+    try {
+      const map = await screen.findByRole('group', { name: /Diagram of/u });
+      fireEvent.click(within(map).getByRole('button', { name: /^Desk/u }));
+      expect(scrolled).toHaveBeenCalledTimes(1);
+      answers.physical = {
+        ...physical,
+        nodes: physical.nodes.map((item) =>
+          item.id === 'desk' ? { ...item, name: 'Writing desk' } : item,
+        ),
+      };
+      await queryClient.invalidateQueries();
+      expect(await screen.findByRole('region', { name: 'Details of Writing desk' })).toBeTruthy();
+      expect(scrolled).toHaveBeenCalledTimes(1);
+      fireEvent.click(within(map).getByRole('button', { name: /^Switch/u }));
+      expect(scrolled).toHaveBeenCalledTimes(2);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('lists every link in words, with its origin, validity, conflicts and orphans', async () => {
     serve({ physical });
     show('/network/topology?as=list');
@@ -403,6 +440,25 @@ describe('tree', () => {
     expect(few.get('p')!.y).toBe(few.get('c1')!.y);
     const many = placed(30);
     expect(many.get('p')!.y - many.get('c0')!.y).toBeLessThan(many.get('c29')!.y / 2);
+  });
+
+  it('shows some of an opened group when the drawing is already at its limit', () => {
+    // A hub with 74 pairs under it and 20 leaves: folded, that is exactly 150 boxes.
+    const pairs = Array.from({ length: 74 }, (_, index) => index);
+    const leaves = Array.from({ length: 20 }, (_, index) => `leaf-${index}`);
+    const forest = buildForest({
+      nodes: ['hub', ...pairs.flatMap((index) => [`a${index}`, `b${index}`]), ...leaves].map((id) =>
+        node(id, id),
+      ),
+      links: [
+        ...pairs.flatMap((index) => [link(`a${index}`, 'hub'), link(`b${index}`, `a${index}`)]),
+        ...leaves.map((id) => link(id, 'hub')),
+      ],
+    });
+    expect(visibleItems(forest, new Set())).toHaveLength(150);
+    const items = visibleItems(forest, new Set(['group:hub']))!;
+    expect(items.find((item) => item.kind === 'group')).toMatchObject({ omitted: 12 });
+    expect(items).toHaveLength(158);
   });
 
   it('walks a long chain without recursion', () => {

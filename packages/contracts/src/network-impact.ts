@@ -76,6 +76,8 @@ export const impactReportSchema = z.object({
   incidentId: z.number().int().positive().nullable(),
   /** Failing monitors examined. */
   failing: count,
+  /** How many of those are held back or not checked lately, so not known to be failing now. */
+  unconfirmed: count,
   causes: z.array(impactCauseSchema),
   /** Failures no recorded evidence ties to a cause. */
   unexplained: z.array(entry),

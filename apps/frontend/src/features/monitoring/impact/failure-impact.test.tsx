@@ -6,12 +6,14 @@ import type { ImpactReport } from '@homora/contracts';
 import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
 import { FailureImpact } from './failure-impact';
+import { FailureNotice } from './failure-notice';
 import { IncidentCause } from './incident-cause';
 
 const empty: ImpactReport = {
   generatedAt: 1,
   incidentId: null,
   failing: 0,
+  unconfirmed: 0,
   causes: [],
   unexplained: [],
   unexplainedTotal: 0,
@@ -155,5 +157,49 @@ it('does not offer an incident as the cause of itself', async () => {
     await screen.findByText('Other failures may follow from this one (inferred).'),
   ).toBeTruthy();
   expect(screen.queryByText(/Possible cause/)).toBeNull();
-  expect(screen.getByRole('button', { name: 'All evidence' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'All evidence' }));
+  // The evidence stays, under the same words rather than as a cause of itself.
+  expect(screen.getByText('2 things on it failed within minutes of each other.')).toBeTruthy();
+  expect(screen.getAllByText('Other failures may follow from this one (inferred).')).toHaveLength(
+    2,
+  );
+  expect(screen.queryByText(/Possible cause/)).toBeNull();
+  expect(screen.queryByText('Failing dependency')).toBeNull();
+});
+
+const notice = () =>
+  render(
+    <MemoryRouter>
+      <FailureNotice />
+    </MemoryRouter>,
+  );
+
+it('does not call failing now what is held back or not checked lately', async () => {
+  body = {
+    ...report,
+    failing: 2,
+    unconfirmed: 2,
+    nodes: [
+      node('monitor:1', 'Wiki', { serviceId: 1, state: 'unknown' }),
+      node('monitor:2', 'Lone probe', { type: 'probe', state: 'held' }),
+    ],
+  };
+  notice();
+  expect(
+    await screen.findByText('2 failures not confirmed now: held back or not checked lately.'),
+  ).toBeTruthy();
+  expect(screen.queryByText(/failing now/)).toBeNull();
+  expect(screen.queryByText(/Possible cause/)).toBeNull();
+});
+
+it('names as many as it counts', async () => {
+  body = { ...report, failing: 2, unconfirmed: 1 };
+  notice();
+  expect(await screen.findByRole('heading', { name: '1 failing now' })).toBeTruthy();
+  // The equipment is down through an indicator, which is one of the monitors and not another.
+  expect(screen.getByText('Wiki')).toBeTruthy();
+  expect(screen.queryByText('Server, Wiki')).toBeNull();
+  expect(
+    screen.getByText('1 failure not confirmed now: held back or not checked lately.'),
+  ).toBeTruthy();
 });

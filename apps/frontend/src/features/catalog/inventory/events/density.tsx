@@ -36,7 +36,8 @@ function buckets({ entries, from, to }: NetworkEvents) {
   });
 }
 
-export function Density({ data }: { data: NetworkEvents }) {
+/** `filtered` says the bars count only what the list below shows. */
+export function Density({ data, filtered }: { data: NetworkEvents; filtered: boolean }) {
   const bars = buckets(data);
   const max = Math.max(1, ...bars.map((bar) => bar.count));
   const total = bars.reduce((sum, bar) => sum + bar.count, 0);
@@ -57,10 +58,15 @@ export function Density({ data }: { data: NetworkEvents }) {
       <CardContent className="flex flex-col gap-2">
         <div
           role="img"
-          aria-label={t('netevents.density.label', {
-            count: total,
-            gaps: data.entries.filter((entry) => entry.type === 'gap').length,
-          })}
+          aria-label={[
+            t('netevents.density.label', {
+              count: total,
+              gaps: data.entries.filter((entry) => entry.type === 'gap').length,
+            }),
+            filtered ? t('netevents.density.filtered') : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           className="flex h-10 items-end gap-px"
         >
           {bars.map((bar) => {
@@ -100,6 +106,7 @@ export function Density({ data }: { data: NetworkEvents }) {
           {[
             t('netevents.density.each', { step }),
             t('netevents.density.legend'),
+            filtered ? t('netevents.density.filtered') : '',
             data.truncated ? t('netevents.density.truncated') : '',
           ]
             .filter(Boolean)

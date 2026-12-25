@@ -244,6 +244,7 @@ export function readImpact(
     generatedAt: now,
     incidentId,
     failing: explain.length,
+    unconfirmed: explain.filter((item) => item.held || item.stale).length,
     causes: shown,
     unexplained: listed,
     unexplainedTotal: unexplained.length,

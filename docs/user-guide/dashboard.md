@@ -108,15 +108,17 @@ By default, the Summary starts with pins, state counts and what needs attention.
 network. Its **Overview** works with no integration and reads from the top:
 
 - **Four figures**: whether your [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline)
-  answer, how many registered devices are online, the last speed test, and what needs attention. Each opens the
-  screen behind it.
+  answer, how many registered devices are online, the last speed test, and what needs attention, devices that do not
+  answer named first. Each opens the screen behind it.
 - **Internet traffic** of the last hour, when an OpenWrt connection records it: received above, sent below, one bar
   per minute. The figures beside it are the average of one minute, with its time, not the traffic at this instant.
   Shaded time was not measured. **Values by minute** has the same numbers as a table. Without recorded traffic, the
-  connectivity references and the speed test take this place.
+  connectivity references and the speed test take this place. If the traffic sources cannot be read, the screen says
+  so and offers to try again.
 - **Most traffic in 24 h**, per source, when a source counts traffic per client. It includes local traffic.
 - **What is failing now**, with its [likely cause](#failure-impact), and the **access points** with their clients
-  and weak signals.
+  and weak signals. As in **Wi-Fi**, **≥** marks a count from a partial reading, and **—** one the source could not
+  make.
 - Below, the connectivity references grouped into local and external destinations, what each connection reports,
   and the incidents of the last 7 days. Incidents are all of Homora's, not only network ones.
 
@@ -139,7 +141,8 @@ does not exist in the Playground.
 ### Failure impact
 
 On the Overview, a card says how many things are failing now, names them and gives the likely cause; **Evidence and
-what is affected** opens the whole **Failure impact** report. The same report is **Likely causes and impact** when you
+what is affected** opens the whole **Failure impact** report. Failures that are held back, or not checked lately, are
+not counted as failing now: the card says how many are not confirmed. The same report is **Likely causes and impact** when you
 investigate an incident. It puts what is failing beside what you recorded. It works with no integration. Every cause is an inference and
 is labelled **probable** or **possible**, with the evidence for it, the evidence against it, what is not
 known, what it affects and the way to the equipment each thing runs on.

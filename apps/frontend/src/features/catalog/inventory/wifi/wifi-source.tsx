@@ -6,20 +6,7 @@ import { t } from '@/i18n';
 import { CollectionStatus, Consent } from '../devices/index';
 import { Section } from '../section';
 import { AccessPointCard } from './access-point';
-
-/** Gaps after which a count is a floor rather than a total. */
-const PARTIAL = [
-  'truncated',
-  'page-failed',
-  'list-changed',
-  'unreadable-items',
-  'presence-unknown',
-] as const;
-/** Gaps after which an empty list says nothing at all. */
-const UNCOUNTED = ['collection-disabled', 'collection-unknown'] as const;
-
-const has = (reading: NetworkReading, gaps: readonly NetworkReading['gaps'][number][]) =>
-  reading.gaps.some((gap) => gaps.includes(gap));
+import { countsOf, noAccessPointText } from './reading-counts';
 
 /** A source that cannot see wired devices says so instead of counting none. */
 function Totals({ reading, atLeast }: { reading: NetworkReading; atLeast: boolean }) {
@@ -41,8 +28,7 @@ function Totals({ reading, atLeast }: { reading: NetworkReading; atLeast: boolea
 }
 
 function Reading({ source, reading }: { source: WifiSource; reading: NetworkReading }) {
-  const counted = !has(reading, UNCOUNTED);
-  const atLeast = has(reading, PARTIAL);
+  const { counted, atLeast } = countsOf(reading);
   // Nothing was read about Wi-Fi: no count and no claim that there is no access point.
   if (reading.wireless === null)
     return <p className="text-sm text-muted-foreground">{t('netwifi.noWifiData')}</p>;
@@ -50,13 +36,7 @@ function Reading({ source, reading }: { source: WifiSource; reading: NetworkRead
     <>
       {counted ? <Totals reading={reading} atLeast={atLeast} /> : null}
       {reading.accessPoints.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t(
-            has(reading, ['access-points-unavailable'])
-              ? 'netwifi.accessPointsUnread'
-              : 'netwifi.noAccessPoints',
-          )}
-        </p>
+        <p className="text-sm text-muted-foreground">{noAccessPointText(reading)}</p>
       ) : (
         <ul
           aria-label={t('netwifi.accessPoints', { name: source.name })}

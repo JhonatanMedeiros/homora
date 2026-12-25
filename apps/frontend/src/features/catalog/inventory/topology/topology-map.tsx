@@ -1,7 +1,7 @@
 /** The map: the trees, what hangs from nothing, and the detail of the chosen node. */
 import { useMemo, useRef, useState } from 'react';
 import type { Topology } from '@homora/contracts';
-import { useInternetStatus } from '@/features/monitoring/network/index';
+import { useInternetStatus, type InternetStatus } from '@/features/monitoring/network/index';
 import { t } from '@/i18n';
 import { TopologyDetail } from './topology-detail';
 import { TopologyDrawing } from './topology-drawing';
@@ -9,11 +9,14 @@ import { TopologyList } from './topology-list';
 import { TopologyLoose } from './topology-loose';
 import { buildForest, pathTo, visibleItems } from './tree';
 
+/** Kept on the map when the references cannot be read, which is not the same as having none. */
+const UNREAD: InternetStatus = { state: 'unknown', latest: null, answering: 0, measured: 0 };
+
 export function TopologyMap({ data, searching }: { data: Topology; searching: boolean }) {
   const forest = useMemo(() => buildForest(data), [data]);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set<string>());
   const [selected, setSelected] = useState<string | null>(null);
-  const { status } = useInternetStatus();
+  const { status, isError } = useInternetStatus();
   const region = useRef<HTMLDivElement>(null);
   const items = visibleItems(forest, open, searching);
   // A refresh or a search can leave the chosen node out of the answer.
@@ -39,7 +42,8 @@ export function TopologyMap({ data, searching }: { data: Topology; searching: bo
         <TopologyList data={data} />
       </>
     );
-  const internet = data.view === 'physical' && status ? status : null;
+  const physical = data.view === 'physical';
+  const internet = (physical && (status ?? (isError ? UNREAD : null))) || null;
   return (
     <div ref={region} className="flex min-w-0 flex-col gap-3">
       <TopologyDrawing
@@ -55,6 +59,11 @@ export function TopologyMap({ data, searching }: { data: Topology; searching: bo
       <p className="text-xs text-muted-foreground">
         {[t('topo.select'), internet ? t('topo.internetApart') : ''].filter(Boolean).join(' ')}
       </p>
+      {physical && isError ? (
+        <p role="alert" className="text-sm">
+          {t('topo.internetUnread')}
+        </p>
+      ) : null}
       {chosen ? <TopologyDetail data={data} node={chosen} onClose={close} /> : null}
       <TopologyLoose nodes={forest.loose} selected={selected} onSelect={select} />
     </div>

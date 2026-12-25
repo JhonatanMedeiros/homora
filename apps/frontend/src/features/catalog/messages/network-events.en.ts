@@ -7,6 +7,8 @@ export const en = {
   'netevents.density.hours': '{count} hours',
   'netevents.density.legend':
     'Red marks an incident. Shading marks time a source did not fully read.',
+  'netevents.density.filtered':
+    'Only the chosen category and device are counted: an empty bar may not be a quiet time.',
   'netevents.density.truncated': 'Older entries are not loaded, so that time is shaded too.',
   'netevents.title': 'Events and incidents',
   'netevents.hint':

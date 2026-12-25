@@ -217,7 +217,7 @@ export const networkDevicePageSchema = z.object({
     onlineWifi: count,
     onlineWired: count,
   }),
-  /** The devices that need a look, by name, whatever the filters. */
+  /** The devices that need a look, those not answering first, whatever the filters. */
   attention: z.array(inventoryRef.extend({ reasons: z.array(z.enum(DEVICE_ATTENTION)).min(1) })),
 });
 export type NetworkDevicePage = z.output<typeof networkDevicePageSchema>;
