@@ -1,7 +1,7 @@
 # ADR 0079: Network topology
 
-**Status:** Proposed; deriving a subnet from a reported address, and showing it as unconfirmed,
-needs maintainer review. Implemented and tested with synthetic data only.
+**Status:** Accepted, including deriving a subnet from a reported address and showing it as
+unconfirmed. Implemented and tested with synthetic data only.
 
 ## Context
 

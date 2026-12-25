@@ -1,7 +1,7 @@
 # ADR 0081: Network summary on phone and watch
 
-**Status:** Proposed; what a device token may learn about the network needs maintainer review.
-Implemented and tested with synthetic data only. No physical phone or watch was used.
+**Status:** Accepted, including what a device token may learn about the network. Implemented and
+tested with synthetic data only. No physical phone or watch was used.
 
 ## Context
 

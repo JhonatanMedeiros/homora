@@ -1,7 +1,7 @@
 # ADR 0080: Failure impact with evidence
 
-**Status:** Proposed; the rules that name a cause need maintainer review. Implemented and tested with
-synthetic data only.
+**Status:** Accepted, including the rules that name a cause. Implemented and tested with synthetic
+data only.
 
 ## Context
 

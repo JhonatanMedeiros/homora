@@ -1,7 +1,7 @@
 # ADR 0076: Read-only ubus transport
 
-**Status:** Proposed; the new transport capability needs maintainer review. Implemented for OpenWrt
-and tested against a synthetic router only.
+**Status:** Accepted, including the new transport capability. Implemented for OpenWrt and tested
+against a synthetic router only.
 
 ## Context
 

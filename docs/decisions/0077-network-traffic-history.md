@@ -1,8 +1,8 @@
 # ADR 0077: Network traffic and speed-test history
 
-**Status:** Proposed; the SDK hook `prepareSpeedtestHistory` and the scope of the individual
-consent need maintainer review. Implemented and tested with synthetic data only. No real router,
-Controller or Speedtest Tracker was used.
+**Status:** Accepted, including the SDK hook `prepareSpeedtestHistory` and the scope of the
+individual consent. Implemented and tested with synthetic data only. No real router, Controller or
+Speedtest Tracker was used.
 
 ## Context
 
@@ -42,7 +42,8 @@ questions and must not be mixed.
 - A connection edit keeps the history and compares nothing across it. History belongs to the
   connection and the device name, not to a router: if the connection is pointed at another router, or
   another one takes its address, the traffic of both stays in one series, with nothing marking the
-  change, until it expires or is erased. Erasing on edit instead is open for maintainer review.
+  change, until it expires or is erased. Erasing on edit instead
+  was considered and not chosen.
 - A restored backup keeps the
   history and the choice to record; the time it was not running is a gap. Deleting the connection
   deletes its history.
@@ -56,7 +57,8 @@ questions and must not be mixed.
 - It falls under the existing individual consent, as ADR 0073 lists client traffic there. The
   consent text now says so. **A connection whose collection was already on is not asked again**: it
   starts keeping client traffic with the first readings after the upgrade, although its consent was
-  given to a text that did not mention it. Requiring new consent is open for maintainer review.
+  given to a text that did not mention it. Asking again was
+  considered and not chosen: no released version has that collection.
 - A difference is stored only between two readings of one association: the connected time must be
   reported and consistent. It is kept in 5-minute buckets for at most 24 hours and is erased when
   consent is withdrawn or erased or the connection changes. `bun run backup` leaves it out of the

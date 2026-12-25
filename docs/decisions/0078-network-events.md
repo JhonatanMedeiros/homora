@@ -1,8 +1,8 @@
 # ADR 0078: Network events
 
-**Status:** Proposed; concluding a departure from a client list, which
-[ADR 0075](0075-network-client-collection.md) did not do, needs maintainer review. Implemented and
-tested with synthetic data only.
+**Status:** Accepted, including concluding a departure from a client list, which
+[ADR 0075](0075-network-client-collection.md) did not do. Implemented and tested with synthetic
+data only.
 
 ## Context
 

@@ -1,7 +1,7 @@
 # ADR 0082: Network queries for agents
 
-**Status:** Proposed; returning no names at all, and recording each read in the activity history,
-need maintainer review. Implemented and tested with synthetic data only.
+**Status:** Accepted, including returning no names and recording each read in the activity
+history. Implemented and tested with synthetic data only.
 
 ## Context
 
