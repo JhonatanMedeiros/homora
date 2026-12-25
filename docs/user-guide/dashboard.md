@@ -245,8 +245,7 @@ history and mark items as read; reading is independent of acknowledging or mutin
   how many are down. The bar scrolls sideways when there are many pages. The list button at its end opens **All pages**
   (a bottom sheet on phones), with a search field when you have more than six, a `⋯` menu per page, and an **Add page**
   button. The `⋯` on the selected tab renames, moves or deletes it (a page with groups or widgets asks where they go
-  first), and `+` creates one. Press `1` to `9` to switch. You can have up to 12 pages with unique names, also managed in **Settings →
-  Home and pages**.
+  first), and `+` creates one. Press `1` to `9` to switch. You can have up to 12 pages with unique names, also managed in **Settings → Pages**.
 - **Groups** organize cards inside a page. Choose one in the **Groups** list to filter to it. Each group has 1 to 6
   columns, so a short group can use two wide columns while a long one uses six.
 - **Cards** show the icon, name, address, state, latency and availability. A failing card is highlighted with why and
@@ -256,16 +255,16 @@ history and mark items as read; reading is independent of acknowledging or mutin
 
 Open **Display** to choose how cards look. The choice is saved in your browser; **Compact** is the default.
 
-| Choice          | What you get                                                                                                                                                                                                         |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Compact**     | A small tile per service: icon, name, host, state and a thin bar. Healthy groups can collapse, and problem groups and offline cards can come first (**Settings → Home and pages**). The `i` button opens the drawer. |
-| **List**        | A dense row per service. Best for many services.                                                                                                                                                                     |
-| **Cards**       | Larger cards with the description, the uptime bar and a **Details** link that opens the drawer.                                                                                                                      |
-| **Status grid** | The densest view by group: icon, name and the state in words. See [High-density layouts](#high-density-layouts).                                                                                                     |
-| **Table**       | One table of every service shown, sortable, with the columns you choose.                                                                                                                                             |
-| **Group**       | Cards organized by your groups (the default).                                                                                                                                                                        |
-| **Host**        | Cards organized by the machine or guest they run on, for services linked to a host.                                                                                                                                  |
-| **Map**         | Hosts and the services running on them. See [linking a card to a host](services-and-monitoring.md#where-a-service-runs-and-what-it-needs).                                                                           |
+| Choice          | What you get                                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Compact**     | A small tile per service: icon, name, host, state and a thin bar. Healthy groups can collapse, and problem groups and offline cards can come first (**Account → Preferences**). The `i` button opens the drawer. |
+| **List**        | A dense row per service. Best for many services.                                                                                                                                                                 |
+| **Cards**       | Larger cards with the description, the uptime bar and a **Details** link that opens the drawer.                                                                                                                  |
+| **Status grid** | The densest view by group: icon, name and the state in words. See [High-density layouts](#high-density-layouts).                                                                                                 |
+| **Table**       | One table of every service shown, sortable, with the columns you choose.                                                                                                                                         |
+| **Group**       | Cards organized by your groups (the default).                                                                                                                                                                    |
+| **Host**        | Cards organized by the machine or guest they run on, for services linked to a host.                                                                                                                              |
+| **Map**         | Hosts and the services running on them. See [linking a card to a host](services-and-monitoring.md#where-a-service-runs-and-what-it-needs).                                                                       |
 
 ### High-density layouts
 
@@ -358,7 +357,7 @@ dependencies in front of it) and read-only actions: **Open service**, **Open car
   **External**, leave the suggestions, and appear in the **Host** view too. **Move to Not linked** undoes it, and so
   does dropping a service on **External**.
 
-**Display** also sets descriptions and the uptime period (24 h, 7 d or 30 d), also in **Settings → Home and pages**.
+**Display** also sets descriptions and the uptime period (24 h, 7 d or 30 d), also in **Account → Preferences**.
 
 ### Details drawer
 
@@ -389,17 +388,28 @@ Press `Ctrl K` (`⌘ K` on macOS) or `/` from anywhere.
 
 ![The command palette filtering services that are down](../screenshots/command-palette.png)
 
-- Type part of a name, group, description or host. Matching tolerates accents and missing letters.
-- Filter with prefixes: `status:down` (also `up`, `online`, `unknown`) and `group:Media` or `group:"Developer tools"`.
-  Combine them with text, such as `status:down plex`.
-- Sort by **Relevance**, **Name** or **Status**.
-- `Enter` opens the service; `Shift Enter` jumps to its card.
-- **Go to** lists settings pages and actions, such as Import / Export.
+- Type part of a name, short link alias, group, description or host. Matching tolerates accents and missing letters.
+- Filter with prefixes: `status:down` (also `up`, `online`, `unknown`, and the Portuguese `fora`, `indisponível`, `disponível`) and `group:Media` or `group:"Developer tools"`.
+  Combine them with text, such as `status:down plex`. Start with `>` to list only commands, or `@` to search only the
+  inventory. While the input is empty, the same filters are buttons under it.
+- Sort by **Relevance**, **Name** or **Status** from the menu under the input.
+- `Enter` opens the service; `Shift Enter` jumps to its card; `Alt Enter` copies its address. Services that are up show
+  their latest latency.
+- **Actions of a service:** press `→` or `Tab` on it, or use its `⋯` button, to open it in a new tab or in this one,
+  copy its address, see details and history, go to its card, edit it, schedule maintenance for it, pin it to the Home,
+  or acknowledge its outage. Pinning and acknowledging offer **Undo**; the palette never deletes. `Escape`,
+  `Backspace` on an empty input or **Back** returns to the search.
+- **Commands:** go to any screen or tool; change the view, theme, page or language; open the shortcut list or sign out.
+  Settings and account subsections appear as you type, also by related words such as "password" or "export".
+- From two characters on, it also finds inventory equipment, integrations, probes, heartbeats, agents, runbooks and
+  recorded solutions. An integration or an agent opens its details; a probe or a heartbeat is highlighted in its list.
+  If part of the search cannot be loaded, the palette says so.
+- The empty palette lists the last five services and commands you used in this browser.
 - Extra addresses of a service show under it while you search.
 
 ### Web search (optional)
 
-Turn it on in **Settings → Top bar and shortcuts** to add "Search the web" to the palette. It is off by default.
+Turn it on in **Account → Preferences** to add "Search the web" to the palette. It is off by default.
 Nothing is sent until you choose it, and then only the text after the prefix goes to the engine.
 
 | Prefix  | Engine     | Prefix | Engine    |
@@ -413,13 +423,13 @@ For example, `!w jellyfin`. The selected engine is named in the action. Select t
 
 ### Ask an AI (optional)
 
-In **Settings → Top bar and shortcuts**, enable **Ask an AI** and choose a preferred service. When you type in the palette, the preferred service appears first, followed by the other available destinations: ChatGPT, Claude, v0 and Scira. Selecting one opens its website in a new tab with the free text in the URL; service and group filters are removed. No Homora data is added automatically. The preference is saved only in this browser.
+In **Account → Preferences**, enable **Ask an AI** and choose a preferred service. When you type in the palette, the preferred service appears first, followed by the other available destinations: ChatGPT, Claude, v0 and Scira. Selecting one opens its website in a new tab with the free text in the URL; service and group filters are removed. No Homora data is added automatically. The preference is saved only in this browser.
 
 The external service receives the text, and URLs may appear in browser history or other logs. Avoid entering secrets. Depending on the service and login state, you may need to sign in or submit the prefilled question yourself. This shortcut does not connect the AI to Homora or its MCP server.
 
 ## Keyboard shortcuts
 
-Press `?` to see the list in the app. Single-key shortcuts can be turned off in **Settings → Top bar and shortcuts**;
+Press `?` to see the list in the app. Single-key shortcuts can be turned off in **Account → Preferences**;
 `Ctrl`/`⌘ K` always works.
 
 | Keys         | Action                            |

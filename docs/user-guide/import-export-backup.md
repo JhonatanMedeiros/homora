@@ -152,7 +152,7 @@ external alert delivery is paused before workers start. Homora cannot detect an 
 be enabled explicitly on the first start of the restored database.
 
 The pause survives restarts. Remove `HOMORA_ALERT_RESTORE_MODE` (or set it to `false`) and restart before making your
-choice, so a later restart does not create another pause. In **Settings → Alerts**, review the pending delivery and
+choice, so a later restart does not create another pause. In **Settings → Channels and defaults**, review the pending delivery and
 follow-up counts and choose whether to resume or discard the restored work. Resuming may repeat notifications sent
 after the backup; discarding cancels pending work from that snapshot, including its capacity alerts (the counts list them too). New alerts
 are preserved. No notification, capacity alerts included, is sent while the pause lasts. During the pause,
@@ -222,7 +222,7 @@ same way if you use a background image, the wallpaper library or uploaded icons.
 
 After restoring the database and its matching keys into the volume with the service stopped, start the restored
 service once with `HOMORA_ALERT_RESTORE_MODE=true docker compose up -d`. Recreate it with the flag removed or set to
-`false`, then make the choice in **Settings → Alerts**. Apply the same setting to `compose.release.yml` if that is
+`false`, then make the choice in **Settings → Channels and defaults**. Apply the same setting to `compose.release.yml` if that is
 the file used by your installation.
 
 ### Returning to an earlier version

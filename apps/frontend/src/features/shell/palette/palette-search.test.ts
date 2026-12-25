@@ -32,6 +32,11 @@ it('ignores a prefix that is still being typed and keeps unknown values as text'
   expect(parseQuery('status:wat')).toMatchObject({ filtered: false, text: 'status:wat' });
 });
 
+it('takes the Portuguese status words with or without accents', () => {
+  expect(parseQuery('status:indisponível').status).toBe('unavailable');
+  expect(parseQuery('status:disponivel').status).toBe('available');
+});
+
 it('status:down lists only unavailable services, treating no data as unknown', () => {
   const down = filterServices(services, statuses, new Set(), parseQuery('status:down'));
   expect(down.map((s) => s.id)).toEqual([2]);

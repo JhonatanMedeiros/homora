@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router';
+import { Button } from '@homora/ui/button';
 import {
   Item,
   ItemContent,
@@ -8,80 +9,109 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@homora/ui/item';
-import { cn } from '@homora/ui/lib/utils';
 import { PageHeader } from '@/components/page-header';
 import { UnderlineTabs } from '@/components/underline-tabs';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
-import { settingsPath, settingsSections, type SettingsSection } from './sections';
+import {
+  accountPath,
+  settingsGroups,
+  settingsPath,
+  settingsSections,
+  type SettingsSection,
+} from './sections';
 import { SettingsSearch } from './settings-search';
 
-/** The title and search; on phones they give way once a subpage is open. */
 export function SettingsHeader({ open }: { open: boolean }) {
   return (
-    <div className={cn(open && 'hidden md:block')}>
+    <div className={open ? 'hidden lg:block' : undefined}>
       <PageHeader
         title={t('settings.title')}
         description={t('settings.description')}
-        actions={<SettingsSearch />}
+        actions={
+          <>
+            <SettingsSearch />
+            <Button variant="outline" asChild>
+              <Link to={accountPath('see')}>
+                <SlidersHorizontal data-icon="inline-start" aria-hidden="true" />
+                {t('account.section.see')}
+              </Link>
+            </Button>
+          </>
+        }
       />
     </div>
   );
 }
 
-const PLAYGROUND_SETTINGS = new Set<SettingsSection>(['appearance', 'home', 'topbar']);
-
-/** A list of sections on phones, tabs above the page from `md` up. */
-export function SettingsNav({
-  open,
-  current,
-}: {
-  open: SettingsSection | null;
-  current: SettingsSection;
-}) {
-  const visible = isPlaygroundMode()
-    ? settingsSections.filter((section) => PLAYGROUND_SETTINGS.has(section.id))
-    : settingsSections;
+export function SettingsNav({ current, open }: { current: SettingsSection; open: boolean }) {
+  const playground = isPlaygroundMode();
+  const groups = settingsGroups.flatMap(({ label, sections }) => {
+    const items = sections.flatMap((id) =>
+      settingsSections.filter((item) => item.id === id && (!playground || id === 'visual')),
+    );
+    return items.length > 0 ? [{ label, items }] : [];
+  });
   return (
-    <nav aria-label={t('settings.title')} className="flex flex-col gap-6">
-      <ItemGroup className={cn('gap-2 md:hidden', open && 'hidden')}>
-        {visible.map((section) => (
-          <Item key={section.id} asChild variant="outline" size="sm">
-            <Link to={settingsPath(section.id)}>
-              <ItemMedia variant="icon">
-                <section.icon aria-hidden="true" />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle>{t(section.title)}</ItemTitle>
-                <ItemDescription>{t(section.description)}</ItemDescription>
-              </ItemContent>
-              <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
-            </Link>
-          </Item>
-        ))}
-      </ItemGroup>
+    <nav aria-label={t('settings.title')} className={open ? 'hidden lg:block' : undefined}>
+      {!open && (
+        <div className="flex flex-col gap-5 lg:hidden">
+          {groups.map(({ label, items }) => (
+            <div key={label} className="flex flex-col gap-2">
+              <h2 className="text-sm font-semibold text-muted-foreground">{t(label)}</h2>
+              <ItemGroup className="gap-2">
+                {items.map(({ id, icon: Icon, title, description }) => (
+                  <Item
+                    key={id}
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="flex-nowrap bg-card"
+                  >
+                    <Link to={settingsPath(id)}>
+                      <ItemMedia variant="icon">
+                        <Icon aria-hidden="true" />
+                      </ItemMedia>
+                      <ItemContent className="min-w-0">
+                        <ItemTitle>{t(title)}</ItemTitle>
+                        <ItemDescription className="line-clamp-none text-wrap">
+                          {t(description)}
+                        </ItemDescription>
+                      </ItemContent>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-muted-foreground"
+                      />
+                    </Link>
+                  </Item>
+                ))}
+              </ItemGroup>
+            </div>
+          ))}
+        </div>
+      )}
       <UnderlineTabs
         active={current}
-        items={visible.map((section) => ({
-          id: section.id,
-          label: t(section.title),
-          to: settingsPath(section.id),
-        }))}
-        className="-mt-2 hidden md:flex"
+        items={groups.flatMap(({ items }) =>
+          items.map(({ id, title }) => ({ id, label: t(title), to: settingsPath(id) })),
+        )}
+        className="hidden lg:flex"
       />
     </nav>
   );
 }
 
-/** Leads back from a subpage to the list of sections, on phones only. */
-export function SettingsBackLink() {
+export function SettingsSectionHeader({ section }: { section: SettingsSection }) {
+  const item = settingsSections.find(({ id }) => id === section);
   return (
-    <Link
-      to={settingsPath()}
-      className="-ml-1 inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium md:hidden"
-    >
-      <ChevronLeft aria-hidden="true" className="size-4" />
-      {t('settings.title')}
-    </Link>
+    <div className="flex flex-col gap-2 lg:hidden">
+      <Button asChild variant="ghost" className="-ml-3 w-fit">
+        <Link to={settingsPath()}>
+          <ChevronLeft data-icon="inline-start" aria-hidden="true" />
+          {t('settings.title')}
+        </Link>
+      </Button>
+      {item && <PageHeader title={t(item.title)} description={t(item.description)} />}
+    </div>
   );
 }

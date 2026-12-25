@@ -10,18 +10,24 @@ export type ParsedQuery = {
   group: string | null;
   /** True when a recognised prefix with a value is present. */
   filtered: boolean;
+  /** `>` keeps only commands, `@` only inventory equipment. */
+  mode: 'all' | 'commands' | 'inventory';
 };
 
 const STATUS_ALIASES: Record<string, Availability> = {
   down: 'unavailable',
   fora: 'unavailable',
+  indisponivel: 'unavailable',
   unavailable: 'unavailable',
   up: 'available',
   online: 'available',
   available: 'available',
+  disponivel: 'available',
   unknown: 'unknown',
   desconhecido: 'unknown',
 };
+
+const fold = (value: string) => value.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
 
 // key:value or key:"value with spaces"
 const PREFIX = /(?:^|\s)(status|grupo|group):(?:"([^"]*)"|(\S*))/gi;
@@ -30,7 +36,9 @@ const PREFIX = /(?:^|\s)(status|grupo|group):(?:"([^"]*)"|(\S*))/gi;
 export function parseQuery(input: string): ParsedQuery {
   let status: Availability | null = null;
   let group: string | null = null;
-  const text = input
+  const lead = input.trimStart()[0];
+  const mode = lead === '>' ? 'commands' : lead === '@' ? 'inventory' : 'all';
+  const text = (mode === 'all' ? input : input.trimStart().slice(1))
     .replaceAll(
       PREFIX,
       (match, key: string, quoted: string | undefined, bare: string | undefined) => {
@@ -38,7 +46,7 @@ export function parseQuery(input: string): ParsedQuery {
         // A prefix still being typed (`status:`) is dropped so it does not hide everything.
         if (!value) return ' ';
         if (key.toLowerCase() === 'status') {
-          const parsed = STATUS_ALIASES[value.toLowerCase()];
+          const parsed = STATUS_ALIASES[fold(value)];
           // Unknown status values are kept as text, so nothing matches instead of everything.
           if (!parsed) return match;
           status = parsed;
@@ -50,14 +58,12 @@ export function parseQuery(input: string): ParsedQuery {
     )
     .replaceAll(/\s+/g, ' ')
     .trim();
-  return { text, status, group, filtered: status !== null || group !== null };
+  return { text, status, group, filtered: status !== null || group !== null, mode };
 }
 
-/** Name, group, description and host, the fields the search covers. */
+/** Name, alias, group, description and host, the fields the search covers. */
 export const searchFields = (service: Service) =>
-  `${service.name} ${service.category} ${service.description} ${hostOf(service.url)} ${service.url}`;
-
-const fold = (value: string) => value.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
+  `${service.name} ${service.alias ?? ''} ${service.category} ${service.description} ${hostOf(service.url)} ${service.url}`;
 
 /** 0 means no match; substring matches rank above scattered-letter matches and earlier is better. */
 export function score(haystack: string, needle: string): number {

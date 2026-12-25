@@ -11,7 +11,7 @@ credencial separada. Eles não estão em nenhuma loja: você mesmo instala os ar
 
 ## Antes de começar
 
-- Uma versão do Homora que tenha **Configurações › Dispositivos**.
+- Uma versão do Homora que tenha **Configurações › Celular e relógio**.
 - Um endereço **HTTPS** do servidor que o celular e o relógio alcancem, com um certificado em que o Android já confie.
   HTTP puro e certificados autoassinados são recusados. Veja [implantação](deployment.md); um endereço alcançável não
   torna, por si só, uma instalação segura para exposição.
@@ -27,7 +27,7 @@ verificação, detalhes de falha, descrições nem senhas, e um usuário ou senh
 Lê também o [resumo da rede](#resumo-da-rede), que só tem contagens e horários.
 
 Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o
-que você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O
+que você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Celular e relógio**. O
 app do relógio mostra nomes, estado, latência e disponibilidade, e nenhum endereço.
 
 ## Instalar
@@ -64,7 +64,7 @@ celular, como em qualquer visita. Compilações próprias não consultam, nem o 
 
 ## Conectar
 
-1. No Homora, abra **Configurações › Dispositivos**, dê um nome ao aparelho e selecione **Criar token**. O token e o QR
+1. No Homora, abra **Configurações › Celular e relógio**, dê um nome ao aparelho e selecione **Criar token**. O token e o QR
    code dele são mostrados uma única vez. O código só aparece com o Homora aberto por HTTPS.
 2. No app do celular, toque em **Ler QR code** e aponte para a tela. Sem o código, digite o endereço do servidor, cole o
    token e selecione **Conectar**.
@@ -77,7 +77,7 @@ lançador, a privacidade, o histórico offline, as notificações e a versão do
 
 **Desconectar** no celular apaga a conexão, o histórico offline, os seus favoritos, escolhas de widgets, atalhos e as
 notificações do celular e a conexão do relógio; um relógio fora de alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um
-aparelho perdido, revogue o token em **Configurações › Dispositivos**.
+aparelho perdido, revogue o token em **Configurações › Celular e relógio**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
 não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
@@ -92,7 +92,7 @@ tipos devem ser revisados na web. Uma proposta desatualizada, expirada ou já de
 aplicada. Se o resultado for incerto, atualize a proposta antes de decidir novamente.
 
 Conecte primeiro o celular com o token normal de dispositivo. Na interface web, abra
-**Configurações › Dispositivos** por HTTPS, escolha o dispositivo em **Revisão de propostas no
+**Configurações › Celular e relógio** por HTTPS, escolha o dispositivo em **Revisão de propostas no
 celular** e confirme a concessão. O token separado aparece uma vez, em QR code e texto. No celular,
 abra **Configurações › Revisão de propostas** e leia o código ou digite o token. O celular verifica
 se o token pertence ao servidor e ao dispositivo escolhidos antes de salvá-lo no armazenamento

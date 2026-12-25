@@ -30,6 +30,7 @@ export function ShellOverlays({
   navigate,
   addService,
   setFocusRequest,
+  onLogout,
 }: Pick<Shell, 'data' | 'browse' | 'viewPrefs'> & {
   ref: Ref<ShellOverlaysHandle>;
   tab: string;
@@ -40,6 +41,7 @@ export function ShellOverlays({
   navigate: (path: string, replace?: boolean, state?: unknown) => void;
   addService: () => void;
   setFocusRequest: Dispatch<SetStateAction<FocusRequest | null>>;
+  onLogout: () => void;
 }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -86,6 +88,13 @@ export function ShellOverlays({
         onAddService={addService}
         onToggleTheme={toggleTheme}
         onNavigate={navigate}
+        onPin={data.pin}
+        onOpenHelp={() => setHelpOpen(true)}
+        onLogout={onLogout}
+        pages={data.pages}
+        onSelectPage={(id) =>
+          data.selectPage(id, tab === 'home' || tab === 'services' ? undefined : '/')
+        }
         pageName={(service) =>
           data.pages.length > 1
             ? data.pages.find((page) => page.id === data.pageIdOf(service.category))?.name

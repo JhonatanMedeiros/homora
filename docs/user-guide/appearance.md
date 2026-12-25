@@ -13,8 +13,8 @@ description: 'Theme Studio, light and dark modes, colors, backgrounds, custom CS
 | **Per browser**           | The browser       | Light or dark mode, interface style, language, date and time, service layout, descriptions, uptime period, keyboard shortcuts. |
 | **Shared by all devices** | The Homora server | Accent, page background, surfaces, borders, corners, spacing, cards, background image and custom CSS.                          |
 
-Open **Settings → Appearance** for both. The first card, **Theme and language**, is per browser; **Look for
-all devices** is shared.
+Open **Account → Preferences** for everything saved in this browser. Open **Settings → Visual** for the look
+shared by every device.
 
 ## Theme and language
 
@@ -32,7 +32,7 @@ all devices** is shared.
 
 ## Date and time
 
-**Settings → Appearance → Date and time** decides how this browser writes dates:
+**Account → Preferences** decides how this browser writes dates:
 
 - **Date order:** **Auto** follows the language, or choose day/month/year, month/day/year or year-month-day. Month
   names stay in the interface language.
@@ -48,7 +48,7 @@ device, and notifications are not affected.
 
 ![Theme Studio with its live preview](../screenshots/theme-studio.png)
 
-Open it from **Settings → Appearance** or from the command palette (`Ctrl/⌘ K`, **Open Theme Studio**). It edits
+Open it from **Settings → Visual** or from the command palette (`Ctrl/⌘ K`, **Open Theme Studio**). It edits
 the look shared by all devices, with a live preview of your current page and of made-up examples (a busy grid,
 widgets, an incident and an empty state), in light or dark, next to what is saved.
 
@@ -106,7 +106,7 @@ installation look until you fix it. Custom CSS is never per page.
 
 ## Wallpapers and schedules
 
-**Settings → Appearance → Wallpapers and schedules** keeps a library of pictures and changes the background by
+**Settings → Visual → Wallpapers and schedules** keeps a library of pictures and changes the background by
 itself. Add JPEG, PNG or WebP files (up to 2 MB each), name and reorder them, and see where each one is used. A
 picture that a look, theme, page or schedule shows cannot be deleted. The background you already had is in the
 library. The Theme Studio can pick from it too.
@@ -142,7 +142,7 @@ Schedules and pictures are part of the database backup, not of configuration exp
 
 ## Icon library
 
-**Settings → Appearance → Icon library** keeps your own icons on the server. Upload PNG, JPEG, WebP or SVG files, one or
+**Settings → Visual → Icon library** keeps your own icons on the server. Upload PNG, JPEG, WebP or SVG files, one or
 many, or a ZIP pack. The same library opens from the icon search of a card (**Upload and manage icons**), and uploaded
 icons appear there under **Your icons**.
 
@@ -198,14 +198,14 @@ If a stylesheet makes the interface unusable, turn it off **without losing the t
 
 ## Pages and the home layout
 
-Create, rename, reorder and delete pages in **Settings → Home and pages** (up to 12, unique names); keys `1` to `9`
-switch between them. The same screen holds the layout, descriptions and uptime period, saved in the browser.
+Create, rename, reorder and delete pages in **Settings → Pages** (up to 12, unique names); keys `1` to `9`
+switch between them. Layout, descriptions and the uptime period are in **Account → Preferences**, saved in this browser.
 
 ![Home and pages settings](../screenshots/settings-home.png)
 
 ## Top bar and shortcuts
 
-**Settings → Top bar and shortcuts**:
+**Account → Preferences** also holds:
 
 - **Keyboard shortcuts:** turn single-key shortcuts on or off (`Ctrl/⌘ K` always works).
 - **Command palette:** optionally add "Search the web" (off by default; only the text you type is sent).
@@ -213,4 +213,4 @@ switch between them. The same screen holds the layout, descriptions and uptime p
 
 ## Search for any setting
 
-The **Search settings** box at the top of the Settings page finds a setting by name from anywhere in Settings.
+The **Search settings** box at the top of Settings finds a setting by name, including the ones on **Account → Preferences**.

@@ -11,7 +11,7 @@ are not in any store: you install their APK files yourself.
 
 ## Before you start
 
-- A Homora version that has **Settings › Devices**.
+- A Homora version that has **Settings › Phone and watch**.
 - An **HTTPS** address of your server that the phone and the watch can reach, with a certificate Android already trusts.
   Plain HTTP and self-signed certificates are refused. See [deployment](deployment.md); a reachable address does not by
   itself make an installation safe to expose.
@@ -28,7 +28,7 @@ check settings, failure details, descriptions or passwords, and a user or passwo
 It also reads the [network summary](#network-summary), which is counts and times only.
 
 Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
-and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The watch app shows names, state,
+and where: if a phone or watch is lost, revoke its token in **Settings › Phone and watch**. The watch app shows names, state,
 latency and availability, and no addresses.
 
 ## Install
@@ -65,7 +65,7 @@ any visit. Builds of your own do not ask, and neither does the watch app.
 
 ## Connect
 
-1. In Homora, open **Settings › Devices**, name the device and select **Create token**. The token and its QR code are
+1. In Homora, open **Settings › Phone and watch**, name the device and select **Create token**. The token and its QR code are
    shown once. The code appears only when Homora is open over HTTPS.
 2. In the phone app, tap **Scan QR code** and point at the screen. Without the code, type the server address, paste the
    token and select **Connect**.
@@ -79,7 +79,7 @@ shortcuts, privacy, offline history, the notifications and the app version.
 **Disconnect** on the phone erases the connection, the offline history, your favorites, widget choices and shortcuts and
 the notifications from the phone, and the connection from the watch; a watch out of reach receives it when it reconnects
 to the phone. To cut access of a
-lost device, revoke its token in **Settings › Devices**.
+lost device, revoke its token in **Settings › Phone and watch**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
 services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
@@ -93,8 +93,7 @@ addresses containing credentials, a query or a fragment, batches, identity chang
 must be reviewed on the web. A stale, expired or already decided proposal cannot be applied. After
 an uncertain result, refresh the proposal before deciding again.
 
-First connect the phone with its ordinary device token. In the web interface open **Settings ›
-Devices** over HTTPS, choose that device under **Phone proposal review**, and confirm the grant.
+First connect the phone with its ordinary device token. In the web interface open **Settings › Phone and watch** over HTTPS, choose that device under **Phone proposal review**, and confirm the grant.
 The separate review token appears once, as a QR code and as text. On the phone, open **Settings ›
 Proposal review**, scan the code or type the token. The phone checks that the token belongs to its
 selected server and device before saving it in secure storage. The token is never sent to the

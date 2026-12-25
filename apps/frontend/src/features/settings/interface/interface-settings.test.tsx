@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { HomeSettings } from '../pages/home-settings';
+import { HomeViewSettings } from '../pages/home-settings';
 import { DateTimeSettingsGroup } from './date-time-settings-group';
 import { TopBarSettings } from './top-bar-settings';
 import { ThemeModeSettings } from './theme-mode-settings';
@@ -71,7 +71,7 @@ it('ignores a stored preference it does not recognize', () => {
 });
 
 it('saves the home layout and only allows descriptions in cards', () => {
-  render(<HomeSettings />);
+  render(<HomeViewSettings />);
   const descriptions = screen.getByRole('switch', { name: 'Descriptions' });
   expect(descriptions.hasAttribute('disabled')).toBe(true);
   fireEvent.click(screen.getByRole('radio', { name: 'Cards' }));

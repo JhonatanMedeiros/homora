@@ -159,9 +159,10 @@ const splitEntries = {
     'apps/frontend/src/features/settings/studio/theme-studio',
     'apps/frontend/src/features/settings/studio/studio-store',
   ],
-  // The command opens the studio without loading its editor.
-  'apps/frontend/src/features/shell/palette/command-palette-commands.tsx': [
-    'apps/frontend/src/features/settings/studio/studio-command',
+  // The command opens the studio without loading its editor, and searches tools without them.
+  'apps/frontend/src/features/shell/palette/palette-commands.ts': [
+    'apps/frontend/src/features/settings/studio/studio-store',
+    'apps/frontend/src/features/workspace/toolbox/registry',
   ],
   // Authentication bootstrap loads before the lazily loaded sign-in page.
   'apps/frontend/src/App.tsx': [
@@ -184,10 +185,6 @@ const splitEntries = {
   // Tool session state is used without loading the tool screens.
   'apps/frontend/src/pages/use-shell-navigation.ts': [
     'apps/frontend/src/features/workspace/toolbox/tool-session',
-  ],
-  // Palette search uses the lightweight registry without loading tools.
-  'apps/frontend/src/features/shell/palette/toolbox-commands.tsx': [
-    'apps/frontend/src/features/workspace/toolbox/registry',
   ],
 };
 

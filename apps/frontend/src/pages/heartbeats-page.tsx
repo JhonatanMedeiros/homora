@@ -5,11 +5,13 @@ import { HeartbeatList } from '@/features/monitoring/heartbeats/index';
 import { useHeartbeatQuery } from '@/features/monitoring/heartbeats/index';
 import { HeartbeatDialogs } from '@/features/monitoring/heartbeats/index';
 import { useHeartbeatsController } from '@/features/monitoring/heartbeats/index';
+import { focusLinkedRow, useLinkedItem } from '@/hooks/use-linked-item';
 import { t } from '@/i18n';
 
 export function HeartbeatsPage() {
   const query = useHeartbeatQuery();
   const controller = useHeartbeatsController();
+  useLinkedItem(Boolean(query.data), (id) => focusLinkedRow(`[data-heartbeat="${id}"]`));
   const add = (
     <Button
       ref={controller.focus.addButton}

@@ -9,7 +9,7 @@ full security model is in [Architecture and security](../architecture.md) and th
 
 ![The account page](../screenshots/account.png)
 
-Manage your password, two-step verification and passkeys on the **Account** page in the avatar menu.
+Open **Account** from the avatar menu. **Profile and security** holds your profile, password, two-step verification and passkeys. **Access** shows recent sign-ins and active sessions. **Preferences** holds the theme, language, dates, layout and shortcuts saved in this browser.
 
 ## Sessions
 

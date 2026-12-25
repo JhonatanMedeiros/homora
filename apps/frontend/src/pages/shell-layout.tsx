@@ -87,6 +87,7 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
         navigate={navigate}
         addService={addService}
         setFocusRequest={setFocusRequest}
+        onLogout={() => requestToolLogout(onLogout)}
       />
       {valid ? <Outlet context={context} /> : <ShellNotFound onHome={() => navigate('/')} />}
     </AppShell>

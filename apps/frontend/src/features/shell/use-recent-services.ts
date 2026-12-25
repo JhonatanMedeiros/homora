@@ -12,33 +12,41 @@ const subscribe = (listener: () => void) => {
 
 const read = (): string => readStorage(KEY) ?? '[]';
 
-/** Parses the saved list defensively: only positive integers, no duplicates, at most MAX_RECENT. */
-export function parseRecent(raw: string): number[] {
+/** A service id, or the id of a palette command (`cmd:nav-agents`). */
+export type RecentEntry = number | string;
+
+const isEntry = (value: unknown): value is RecentEntry =>
+  typeof value === 'number'
+    ? Number.isSafeInteger(value) && value > 0
+    : typeof value === 'string' && /^cmd:[\w-]{1,60}$/.test(value);
+
+/** Parses the saved list defensively: only known shapes, no duplicates, at most MAX_RECENT. */
+export function parseRecent(raw: string): RecentEntry[] {
   try {
     const value: unknown = JSON.parse(raw);
     if (!Array.isArray(value)) return [];
-    const ids = value.filter(
-      (id): id is number => typeof id === 'number' && Number.isSafeInteger(id) && id > 0,
+    return [...new Set(value.filter((entry): entry is RecentEntry => isEntry(entry)))].slice(
+      0,
+      MAX_RECENT,
     );
-    return [...new Set(ids)].slice(0, MAX_RECENT);
   } catch {
     return [];
   }
 }
 
 // The raw string is the snapshot, so React compares by value and does not loop on new arrays.
-let memo: { raw: string; ids: number[] } = { raw: '[]', ids: [] };
-function snapshot(): number[] {
+let memo: { raw: string; ids: RecentEntry[] } = { raw: '[]', ids: [] };
+function snapshot(): RecentEntry[] {
   const raw = read();
   if (raw !== memo.raw) memo = { raw, ids: parseRecent(raw) };
   return memo.ids;
 }
-const empty: number[] = [];
+const empty: RecentEntry[] = [];
 
-/** Last services opened from the command palette, newest first, saved in this browser. */
+/** Last services and commands used in the command palette, newest first, saved in this browser. */
 export function useRecentServices() {
   const recent = useSyncExternalStore(subscribe, snapshot, () => empty);
-  const remember = useCallback((id: number) => {
+  const remember = useCallback((id: RecentEntry) => {
     const next = [id, ...parseRecent(read()).filter((item) => item !== id)].slice(0, MAX_RECENT);
     writeStorage(KEY, JSON.stringify(next));
     listeners.forEach((listener) => listener());

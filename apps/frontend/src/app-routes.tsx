@@ -8,7 +8,12 @@ import {
   type RouteObject,
 } from 'react-router';
 import { isNetworkSection, type Tab } from '@/features/shell/app-nav';
-import { isSettingsSection, settingsPath } from '@/features/settings/sections';
+import {
+  accountPath,
+  isAccountSection,
+  isSettingsSection,
+  settingsPath,
+} from '@/features/settings/sections';
 import { AuthLoading } from '@/features/shell/auth/auth-loading';
 import { TV_PATH } from '@/lib/tv-route';
 import { GoAlias } from '@/pages/go-alias';
@@ -205,6 +210,11 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: knowledgeRecord,
   },
   { path: 'account', element: <AccountRoute />, handle: place('account') },
+  {
+    path: 'account/:section',
+    element: <AccountRoute />,
+    handle: place('account', { valid: (params) => isAccountSection(params.section) }),
+  },
   { path: 'manage/settings', element: <SettingsRoute />, handle: place('settings') },
   {
     path: 'manage/settings/:section',
@@ -228,6 +238,13 @@ const legacyRedirects: RouteObject[] = [
     path: `/manage/settings/${old}`,
     element: <Navigate replace to={settingsPath('alerts')} />,
   })),
+  // Browser preferences moved to the account; the shared look and the pages stayed here.
+  {
+    path: '/manage/settings/appearance',
+    element: <Navigate replace to={settingsPath('visual')} />,
+  },
+  { path: '/manage/settings/home', element: <Navigate replace to={settingsPath('pages')} /> },
+  { path: '/manage/settings/topbar', element: <Navigate replace to={accountPath('see')} /> },
 ];
 
 /** Where a path sits in the shell. */

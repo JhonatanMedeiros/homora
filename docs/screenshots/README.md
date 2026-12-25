@@ -56,9 +56,9 @@ results and the 90-day hourly counts behind the uptime figures, heatmaps and inc
 | `account.png`                      | Account page                                                   |
 | `login.png`                        | Sign-in page                                                   |
 | `public-status.png`                | Public status page (anonymous view)                            |
-| `settings-appearance.png`          | Settings → Appearance                                          |
-| `settings-home.png`                | Settings → Home and pages                                      |
-| `settings-alerts.png`              | Settings → Alerts                                              |
+| `settings-appearance.png`          | Settings → Visual                                              |
+| `settings-home.png`                | Settings → Pages                                               |
+| `settings-alerts.png`              | Settings → Channels and defaults                               |
 | `settings-backup.png`              | Settings → Export and import                                   |
 | `tv-picker.png`                    | TV Mode: choosing a preset or profile                          |
 | `tv-services.png`                  | TV Mode: services screen with the incident banner              |

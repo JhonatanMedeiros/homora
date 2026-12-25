@@ -1,50 +1,34 @@
-import type { MessageKey } from '@/i18n';
 import {
   Bell,
   Download,
   Globe,
   Home,
-  Keyboard,
   Palette,
   ShieldCheck,
   Tv,
   Watch,
   type LucideIcon,
 } from 'lucide-react';
+import type { MessageKey } from '@/i18n';
 
 /** Subpages of Settings. Each one is a route of its own so it can be linked and reached from the palette. */
 export const settingsSections: {
-  id:
-    | 'appearance'
-    | 'home'
-    | 'topbar'
-    | 'alerts'
-    | 'devices'
-    | 'public'
-    | 'tv'
-    | 'privacy'
-    | 'backup';
+  id: 'visual' | 'pages' | 'alerts' | 'public' | 'tv' | 'devices' | 'privacy' | 'backup';
   icon: LucideIcon;
   title: MessageKey;
   description: MessageKey;
 }[] = [
   {
-    id: 'appearance',
+    id: 'visual',
     icon: Palette,
-    title: 'settings.section.appearance',
-    description: 'settings.section.appearanceHint',
+    title: 'settings.section.visual',
+    description: 'settings.section.visualHint',
   },
   {
-    id: 'home',
+    id: 'pages',
     icon: Home,
-    title: 'settings.section.home',
-    description: 'settings.section.homeHint',
-  },
-  {
-    id: 'topbar',
-    icon: Keyboard,
-    title: 'settings.section.topbar',
-    description: 'settings.section.topbarHint',
+    title: 'settings.section.pages',
+    description: 'settings.section.pagesHint',
   },
   {
     id: 'alerts',
@@ -86,8 +70,46 @@ export const settingsSections: {
 
 export type SettingsSection = (typeof settingsSections)[number]['id'];
 
+/** Installation sections in navigation order. */
+export const settingsGroups: {
+  label: MessageKey;
+  sections: SettingsSection[];
+}[] = [
+  { label: 'settings.group.house', sections: ['visual', 'pages'] },
+  { label: 'settings.group.alerts', sections: ['alerts'] },
+  { label: 'settings.group.access', sections: ['public', 'tv', 'devices'] },
+  { label: 'settings.group.data', sections: ['privacy', 'backup'] },
+];
+
 export const isSettingsSection = (value: string | undefined): value is SettingsSection =>
   settingsSections.some((section) => section.id === value);
 
 export const settingsPath = (section?: SettingsSection) =>
   section ? `/manage/settings/${section}` : '/manage/settings';
+
+/** Subpages of the profile. Browser preferences live here; the installation does not. */
+export const accountSections: {
+  id: 'protection' | 'access' | 'see';
+  title: MessageKey;
+}[] = [
+  {
+    id: 'protection',
+    title: 'account.section.protection',
+  },
+  {
+    id: 'access',
+    title: 'account.section.access',
+  },
+  {
+    id: 'see',
+    title: 'account.section.see',
+  },
+];
+
+export type AccountSection = (typeof accountSections)[number]['id'];
+
+export const isAccountSection = (value: string | undefined): value is AccountSection =>
+  accountSections.some((section) => section.id === value);
+
+export const accountPath = (section?: AccountSection) =>
+  section ? `/account/${section}` : '/account';

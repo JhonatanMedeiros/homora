@@ -1,10 +1,9 @@
 import { AlertsSettings } from './notifications/index';
 import { DeviceSettings } from './devices/index';
-import { HomeSettings } from './pages/index';
+import { InstallationPages } from './pages';
 import { InterfaceSettings } from './interface/index';
 import { PrivacySettings } from './privacy/index';
 import type { SettingsSection } from './sections';
-import { TopBarSettings } from './interface/index';
 import { TvSettings } from './tv/index';
 
 /** The settings subpages that belong to this domain; the others are placed by the page. */
@@ -16,12 +15,10 @@ export function SettingsPanel({
   onHomeChanged: () => void | Promise<void>;
 }) {
   switch (section) {
-    case 'appearance':
+    case 'visual':
       return <InterfaceSettings />;
-    case 'home':
-      return <HomeSettings onChanged={onHomeChanged} />;
-    case 'topbar':
-      return <TopBarSettings />;
+    case 'pages':
+      return <InstallationPages onChanged={onHomeChanged} />;
     case 'alerts':
       return <AlertsSettings />;
     case 'devices':

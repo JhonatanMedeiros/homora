@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { setLocale } from '@/i18n';
 import { Connections } from './connections-page';
 import { ResourceInventoryPanel } from './resource-inventory';
@@ -270,7 +271,7 @@ it('offers Resources only on Coolify connections and explains links when removin
       json: async () => (url === '/api/connections' ? [connection] : []),
     })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   fireEvent.click(await screen.findByRole('button', { name: 'Abrir Coolify casa' }));
   const dialog = await screen.findByRole('dialog', { name: 'Coolify casa' });
   expect(within(dialog).getByRole('button', { name: 'Recursos' })).toBeTruthy();

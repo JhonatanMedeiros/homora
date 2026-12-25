@@ -2,7 +2,7 @@
 export const en = {
   'appearance.title': 'Look for all devices',
   'appearance.intro':
-    'Saved on the server, so every device and browser shows the same look. Theme and language above stay per browser.',
+    'Saved on the server, so every device shows the same look. Theme, language and layout for this browser are on your account.',
   'appearance.accent': 'Accent color',
   'appearance.accentHint': 'Used for buttons, focus rings and active items.',
   'appearance.accent.ember': 'Ember',

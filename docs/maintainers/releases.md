@@ -16,7 +16,7 @@ With a coding agent, invoke the [`homora-release` skill](https://github.com/Jhon
 2. When ready to prepare a release, open **Actions → Prepare release → Run workflow**, select `main`, and run it. It creates or updates the release PR with changes accumulated since the last release. Ordinary merges into `main` do not refresh that PR; run the workflow again after any additional merges and before final review. Each manual refresh that changes the PR can trigger its CI checks.
 3. Review the proposed version, changelog and release PR checks. Ensure `version.txt`, the backend package version and `.release-please-manifest.json` agree. Recheck curated notes after a refresh because Release Please may regenerate them.
 4. Merge the release PR when ready. Release Please creates the tag and a **draft** GitHub Release, which is not visible to the public. The same workflow invokes the image workflow for that exact tag, so it does not rely on a second tag event. The image workflow verifies version consistency, tests, builds and publishes both images for amd64 and arm64. The application image embeds the release tag, letting its account menu link directly to that release.
-5. Once both images are verified, the `publish-release` job publishes the draft. Check that the packages are accessible, then test pulling the explicit version and the documented installation. If an image job fails, the release stays a draft, so nobody sees a release without images: fix the cause, run the **Release** workflow for the tag, then publish the draft on the Releases page (or with `gh api -X PATCH repos/OWNER/REPO/releases/ID -F draft=false`).
+5. Once both images are verified, the `publish-release` job publishes the draft. Check that the packages are accessible, then test pulling the explicit version and the documented installation. If an image job fails, the release stays a draft, so nobody sees a release without images: fix the cause, run the **Release** workflow for the tag. That rerun does not publish the draft, so publish it manually as a fallback, on the Releases page or with `gh api -X PATCH repos/OWNER/REPO/releases/ID -F draft=false`.
 
 The changelog groups features, fixes, security, performance, dependencies, documentation and refactors by commit type; breaking changes get a separate warning. Sections without entries do not appear. Use `deps:` for dependency changes and `security:` for security changes; Dependabot is configured to use `deps:` for its configured ecosystems. A visible `deps:`, `security:` or other listed commit can propose a patch release even when no `feat:` or `fix:` is present; merging that release PR remains a maintainer decision. Historical `chore(deps):` commits and other unlisted types do not appear automatically; add relevant entries during review. Use clear, user-facing PR titles: generated entries come from merged commit messages, not an independent review. Before merging the release PR, add highlights, migration notes and relevant acknowledgements where useful; contributor credits are not generated automatically. The first release may include a long history, so curate it for readers.
 
@@ -32,7 +32,13 @@ The manual-preparation and merged-PR triggers were validated on GitHub with the 
 
 Each image carries the standard `org.opencontainers.image.*` labels. `version` (without the leading `v`) and `revision` (the commit of the tag) are set from the released tag, not from the branch that started the workflow, and `title` and `description` differ per image. After a release, `docker image inspect ghcr.io/<owner>/homora:<version>` should show the released version and the tag's commit, the same ones `/api/health` reports.
 
-The release is created as a draft (`draft` and `force-tag-creation` in `release-please-config.json`): the tag must exist immediately because the image workflow checks it out, and GitHub only creates a draft's tag when it is published. The publication of the draft by `publish-release` has not run on GitHub yet; the first release after this change validates it. If it does not publish, use the manual command above.
+The release is created as a draft (`draft` and `force-tag-creation` in `release-please-config.json`): the tag must exist immediately because the image workflow checks it out, and GitHub only creates a draft's tag when it is published. The `publish-release` job publishes the draft automatically after the images succeed. It did so for v0.14.0 (Prepare release run 51494030377, job `publish-release`, completed 2026-12-24 02:54 UTC). If it does not publish, use the manual fallback in step 5.
+
+## Approval
+
+Merging the release PR is the only approval step. The merge starts the tag, the draft release, the images, the APKs and the publication, with no further confirmation, so review the release PR before merging.
+
+On a squash merge, GitHub uses the PR title as the commit subject when the PR has several commits, and the commit's own message when it has one (the repository setting is `COMMIT_OR_PR_TITLE`). Release Please reads that subject for the changelog, so keep it a Conventional Commit.
 
 ## Phone and watch apps
 
@@ -42,8 +48,8 @@ The app version is the release version. The build runs with a throwaway key; onl
 
 The apps never block a release: `publish-release` waits for them but requires only the images. If they fail, fix the cause
 and run **Release apps** manually with the tag; it also attaches APKs to a published release, unless the repository makes
-releases immutable. A tag that predates these workflows cannot be built by them. The signing and attaching steps have not
-run on GitHub yet; the first release with the secrets set validates them.
+releases immutable. A tag that predates these workflows cannot be built by them. They ran for v0.14.0 (run 51494030377,
+job `apps / attach`), and both APKs were attached before the release was published.
 
 ### Create the signing key
 

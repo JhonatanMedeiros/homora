@@ -2,8 +2,8 @@ import type { en } from './transfer.en';
 
 export const ptBR: Record<keyof typeof en, string> = {
   'nav.settings': 'Configurações',
-  'settings.section.alerts': 'Alertas',
-  'settings.section.alertsHint': 'Canais e padrões de monitoramento.',
+  'settings.section.alerts': 'Canais e padrões',
+  'settings.section.alertsHint': 'Notificações, novos serviços e certificados privados.',
   'notifications.title': 'Notificações',
   'notifications.search': 'Buscar canais',
   'notifications.searchHint': 'Busque por nome ou tipo',
@@ -136,14 +136,14 @@ export const ptBR: Record<keyof typeof en, string> = {
 
   'nav.more': 'Mais',
   'nav.moreSections': 'Mais seções',
-  'settings.group.personal': 'Personalização',
-  'settings.group.system': 'Sistema',
-  'settings.section.appearance': 'Aparência',
-  'settings.section.appearanceHint': 'Tema, idioma, cor de destaque e fundo.',
-  'settings.section.home': 'Início e páginas',
-  'settings.section.homeHint': 'Como os serviços são listados e suas páginas.',
-  'settings.section.topbar': 'Barra superior e atalhos',
-  'settings.section.topbarHint': 'Relógio, busca e atalhos de teclado.',
+  'settings.group.house': 'A casa',
+  'settings.group.alerts': 'Alertas',
+  'settings.group.access': 'Quem acessa',
+  'settings.group.data': 'Dados',
+  'settings.section.visual': 'Visual',
+  'settings.section.visualHint': 'Cor, fundo e temas para todos os dispositivos.',
+  'settings.section.pages': 'Páginas',
+  'settings.section.pagesHint': 'Páginas da home e a lista de primeiros passos.',
   'settings.section.public': 'Status público',
   'settings.section.publicHint': 'Página somente leitura para compartilhar fora da sua rede.',
   'settings.section.backup': 'Exportar e importar',
@@ -208,8 +208,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'topBar.label': 'Data, hora e recursos do sistema',
   'topBar.unavailable': 'Recursos do sistema indisponíveis',
   'topBar.nodeUnavailable': 'Nó selecionado indisponível',
-  'settings.description':
-    'Personalize o Homora e gerencie alertas, monitoramento, compartilhamento e backups.',
+  'settings.description': 'O que esta instalação compartilha com todos os dispositivos.',
   'transfer.exportTitle': 'Exportar',
   'transfer.exportHint':
     'Baixe grupos, cards e a ordem deles. Senhas, tokens e conexões de integração salvos ficam de fora, mas os endereços são copiados exatamente como estão, inclusive parâmetros e fragmentos: revise-os antes de compartilhar o arquivo.',

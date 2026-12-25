@@ -12,13 +12,23 @@ import { MaintenanceQuickPresets } from './maintenance-quick-presets';
 export function MaintenanceScheduler({
   services,
   onScheduled,
+  request,
 }: {
   services: Service[];
   onScheduled: () => void;
+  /** A service chosen elsewhere (the command palette); a new `key` opens its dialog again. */
+  request?: { serviceId: number; key: string };
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [serviceId, setServiceId] = useState<number | null>(null);
   const [scheduling, setScheduling] = useState(false);
+  const [handled, setHandled] = useState<string>();
+  // Adjusted during render, so the dialog opens with the first paint of the request.
+  if (request && request.key !== handled) {
+    setHandled(request.key);
+    setServiceId(request.serviceId);
+    setScheduling(true);
+  }
   const service = services.find((item) => item.id === serviceId);
   return (
     <>
