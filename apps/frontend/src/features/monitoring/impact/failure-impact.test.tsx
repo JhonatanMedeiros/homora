@@ -6,6 +6,7 @@ import type { ImpactReport } from '@homora/contracts';
 import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
 import { FailureImpact } from './failure-impact';
+import { IncidentCause } from './incident-cause';
 
 const empty: ImpactReport = {
   generatedAt: 1,
@@ -137,4 +138,22 @@ it('offers to try again when the report cannot be read', async () => {
   body = empty;
   fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
   expect(await screen.findByText('Nada está falhando agora.')).toBeTruthy();
+});
+
+it('does not offer an incident as the cause of itself', async () => {
+  body = {
+    ...report,
+    incidentId: 4,
+    causes: [{ ...report.causes[0]!, kind: 'dependency', key: 'monitor:1' }],
+  };
+  render(
+    <MemoryRouter>
+      <IncidentCause incidentId={4} serviceId={1} initially />
+    </MemoryRouter>,
+  );
+  expect(
+    await screen.findByText('Other failures may follow from this one (inferred).'),
+  ).toBeTruthy();
+  expect(screen.queryByText(/Possible cause/)).toBeNull();
+  expect(screen.getByRole('button', { name: 'All evidence' })).toBeTruthy();
 });

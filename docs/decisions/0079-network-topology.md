@@ -46,8 +46,10 @@ of little use without Proxmox. Lines of an inventory diagram are a drawing and c
   status, device routes, TV mode, widgets or notifications. Clients no record claims are only
   counted. The audit names a link by number.
 - **Drawing without a dependency.** The web lays out each joined group as a tree and draws lines in
-  SVG behind ordinary links. The list says every link in words and is the accessible form. More than
-  150 nodes are listed until a search narrows them.
+  SVG behind ordinary buttons; on a narrow screen it is an indented outline. The list says every link
+  in words and is the accessible form. In a large network the leaves of one node fold into a group
+  that a person can open, those not answering or in conflict staying outside it. At most 150 boxes
+  are drawn; a network that does not fit even folded is listed until a search narrows it.
 
 ## Portability
 

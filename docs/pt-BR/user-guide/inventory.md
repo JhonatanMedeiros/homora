@@ -84,8 +84,17 @@ registro do inventário com um perfil de rede, então nome, anotações, serviç
 mesmos que o inventário mostra, nunca uma segunda cópia.
 
 Um dispositivo pode ter um ícone do conjunto incluído, tags, um tipo de conexão (cabo, Wi-Fi ou virtual), endereços MAC
-e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Busque por nome, tag, endereço, MAC ou host e
-filtre por estado, tipo de conexão e fonte. Abra um dispositivo para ver sua ficha.
+e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Abra um dispositivo para ver sua ficha.
+
+Busque por nome, tag, endereço, MAC ou host. Os filtros rápidos **Todos**, **Online**, **Wi-Fi**, **Cabo** e
+**Atenção** mostram quantos dispositivos cada um reúne; **Mais filtros** tem estado, tipo de conexão e fonte. Um
+dispositivo precisa de **Atenção** quando não responde, tem uma diferença para revisar ou informa sinal de -70 dBm ou
+pior.
+
+A tabela mostra onde cada dispositivo está conectado, o sinal, a taxa, a última hora e o volume das últimas 24 horas.
+No celular ficam o dispositivo, a taxa e o volume de 24 horas. **—** significa que nenhuma fonte informa o valor, o que não é
+zero. As taxas são médias de um bloco de cinco minutos, não são ao vivo. Taxa e volume exigem a coleta individual e
+uma fonte que conte por cliente, e incluem o tráfego local.
 
 | Estado           | Em que se baseia                                                                                                                                                                                |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -171,10 +180,13 @@ nenhuma integração e, nesse caso, lista apenas os incidentes.
 
 - **Presença**: um cliente se conectou ou não aparece mais na lista de conectados. Exige uma conexão
   Omada ou OpenWrt com a coleta individual ligada.
-- **Mudança de ponto de acesso**: um cliente passou de um ponto de acesso para outro.
-- **Falhas de conectividade**: um ponto de acesso que o controlador informa como fora do ar,
+- **Trocas de Wi-Fi**: um cliente passou de um ponto de acesso para outro.
+- **Falhas**: um ponto de acesso que o controlador informa como fora do ar,
   incidentes dos seus serviços e verificações, períodos em que o Homora não conseguiu medir e períodos
   em que uma fonte não pôde ser lida.
+
+As entradas são agrupadas por dia e hora. **Quando aconteceu** mostra como elas se distribuem no período: vermelho
+marca um incidente, e o sombreado marca o tempo que uma fonte não leu por completo.
 
 Filtre por período (24 horas, 7 ou 30 dias), categoria e dispositivo. O filtro de dispositivo mostra
 as mudanças dele e os incidentes das verificações vinculadas a ele. A entrada de um incidente abre as
@@ -193,7 +205,9 @@ Leia a lista com estes limites em mente:
 - Leituras **incompletas** não cobriram todos os clientes, então um cliente ausente ainda pode estar
   conectado.
 - Várias mudanças opostas e próximas viram uma entrada só, com a contagem.
-- Entradas próximas no tempo não estão necessariamente relacionadas. O Homora não aponta causa.
+- Entradas próximas no tempo não estão necessariamente relacionadas, e a lista não as une. A entrada de um incidente
+  pode mostrar a [causa provável](dashboard.md#impacto-das-falhas) que o Homora infere dos seus registros, sempre
+  marcada como inferência; as cinco mais recentes a mostram de imediato e as outras quando você pedir.
 
 Mudanças de clientes são guardadas por 24 horas; as de pontos de acesso e as lacunas, por 30 dias.
 Desligar a coleta, apagar uma fonte ou um dispositivo, editar ou excluir a conexão as remove.
@@ -215,13 +229,20 @@ integração, Proxmox ou Docker.
 
 Cada vínculo diz de onde vem. Um vínculo **confirmado** foi registrado por uma pessoa. Um
 **observado** é o que uma fonte informa, e um **deduzido** é uma sub-rede calculada a partir de um
-endereço informado; nenhum dos dois é confirmado. No diagrama eles são linhas contínuas, tracejadas e
-pontilhadas.
+endereço informado; nenhum dos dois é confirmado.
 
-Selecione um nó para abrir a ficha dele. **Diagrama** e **Lista** mostram os mesmos vínculos; a lista
-também diz desde quando cada um é conhecido (para o que uma fonte informa, desde quando ela lista o
+O **Mapa** desenha cada grupo como uma árvore, com o roteador à esquerda e o que depende dele à direita; no celular,
+é uma lista recuada. Um vínculo que você adicionou é uma linha tracejada, uma sub-rede calculada a partir de um
+endereço é pontilhada, um conflito é vermelho e os demais são contínuos. A **Internet** fica à parte, porque nenhum
+cadastro ou fonte diz qual equipamento se liga a ela. Itens sem vínculo são listados abaixo do desenho. Em uma rede
+grande, os muitos itens de um mesmo nó são recolhidos em um grupo como **40 itens**; selecione-o para mostrá-los. Os
+que não respondem ou precisam de revisão ficam fora do grupo.
+
+Selecione um nó para ver abaixo do desenho tudo o que está registrado sobre ele, com o caminho até a ficha.
+**Mapa** e **Lista** mostram os mesmos vínculos; a lista também diz desde quando cada um é conhecido (para o que uma fonte informa, desde quando ela lista o
 mesmo ponto de acesso ou endereço, e não desde quando você disse que registro ou sub-rede é aquele),
-encerra vínculos e é a que se usa com teclado ou leitor de tela. A busca reduz as duas, e uma rede com mais de 150 itens fica em lista até você reduzi-la.
+encerra vínculos e é a que se usa com teclado ou leitor de tela. A busca reduz as duas. O mapa desenha no máximo 150 caixas: o que um grupo não consegue abrir é contado nele, e uma
+rede que não cabe nem recolhida fica em lista até você reduzi-la.
 
 Para adicionar, use **Adicionar vínculo** (física e lógica) ou **Adicionar dependência** (serviços).
 Num ponto de acesso informado por uma fonte, **Qual dispositivo é?** o liga ao seu registro; editar a

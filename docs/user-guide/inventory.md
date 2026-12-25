@@ -83,8 +83,16 @@ inventory record with a network profile, so its name, notes, services, probes an
 the inventory shows, never a second copy.
 
 A device can have an icon from the built-in set, tags, a connection type (wired, Wi-Fi or virtual), MAC addresses and a
-**host**. The host is something you confirm; Homora never guesses it. Search by name, tag, address, MAC or host, and
-filter by state, connection type and source. Open a device for its sheet.
+**host**. The host is something you confirm; Homora never guesses it. Open a device for its sheet.
+
+Search by name, tag, address, MAC or host. The quick filters **All**, **Online**, **Wi-Fi**, **Wired** and
+**Attention** show how many devices each holds; **More filters** has state, connection type and source. A device needs
+**Attention** when it does not answer, has a difference to review or reports a signal of -70 dBm or weaker.
+
+The table shows where each device is connected, its signal, its rate, the last hour and the volume of the last 24
+hours. On a phone it keeps the device, its rate and the 24-hour volume. **—** means no source reports the value, which is not zero.
+Rates are averages of a five-minute block, not live. Rate and volume need individual collection and a source that
+counts per client, and include local traffic.
 
 | State             | What it rests on                                                                                                                                                                               |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -171,9 +179,12 @@ then lists incidents only.
 
 - **Presence**: a client connected, or is no longer listed as connected. These need an Omada or
   OpenWrt connection with individual collection on.
-- **Access point changes**: a client moved from one access point to another.
-- **Connectivity failures**: an access point a controller reports offline, incidents of your services
+- **Wi-Fi moves**: a client moved from one access point to another.
+- **Failures**: an access point a controller reports offline, incidents of your services
   and probes, times Homora could not measure, and times a source could not be read.
+
+Entries are grouped by day and hour. **When it happened** shows how they spread over the period: red marks an
+incident, and shading marks time a source did not fully read.
 
 Filter by period (24 hours, 7 or 30 days), category and device. A device filter shows the changes of
 that device and the incidents of the probes linked to it. An incident entry opens its updates and
@@ -189,7 +200,9 @@ Read it with these limits in mind:
   reached. What happened in it is unknown: nothing is recorded as disconnected.
 - **Incomplete** readings did not cover every client, so a missing client may still be connected.
 - Several opposite changes close together are one entry with their count.
-- Entries close in time are not necessarily related. Homora names no cause.
+- Entries close in time are not necessarily related, and the list joins none of them. An incident entry can show the
+  [likely cause](dashboard.md#failure-impact) Homora infers from your records, always marked as inferred; the newest
+  five show it at once and the others on request.
 
 Client changes are kept for 24 hours; access point changes and gaps for 30 days. Turning collection
 off, erasing a source or a device, editing or deleting the connection removes them. Backups made with
@@ -209,12 +222,20 @@ Proxmox or Docker.
 
 Each link says where it comes from. A **confirmed** link was recorded by a person. An **observed**
 one is what a source reports, and a **derived** one is a subnet worked out from a reported address;
-neither is confirmed. In the diagram they are solid, dashed and dotted lines.
+neither is confirmed.
 
-Select a node to open its record. **Diagram** and **List** show the same links; the list also says
+**Map** draws each group as a tree, with the router on the left and what hangs from it to the right; on a phone it is
+an indented outline. A link you added is a dashed line, a subnet worked out from an address is dotted, a conflict is
+red, and the rest are solid. **Internet** stands apart, because no record or source says which equipment connects to
+it. Items without a link are listed under the drawing. In a large network, the many items under one node fold into a
+group such as **40 items**; select it to show them. Items that do not answer or need review stay outside the group.
+
+Select a node to see everything recorded about it under the drawing, with the way to its record. **Map** and
+**List** show the same links; the list also says
 since when each is known (for what a source reports, since when it has listed the same access point or
 address, not since when you said which record or subnet that is), ends links and is the one to use with a keyboard or a screen reader. Search
-narrows both, and a network with more than 150 items is listed until you narrow it.
+narrows both. The map draws at most 150 boxes: what a group cannot open is counted in it, and a network that does
+not fit even folded is listed until you narrow it.
 
 To add one, use **Add link** (physical and logical) or **Add dependency** (services). For an access
 point a source reports, **Which device is it?** joins it to your record; editing the connection ends

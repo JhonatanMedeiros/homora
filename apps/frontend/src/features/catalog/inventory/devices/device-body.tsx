@@ -6,6 +6,7 @@ import type { NetworkDeviceDetail } from '@homora/contracts';
 import { DeviceHeader } from './device-header';
 import { DeviceReadings } from './device-readings';
 import { DeviceConflicts, DeviceSummary, ObservedAddresses } from './device-summary';
+import { DeviceUsageSection } from './device-usage';
 import { InventorySections } from './inventory-sections';
 import { LinkWaiting } from './link-waiting';
 
@@ -14,6 +15,7 @@ export function DeviceBody({ device }: { device: NetworkDeviceDetail }) {
     <div className="flex flex-col gap-6">
       <DeviceHeader device={device} />
       <DeviceConflicts device={device} />
+      <DeviceUsageSection device={device} />
       <DeviceSummary device={device} />
       <ObservedAddresses device={device} />
       <InventorySections uid={device.uid} />

@@ -183,6 +183,8 @@ export function physicalView(
         validUntil: item.validUntil,
         stale: item.status === 'expired',
         band: item.band,
+        signalDbm: item.signalDbm,
+        signalPercent: item.signalPercent,
       });
     }
   }

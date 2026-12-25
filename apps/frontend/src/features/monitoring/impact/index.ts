@@ -1,2 +1,3 @@
 export * from './failure-impact';
-export * from './failure-impact-card';
+export * from './incident-cause';
+export * from './failure-notice';

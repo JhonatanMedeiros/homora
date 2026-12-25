@@ -105,10 +105,23 @@ By default, the Summary starts with pins, state counts and what needs attention.
 ## Network
 
 **Network**, in the sidebar (under **More** on a phone), gathers what Homora already knows about your
-network. It works with no integration: it shows the probes you marked as
-[connectivity references](services-and-monitoring.md#when-homora-itself-is-offline), grouped into
-local and external destinations, and recent incidents. Incidents are all of Homora's, not only
-network ones. [Failure impact](#failure-impact) sits above them.
+network. Its **Overview** works with no integration and reads from the top:
+
+- **Four figures**: whether your [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline)
+  answer, how many registered devices are online, the last speed test, and what needs attention. Each opens the
+  screen behind it.
+- **Internet traffic** of the last hour, when an OpenWrt connection records it: received above, sent below, one bar
+  per minute. The figures beside it are the average of one minute, with its time, not the traffic at this instant.
+  Shaded time was not measured. **Values by minute** has the same numbers as a table. Without recorded traffic, the
+  connectivity references and the speed test take this place.
+- **Most traffic in 24 h**, per source, when a source counts traffic per client. It includes local traffic.
+- **What is failing now**, with its [likely cause](#failure-impact), and the **access points** with their clients
+  and weak signals.
+- Below, the connectivity references grouped into local and external destinations, what each connection reports,
+  and the incidents of the last 7 days. Incidents are all of Homora's, not only network ones.
+
+A figure that no source reports shows as **—** or says why, never as zero. When a reading could not be refreshed,
+the screen says it may be out of date.
 
 An Omada connection adds client and equipment counts, an OpenWrt connection adds its interfaces and the bytes counted on
 each, and a Speedtest Tracker connection adds the
@@ -125,8 +138,9 @@ does not exist in the Playground.
 
 ### Failure impact
 
-**Failure impact** on the Overview, and **Likely causes and impact** when you investigate an incident, put
-what is failing beside what you recorded. It works with no integration. Every cause is an inference and
+On the Overview, a card says how many things are failing now, names them and gives the likely cause; **Evidence and
+what is affected** opens the whole **Failure impact** report. The same report is **Likely causes and impact** when you
+investigate an incident. It puts what is failing beside what you recorded. It works with no integration. Every cause is an inference and
 is labelled **probable** or **possible**, with the evidence for it, the evidence against it, what is not
 known, what it affects and the way to the equipment each thing runs on.
 

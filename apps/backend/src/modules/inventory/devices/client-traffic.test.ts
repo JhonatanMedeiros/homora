@@ -4,6 +4,7 @@ import type { NetworkClientsReading } from '@homora/integrations/backend';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { recordClientTraffic } from './client-traffic.js';
 import { listConsumers } from './consumer-views.js';
+import { deviceUsage } from './device-usage.js';
 import { resetDeviceSource, setDeviceSource, withdrawAllConsent } from './device-sources.js';
 import { purgeSightings, recordSightings } from './sightings.js';
 
@@ -202,4 +203,43 @@ it('stores nothing without consent', () => {
   read(1, [{ n: 1, down: 100 }]);
   expect(stored().n).toBe(0);
   expect(ranking(1)).toMatchObject({ state: 'off', items: [] });
+});
+
+const link = (assetId: number) =>
+  db.prepare('UPDATE inventory_device_sightings SET asset_id = ?').run(assetId);
+const asset = () =>
+  Number(
+    db
+      .prepare(
+        `INSERT INTO inventory_assets(uid, name, category_id, kind, created_at, updated_at)
+         SELECT 'synthetic-record-1', 'Desktop', id, kind, 0, 0 FROM inventory_categories LIMIT 1`,
+      )
+      .run().lastInsertRowid,
+  );
+
+it('gives a record its latest rate, the last hour with gaps, and the day it measured', () => {
+  const record = asset();
+  read(0, [{ n: 1, down: 1_000 }]);
+  link(record);
+  read(1, [{ n: 1, down: 1_000 + 750_000 }]);
+  const now = START + 2 * MINUTE;
+  const usage = deviceUsage(db, [record], now).get(record)!;
+  // 750,000 bytes in one measured minute.
+  expect(usage.rate).toEqual({ downloadBps: 100_000, uploadBps: 0, at: START });
+  expect(usage.hour).toEqual([...Array.from({ length: 11 }, () => null), 100_000]);
+  expect([usage.dayDownloadBytes, usage.dayCoveredMs]).toEqual([750_000, MINUTE]);
+  expect(usage.source).toEqual({ connectionId: id, name: 'Controller' });
+  // Minutes later nothing recent was measured: unknown, not zero, while the day keeps its total.
+  const later = deviceUsage(db, [record], START + 20 * MINUTE).get(record)!;
+  expect(later.rate).toBeNull();
+  expect(later.dayDownloadBytes).toBe(750_000);
+});
+
+it('keeps no usage for a record once consent is withdrawn', () => {
+  const record = asset();
+  read(0, [{ n: 1, down: 0 }]);
+  link(record);
+  read(1, [{ n: 1, down: 500 }]);
+  setDeviceSource(db, collects, id, { individual: false, erase: false }, START + 2 * MINUTE);
+  expect(deviceUsage(db, [record], START + 2 * MINUTE).size).toBe(0);
 });

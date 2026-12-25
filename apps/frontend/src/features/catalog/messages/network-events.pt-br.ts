@@ -1,4 +1,15 @@
 export const ptBR = {
+  'netevents.density': 'Quando aconteceu',
+  'netevents.density.label':
+    '{count} registros no período, com {gaps} trechos sem leitura completa.',
+  'netevents.density.bar': 'A partir de {time}: {count}',
+  'netevents.density.each': 'Cada barra vale {step}.',
+  'netevents.density.minutes': '{count} minutos',
+  'netevents.density.hours': '{count} horas',
+  'netevents.density.legend':
+    'Vermelho marca um incidente. O sombreado marca o tempo que uma fonte não leu por completo.',
+  'netevents.density.truncated':
+    'Registros mais antigos não foram carregados, então esse tempo também fica sombreado.',
   'netevents.title': 'Eventos e incidentes',
   'netevents.hint':
     'O que as fontes de rede viram mudar, ao lado dos incidentes registrados pelo monitoramento do Homora. Entradas próximas no tempo não estão necessariamente relacionadas.',
@@ -9,10 +20,10 @@ export const ptBR = {
   'netevents.period.7d': '7 dias',
   'netevents.period.30d': '30 dias',
   'netevents.category': 'Categoria',
-  'netevents.category.all': 'Todas as categorias',
+  'netevents.category.all': 'Tudo',
   'netevents.category.presence': 'Presença',
-  'netevents.category.access-point': 'Mudança de ponto de acesso',
-  'netevents.category.connectivity': 'Falhas de conectividade',
+  'netevents.category.access-point': 'Trocas de Wi-Fi',
+  'netevents.category.connectivity': 'Falhas',
   'netevents.device': 'Dispositivo',
   'netevents.device.all': 'Todos os dispositivos',
   'netevents.loadError': 'Não foi possível ler os eventos.',

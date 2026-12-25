@@ -1,5 +1,16 @@
 /** Failure impact: likely causes, the evidence for and against them and what they affect. */
 export const en = {
+  'impact.for': 'For: {text}',
+  'impact.against': 'Against: {text}',
+  'impact.openQuestion': 'Not known: {text}',
+  'impact.showCause': 'Show likely cause',
+  'impact.showCauseOf': 'Show likely cause of incident {id}',
+  'impact.allEvidence': 'All evidence',
+  'impact.ownCause': 'Other failures may follow from this one (inferred).',
+  'impact.failingNow': '{count} failing now',
+  'impact.failingNow_one': '{count} failing now',
+  'impact.failingNow_other': '{count} failing now',
+  'impact.evidence': 'Evidence and what is affected',
   'impact.title': 'Failure impact',
   'impact.hint':
     'What may be behind the failures, from the records you made and the connectivity references. Every cause is an inference.',

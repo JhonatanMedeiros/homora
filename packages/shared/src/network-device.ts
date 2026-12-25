@@ -17,6 +17,16 @@ export const DEVICE_CONFLICTS = [
 ] as const;
 export type DeviceConflict = (typeof DEVICE_CONFLICTS)[number];
 
+/** Why a device is listed as needing a look. */
+export const DEVICE_ATTENTION = ['offline', 'conflict', 'weak-signal'] as const;
+export type DeviceAttention = (typeof DEVICE_ATTENTION)[number];
+
+/** A wireless reading at or below this is called weak. Only sources that report dBm count. */
+export const WEAK_SIGNAL_DBM = -70;
+
+/** Points of the last-hour line of one device: one for each stored five-minute bucket. */
+export const DEVICE_USAGE_POINTS = 12;
+
 /** Radio band of a wireless client or an access point reading, in GHz. */
 export const DEVICE_BANDS = ['2.4', '5', '6'] as const;
 export type DeviceBand = (typeof DEVICE_BANDS)[number];

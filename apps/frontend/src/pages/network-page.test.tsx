@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { NetworkPage } from './network-page';
@@ -93,7 +93,8 @@ it('keeps the healthy source when another one fails', async () => {
   show();
   expect(await screen.findByText('98.77 Mbps')).toBeTruthy();
   expect(screen.getByText('0 ms')).toBeTruthy();
-  expect(screen.getByText(/The time of the test was not reported/)).toBeTruthy();
+  // Said on the figure at the top and again beside the full reading.
+  expect(screen.getAllByText(/The time of the test was not reported/)).toHaveLength(2);
   expect(await screen.findByText('This connection did not answer.')).toBeTruthy();
 });
 
@@ -124,6 +125,17 @@ it('has a device view that works before any integration', async () => {
       registered: 0,
       page: 1,
       pageSize: 25,
+      counts: {
+        all: 0,
+        online: 0,
+        wifi: 0,
+        wired: 0,
+        attention: 0,
+        onlineWifi: 0,
+        onlineWired: 0,
+        observed: 0,
+      },
+      attention: [],
     },
     '/api/inventory/network-sources': { sources: [], unlinked: [] },
   });
@@ -131,4 +143,73 @@ it('has a device view that works before any integration', async () => {
   expect(screen.getByRole('link', { name: 'Devices' }).getAttribute('aria-current')).toBe('page');
   expect(await screen.findByText(/No devices yet/)).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Add device' })).toBeTruthy();
+});
+
+it('shows no figure for devices online when none has a current reading', async () => {
+  answer({
+    ...base,
+    '/api/connections': [],
+    '/api/inventory/network-devices': {
+      items: [],
+      total: 3,
+      registered: 3,
+      page: 1,
+      pageSize: 25,
+      counts: {
+        all: 3,
+        online: 0,
+        wifi: 3,
+        wired: 0,
+        attention: 0,
+        onlineWifi: 0,
+        onlineWired: 0,
+        observed: 0,
+      },
+      attention: [],
+    },
+  });
+  show();
+  const online = await screen.findByRole('link', { name: 'Devices online' });
+  const card = online.closest('h2')!.parentElement!;
+  expect(await within(card).findByText('No device has a current reading.')).toBeTruthy();
+  expect(within(card).getByText('—')).toBeTruthy();
+  expect(within(card).queryByText('0')).toBeNull();
+});
+
+it('leads with the internet traffic when a source records it, and says it is an average', async () => {
+  const at = Date.parse('2026-01-01T10:00:00.000Z');
+  const source = {
+    connectionId: 1,
+    name: 'Synthetic router',
+    provider: 'openwrt',
+    collects: true,
+    recording: true,
+    devices: [{ device: 'eth1', names: ['wan'], skipped: null }],
+    attemptedAt: at,
+    failure: null,
+  };
+  answer({
+    ...base,
+    '/api/connections': [],
+    '/api/network-traffic/sources': { sources: [source] },
+    '/api/network-traffic': {
+      period: '1h',
+      from: at - 60_000,
+      to: at + 60_000,
+      stepMs: 60_000,
+      rxBytes: 60_000_000,
+      txBytes: 0,
+      coveredMs: 60_000,
+      // Eight million bits received in each second of one minute; the other was not measured.
+      points: [
+        { at: at - 60_000, coveredMs: 0, rxBytes: null, txBytes: null },
+        { at, coveredMs: 60_000, rxBytes: 60_000_000, txBytes: 0 },
+      ],
+    },
+  });
+  show();
+  expect(await screen.findByRole('heading', { name: 'Internet traffic' })).toBeTruthy();
+  expect(await screen.findByText(/average of the minute from/)).toBeTruthy();
+  expect(screen.getByRole('img', { name: /1 minute not measured/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Values by minute' })).toBeTruthy();
 });

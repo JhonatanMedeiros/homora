@@ -2,12 +2,19 @@ import { useState } from 'react';
 import type { NetworkEventEntry } from '@homora/contracts';
 import type { Incident } from '@homora/shared';
 import { useOpenerFocus } from '@/hooks/use-opener-focus';
-import { t } from '@/i18n';
+import { dates, t } from '@/i18n';
 import { IncidentTimelineDialog } from '@/features/monitoring/incidents/index';
 import { IncidentInvestigationDialog } from '@/features/monitoring/investigation/index';
 import { ChangeEntry } from './change-entry';
+import { timeOf } from './entry-time';
 import { GapEntry } from './gap-entry';
 import { IncidentEntry, MeasurementEntry } from './monitoring-entries';
+
+/** Incidents whose likely cause is read without being asked; the rest are asked for one by one. */
+const CAUSES_AT_ONCE = 5;
+
+const hourOf = (entry: NetworkEventEntry) =>
+  dates().format(timeOf(entry), { day: '2-digit', month: 'short', hour: '2-digit' });
 
 export function Timeline({
   entries,
@@ -19,6 +26,7 @@ export function Timeline({
 }) {
   const [updating, setUpdating] = useState<Incident | null>(null);
   const [investigating, setInvestigating] = useState<number | null>(null);
+  const incidents = entries.flatMap((entry) => (entry.type === 'incident' ? [entry.id] : []));
   // The list keeps polling: the open incident follows what it reads.
   const current =
     entries.flatMap((entry) =>
@@ -28,16 +36,22 @@ export function Timeline({
   const restoreInvestigationFocus = useOpenerFocus(investigating !== null);
   return (
     <>
-      <ol aria-label={t('netevents.list')} className="flex flex-col">
-        {entries.map((entry) => {
-          if (entry.type === 'change') return <ChangeEntry key={entry.id} entry={entry} />;
-          if (entry.type === 'gap') return <GapEntry key={entry.id} entry={entry} />;
+      <ol aria-label={t('netevents.list')} className="m-0 flex list-none flex-col p-0">
+        {entries.map((entry, index) => {
+          const before = entries[index - 1];
+          const own = hourOf(entry);
+          const hour = before && hourOf(before) === own ? undefined : own;
+          if (entry.type === 'change')
+            return <ChangeEntry key={entry.id} entry={entry} hour={hour} />;
+          if (entry.type === 'gap') return <GapEntry key={entry.id} entry={entry} hour={hour} />;
           if (entry.type === 'measurement')
-            return <MeasurementEntry key={entry.id} entry={entry} />;
+            return <MeasurementEntry key={entry.id} entry={entry} hour={hour} />;
           return (
             <IncidentEntry
               key={entry.id}
               entry={entry}
+              hour={hour}
+              causeAtOnce={incidents.indexOf(entry.id) < CAUSES_AT_ONCE}
               onUpdates={setUpdating}
               onInvestigate={setInvestigating}
             />

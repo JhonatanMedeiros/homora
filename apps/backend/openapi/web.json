@@ -48557,9 +48557,16 @@
                                         },
                                         "name": {
                                           "type": "string"
+                                        },
+                                        "icon": {
+                                          "type": "string"
+                                        },
+                                        "linkType": {
+                                          "type": "string",
+                                          "enum": ["unknown", "wired", "wifi", "virtual"]
                                         }
                                       },
-                                      "required": ["uid", "name"],
+                                      "required": ["uid", "name", "icon", "linkType"],
                                       "additionalProperties": false
                                     },
                                     {
@@ -48711,6 +48718,14 @@
                   "pattern": "^\\d{1,12}$"
                 }
               ]
+            }
+          },
+          {
+            "name": "attention",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "1"
             }
           },
           {
@@ -48895,6 +48910,208 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "connection": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "source": {
+                                    "type": "object",
+                                    "properties": {
+                                      "connectionId": {
+                                        "type": "number"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": ["connectionId", "name"],
+                                    "additionalProperties": false
+                                  },
+                                  "linkType": {
+                                    "type": "string",
+                                    "enum": ["unknown", "wired", "wifi", "virtual"]
+                                  },
+                                  "accessPoint": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "band": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": ["5", "6", "2.4"]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "signalDbm": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "signalPercent": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "source",
+                                  "linkType",
+                                  "accessPoint",
+                                  "band",
+                                  "signalDbm",
+                                  "signalPercent"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "peer": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "medium": {
+                                    "type": "string",
+                                    "enum": ["cable", "wireless", "virtual", "other"]
+                                  }
+                                },
+                                "required": ["uid", "name", "medium"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "attention": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["offline", "conflict", "weak-signal"]
+                            }
+                          },
+                          "usage": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "source": {
+                                    "type": "object",
+                                    "properties": {
+                                      "connectionId": {
+                                        "type": "number"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": ["connectionId", "name"],
+                                    "additionalProperties": false
+                                  },
+                                  "rate": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "downloadBps": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "uploadBps": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "at": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          }
+                                        },
+                                        "required": ["downloadBps", "uploadBps", "at"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "hour": {
+                                    "minItems": 12,
+                                    "maxItems": 12,
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "dayDownloadBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "dayUploadBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "dayCoveredMs": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "source",
+                                  "rate",
+                                  "hour",
+                                  "dayDownloadBytes",
+                                  "dayUploadBytes",
+                                  "dayCoveredMs"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -48910,7 +49127,11 @@
                           "macs",
                           "lastSeen",
                           "host",
-                          "serviceCount"
+                          "serviceCount",
+                          "connection",
+                          "peer",
+                          "attention",
+                          "usage"
                         ],
                         "additionalProperties": false
                       }
@@ -48934,9 +49155,97 @@
                       "type": "integer",
                       "exclusiveMinimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "all": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "online": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "observed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "wifi": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "wired": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "attention": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "onlineWifi": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "onlineWired": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "all",
+                        "online",
+                        "observed",
+                        "wifi",
+                        "wired",
+                        "attention",
+                        "onlineWifi",
+                        "onlineWired"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "attention": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "reasons": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["offline", "conflict", "weak-signal"]
+                            }
+                          }
+                        },
+                        "required": ["uid", "name", "reasons"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["items", "total", "registered", "page", "pageSize"],
+                  "required": [
+                    "items",
+                    "total",
+                    "registered",
+                    "page",
+                    "pageSize",
+                    "counts",
+                    "attention"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -49247,6 +49556,208 @@
                       "minimum": 0,
                       "maximum": 9007199254740991
                     },
+                    "connection": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "source": {
+                              "type": "object",
+                              "properties": {
+                                "connectionId": {
+                                  "type": "number"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["connectionId", "name"],
+                              "additionalProperties": false
+                            },
+                            "linkType": {
+                              "type": "string",
+                              "enum": ["unknown", "wired", "wifi", "virtual"]
+                            },
+                            "accessPoint": {
+                              "type": ["string", "null"]
+                            },
+                            "band": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": ["5", "6", "2.4"]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "signalDbm": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "signalPercent": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "source",
+                            "linkType",
+                            "accessPoint",
+                            "band",
+                            "signalDbm",
+                            "signalPercent"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "peer": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "medium": {
+                              "type": "string",
+                              "enum": ["cable", "wireless", "virtual", "other"]
+                            }
+                          },
+                          "required": ["uid", "name", "medium"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "attention": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": ["offline", "conflict", "weak-signal"]
+                      }
+                    },
+                    "usage": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "source": {
+                              "type": "object",
+                              "properties": {
+                                "connectionId": {
+                                  "type": "number"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["connectionId", "name"],
+                              "additionalProperties": false
+                            },
+                            "rate": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "downloadBps": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "uploadBps": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "at": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": ["downloadBps", "uploadBps", "at"],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hour": {
+                              "minItems": 12,
+                              "maxItems": 12,
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "dayDownloadBytes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "dayUploadBytes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "dayCoveredMs": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "source",
+                            "rate",
+                            "hour",
+                            "dayDownloadBytes",
+                            "dayUploadBytes",
+                            "dayCoveredMs"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "version": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -49469,6 +49980,10 @@
                     "lastSeen",
                     "host",
                     "serviceCount",
+                    "connection",
+                    "peer",
+                    "attention",
+                    "usage",
                     "version",
                     "notes",
                     "standalone",
@@ -51883,6 +52398,30 @@
                               }
                             ]
                           },
+                          "signalDbm": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "signalPercent": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "linkId": {
                             "type": ["number", "null"]
                           },
@@ -51909,6 +52448,8 @@
                           "stale",
                           "label",
                           "band",
+                          "signalDbm",
+                          "signalPercent",
                           "linkId",
                           "conflicts"
                         ],

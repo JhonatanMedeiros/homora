@@ -6,6 +6,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { and, asc, eq, isNotNull, isNull, type SQL } from 'drizzle-orm';
 import type {
+  ListedDevice,
   NetworkDevice,
   NetworkDeviceDetail,
   NetworkDevicePage,
@@ -18,12 +19,15 @@ import {
   inventoryDevices,
   inventoryMonitorLinks,
   inventoryNetworks,
+  inventoryTopologyLinks,
   monitors,
   syncDatabase,
 } from '@homora/db';
 import {
   DEVICE_LIMITS,
   isRandomizedMac,
+  WEAK_SIGNAL_DBM,
+  type DeviceAttention,
   type DeviceConflict,
   type DeviceState,
 } from '@homora/shared';
@@ -31,6 +35,7 @@ import { z } from 'zod';
 import { InventoryError } from '../errors.js';
 import { assetRow } from '../lookups.js';
 import { assetMonitors, type MonitorState, type MonitorStates } from '../monitor-links.js';
+import { deviceUsage } from './device-usage.js';
 import { readSightings, sightingView, type HeldSighting } from './sighting-status.js';
 
 const devices = inventoryDevices;
@@ -165,7 +170,8 @@ function loadDevices(db: DatabaseSync, states: MonitorStates, now: number, where
     for (const key of addresses) claim(addressOwners, key, id);
     for (const mac of hardware) claim(macOwners, mac, id);
   }
-  return { rows, names, recorded, held, monitorsOf, claims, addressOwners, macOwners };
+  const peers = recordedPeers(db, names);
+  return { rows, names, recorded, held, monitorsOf, claims, addressOwners, macOwners, peers };
 }
 type Loaded = ReturnType<typeof loadDevices>;
 
@@ -220,6 +226,56 @@ function lastSeen(sightings: readonly HeldSighting[], primary: Primary | undefin
     : null;
 }
 
+/** The latest current reading that says how the device is connected; a cable and Wi-Fi may both. */
+function connectionNow(current: readonly HeldSighting[]): NetworkDevice['connection'] {
+  const present = current.filter((item) => item.presence);
+  // Ordered by when they were last seen.
+  const wireless = present.filter((item) => item.linkType === 'wifi');
+  const found = wireless.at(-1) ?? present.at(-1);
+  return found
+    ? {
+        source: found.source,
+        linkType: found.linkType,
+        accessPoint: found.accessPoint,
+        band: found.band,
+        signalDbm: found.signalDbm,
+        signalPercent: found.signalPercent,
+      }
+    : null;
+}
+
+/** The newest link a person recorded from each record to another one, still in force. */
+function recordedPeers(
+  db: DatabaseSync,
+  names: ReadonlyMap<number, { uid: string; name: string }>,
+) {
+  const rows = syncDatabase(db)
+    .select()
+    .from(inventoryTopologyLinks)
+    .where(isNull(inventoryTopologyLinks.endedAt))
+    .orderBy(asc(inventoryTopologyLinks.createdAt), asc(inventoryTopologyLinks.id))
+    .all();
+  return new Map(
+    rows.flatMap((row): [number, NonNullable<NetworkDevice['peer']>][] => {
+      const peer = row.peerAssetId === null ? undefined : names.get(row.peerAssetId);
+      return peer ? [[row.assetId, { ...peer, medium: row.medium! }]] : [];
+    }),
+  );
+}
+
+function attentionOf(
+  state: DeviceState,
+  conflicts: readonly DeviceConflict[],
+  connection: NetworkDevice['connection'],
+) {
+  const reasons: [DeviceAttention, boolean][] = [
+    ['offline', state === 'offline'],
+    ['conflict', conflicts.length > 0],
+    ['weak-signal', (connection?.signalDbm ?? 0) <= WEAK_SIGNAL_DBM],
+  ];
+  return reasons.filter(([, present]) => present).map(([code]) => code);
+}
+
 const unique = <T>(items: readonly T[], key: (item: T) => string) => [
   ...new Map(items.map((item) => [key(item), item])).values(),
 ];
@@ -272,6 +328,9 @@ function summarize(loaded: Loaded, { profile, asset }: DeviceRow): NetworkDevice
     ['mac-shared', claimed.hardware.some((mac) => shared(loaded.macOwners, mac))],
   ];
 
+  const conflicts = found.filter(([, present]) => present).map(([code]) => code);
+  const connection = connectionNow(current);
+
   return {
     uid: asset.uid,
     name: asset.name,
@@ -280,12 +339,15 @@ function summarize(loaded: Loaded, { profile, asset }: DeviceRow): NetworkDevice
     linkType: profile.linkType,
     state,
     stateBasis,
-    conflicts: found.filter(([, present]) => present).map(([code]) => code),
+    conflicts,
     addresses,
     macs,
     lastSeen: lastSeen(sightings, primary),
     host: loaded.names.get(profile.hostId ?? 0) ?? null,
     serviceCount: loaded.monitorsOf.counts.get(id) ?? 0,
+    connection,
+    peer: loaded.peers.get(id) ?? null,
+    attention: attentionOf(state, conflicts, connection),
   };
 }
 
@@ -322,6 +384,12 @@ export function summarizeDevices(db: DatabaseSync, states: MonitorStates, now = 
 }
 export type DeviceSummaryRow = ReturnType<typeof summarizeDevices>[number];
 
+/** The connection type a person typed, or else the one a source reports now. */
+const linkOf = (device: NetworkDevice) =>
+  device.linkType === 'unknown' ? (device.connection?.linkType ?? 'unknown') : device.linkType;
+
+const ATTENTION_SHOWN = 20;
+
 export function listDevices(
   db: DatabaseSync,
   states: MonitorStates,
@@ -335,23 +403,50 @@ export function listDevices(
     if (query.source === 'manual') return open.length === 0;
     return open.some((item) => item.source.connectionId === Number(query.source));
   };
-  const found = read.rows.flatMap((row) => {
-    const device = summarize(read, row);
-    const matches =
-      (!query.state || device.state === query.state) &&
-      (!query.link || device.linkType === query.link) &&
+  const all = read.rows.map((row) => ({ row, device: summarize(read, row) }));
+  const searched = all.filter(
+    ({ row, device }) =>
       (!query.source || fromSource(row.profile.assetId)) &&
-      (!wanted || searchable(read, row, device).includes(wanted));
-    return matches ? [device] : [];
-  });
+      (!wanted || searchable(read, row, device).includes(wanted)),
+  );
+  const found = searched.filter(
+    ({ device }) =>
+      (!query.state || device.state === query.state) &&
+      (!query.link || linkOf(device) === query.link) &&
+      (!query.attention || device.attention.length > 0),
+  );
+  const count = (matches: (device: NetworkDevice) => boolean) =>
+    searched.filter(({ device }) => matches(device)).length;
   const size = DEVICE_LIMITS.pageSize;
   const page = Math.min(query.page ?? 1, Math.max(1, Math.ceil(found.length / size)));
+  const shown = found.slice((page - 1) * size, page * size);
+  const usage = deviceUsage(
+    db,
+    shown.map(({ row }) => row.profile.assetId),
+    now,
+  );
   return {
-    items: found.slice((page - 1) * size, page * size),
+    items: shown.map(({ row, device }): ListedDevice =>
+      Object.assign(device, { usage: usage.get(row.profile.assetId) ?? null }),
+    ),
     total: found.length,
     registered: read.rows.length,
     page,
     pageSize: size,
+    counts: {
+      all: searched.length,
+      online: count((device) => device.state === 'online'),
+      observed: count((device) => device.state === 'online' || device.state === 'offline'),
+      wifi: count((device) => linkOf(device) === 'wifi'),
+      wired: count((device) => linkOf(device) === 'wired'),
+      attention: count((device) => device.attention.length > 0),
+      onlineWifi: count((device) => device.state === 'online' && linkOf(device) === 'wifi'),
+      onlineWired: count((device) => device.state === 'online' && linkOf(device) === 'wired'),
+    },
+    attention: all
+      .filter(({ device }) => device.attention.length > 0)
+      .slice(0, ATTENTION_SHOWN)
+      .map(({ device }) => ({ uid: device.uid, name: device.name, reasons: device.attention })),
   };
 }
 
@@ -369,6 +464,7 @@ export function getDevice(
   history.reverse();
   return {
     ...summarize(read, row),
+    usage: deviceUsage(db, [asset.id], now).get(asset.id) ?? null,
     version: asset.version,
     notes: asset.notes,
     standalone: row.profile.origin === 'device',

@@ -11,10 +11,10 @@ import {
   WifiView,
 } from '@/features/catalog/inventory/index';
 import { NetworkSources, SpeedtestHistorySection } from '@/features/integrations/network/index';
-import { FailureImpactCard } from '@/features/monitoring/impact/index';
-import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
+import { NetworkReferences } from '@/features/monitoring/network/index';
 import { isNetworkSection, networkSections, type NetworkSection } from '@/features/shell/app-nav';
 import { t } from '@/i18n';
+import { NetworkOverview } from './network-overview';
 
 type ViewProps = { section: NetworkSection; deviceUid?: string; onOpenMap: () => void };
 
@@ -44,15 +44,7 @@ function View({ section, deviceUid, onOpenMap }: ViewProps) {
       </>
     );
   if (section === 'events') return <NetworkEventsView />;
-  return (
-    <>
-      <NetworkReferences />
-      <NetworkSources kind="controller" />
-      <NetworkSources kind="speed" />
-      <FailureImpactCard />
-      <NetworkIncidents days={7} />
-    </>
-  );
+  return <NetworkOverview />;
 }
 
 type Props = { section?: string; deviceUid?: string; onOpenMap: () => void };

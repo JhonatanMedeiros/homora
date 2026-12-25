@@ -1,71 +1,13 @@
 import { Link } from 'react-router';
-import { integrations, type Connection, type ResponseOf } from '@homora/contracts';
+import { integrations, type Connection } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@homora/ui/card';
 import { Skeleton } from '@homora/ui/skeleton';
 import { LoadingRegion } from '@/components/skeletons';
 import { useApiQuery } from '@/lib/server-state';
-import { formatDateTime, t } from '@/i18n';
-import { widgetStats } from '../connections/index';
+import { t } from '@/i18n';
 import { useCapableConnections } from './capable-connections';
-
-/** Speed Test Tracker writes some times without a zone; its default zone is UTC. */
-const ZONELESS = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/u;
-
-/** The text of the test time; an unreadable or missing one is never replaced by the read time. */
-function testedAt(data: unknown) {
-  // Only an answer that carries the field is a test result.
-  if (!data || typeof data !== 'object' || !('testedAt' in data)) return null;
-  const value = data.testedAt;
-  const at =
-    typeof value === 'string'
-      ? Date.parse(ZONELESS.test(value) ? `${value.replace(' ', 'T')}Z` : value)
-      : Number.NaN;
-  return Number.isNaN(at)
-    ? t('network.speed.testedAtUnknown')
-    : t('network.speed.testedAt', { time: formatDateTime(at) });
-}
-
-/** The last answer of a connection; `failed` says a newer attempt did not work. */
-function Reading({
-  type,
-  reading,
-  failed,
-}: {
-  type: string;
-  reading: ResponseOf<typeof integrations.data>;
-  failed: boolean;
-}) {
-  const stats = widgetStats(type, reading.data);
-  const times = [
-    testedAt(reading.data),
-    reading.checkedAt ? t('network.read', { time: formatDateTime(reading.checkedAt) }) : null,
-  ];
-  return (
-    <>
-      {failed && (
-        <p role="alert" className="text-sm">
-          {t('network.sourceStale')}
-        </p>
-      )}
-      {stats ? (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {stats.map((stat) => (
-            <div key={stat.label} className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-              <dd className="font-mono text-lg break-words tabular-nums">{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p role="alert" className="text-sm">
-          {t('network.sourceInvalid')}
-        </p>
-      )}
-      <p className="text-xs text-muted-foreground">{times.filter(Boolean).join(' · ')}</p>
-    </>
-  );
-}
+import { SourceReading } from './source-reading';
 
 /** One connection, read on its own so that a failure leaves the others on screen. */
 function Source({ connection }: { connection: Connection }) {
@@ -77,7 +19,7 @@ function Source({ connection }: { connection: Connection }) {
   return (
     <li className="flex min-w-0 flex-col gap-2 border-b pb-4 last:border-0 last:pb-0">
       <h3 className="font-medium break-words">{connection.name}</h3>
-      {data ? <Reading type={connection.type} reading={data} failed={isError} /> : null}
+      {data ? <SourceReading type={connection.type} reading={data} failed={isError} /> : null}
       {!data && isError && (
         <p role="alert" className="text-sm">
           {t('network.sourceFailed')}

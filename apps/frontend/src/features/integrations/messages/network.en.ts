@@ -5,6 +5,8 @@ export const en = {
     'What an Omada or OpenWrt connection reports. Omada counts clients apart from its equipment; OpenWrt shows interfaces and the bytes counted on each.',
   'network.controllers.empty':
     'No Omada or OpenWrt connection. The rest of this page works without one.',
+  'network.speed.ping': 'ping {ping} ms',
+  'network.speed.none': 'No speed-test source connected.',
   'network.speed': 'Last speed test',
   'network.speed.hint': 'Speed measured by a test, not the traffic on your connection now.',
   'network.speed.empty': 'No Speedtest Tracker connection.',

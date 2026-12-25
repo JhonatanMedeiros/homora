@@ -2,7 +2,12 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { DeviceSighting, NetworkDevice, NetworkDeviceDetail } from '@homora/contracts';
+import type {
+  DeviceSighting,
+  ListedDevice,
+  NetworkDevice,
+  NetworkDeviceDetail,
+} from '@homora/contracts';
 import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
 import { DevicesView } from './devices-view';
@@ -24,7 +29,22 @@ const box = {
   lastSeen: null,
   host: null,
   serviceCount: 0,
+  connection: null,
+  peer: null,
+  attention: [],
 } satisfies NetworkDevice;
+
+const listed = { ...box, usage: null } satisfies ListedDevice;
+const counts = {
+  all: 1,
+  online: 0,
+  wifi: 0,
+  wired: 1,
+  attention: 0,
+  onlineWifi: 0,
+  onlineWired: 0,
+  observed: 1,
+};
 
 const reading = {
   id: 7,
@@ -48,7 +68,7 @@ const reading = {
 } satisfies DeviceSighting;
 
 const detail = {
-  ...box,
+  ...listed,
   state: 'stale',
   conflicts: ['address-mismatch'],
   lastSeen: { at: seenAt, origin: 'source', name: controller.name },
@@ -96,8 +116,10 @@ function serve(
           unlinked: options.unlinked ?? [],
         });
       if (url.pathname === '/api/inventory/network-devices') {
-        const items = url.searchParams.get('q') === 'nothing' ? [] : [box];
+        const items = url.searchParams.get('q') === 'nothing' ? [] : [listed];
         return Response.json({
+          counts,
+          attention: [],
           items,
           total: items.length,
           registered: 1,
@@ -293,4 +315,68 @@ it.each([
   await screen.findByRole('button', { name: `${action}: pixel, 192.0.2.51` });
   expect(screen.getByRole('button', { name: `${action}: iphone, 00:00:5e:00:53:02` })).toBeTruthy();
   expect(screen.getByRole('button', { name: `${action}: Unnamed item, 192.0.2.53` })).toBeTruthy();
+});
+
+it('shows what a source measured and marks what nobody reported', async () => {
+  const measured = {
+    ...listed,
+    uid: 'synthetic-tv-0001',
+    name: 'Office television',
+    linkType: 'wifi',
+    state: 'online',
+    stateBasis: 'source',
+    connection: {
+      source: controller,
+      linkType: 'wifi',
+      accessPoint: 'Synthetic AP',
+      band: '5',
+      signalDbm: -74,
+      signalPercent: null,
+    },
+    attention: ['weak-signal'],
+    usage: {
+      source: controller,
+      rate: { downloadBps: 8_000_000, uploadBps: 0, at: seenAt },
+      hour: [null, null, null, null, null, null, null, null, null, null, 4_000_000, 8_000_000],
+      dayDownloadBytes: 3_000_000_000,
+      dayUploadBytes: 0,
+      dayCoveredMs: 600_000,
+    },
+  } satisfies ListedDevice;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string) => {
+      const { pathname } = new URL(input, 'http://localhost');
+      if (pathname === '/api/inventory/network-devices')
+        return Response.json({
+          items: [measured, listed],
+          total: 2,
+          registered: 2,
+          page: 1,
+          pageSize: 25,
+          counts: { ...counts, all: 2, online: 1, wifi: 1, attention: 1, onlineWifi: 1 },
+          attention: [{ uid: measured.uid, name: measured.name, reasons: measured.attention }],
+        });
+      if (pathname === '/api/inventory/network-sources')
+        return Response.json({ sources: [], unlinked: [] });
+      return Response.json({ categories: [category] });
+    }),
+  );
+  show();
+  const row = (await screen.findByRole('link', { name: 'Office television' })).closest('tr')!;
+  expect(within(row).getByText('Synthetic AP')).toBeTruthy();
+  expect(within(row).getByText(/-74 dBm/)).toBeTruthy();
+  // Nothing reports the other device, so its figures are absent and never zero.
+  const quiet = screen.getByRole('link', { name: 'Office box' }).closest('tr')!;
+  expect(within(quiet).queryByText(/^0( |$)/)).toBeNull();
+  expect(within(quiet).getAllByText('Not reported').length).toBeGreaterThan(0);
+  expect(screen.getByRole('radio', { name: /Attention\s*1/ })).toBeTruthy();
+});
+
+it('keeps a quick filter in the address and asks the server for it', async () => {
+  const sent = serve();
+  show();
+  await screen.findByRole('link', { name: 'Office box' });
+  fireEvent.click(screen.getByRole('radio', { name: /Attention/ }));
+  await waitFor(() => expect(sent.some((call) => call.path.includes('attention=1'))).toBe(true));
 });

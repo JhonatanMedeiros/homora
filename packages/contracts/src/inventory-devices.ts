@@ -6,17 +6,20 @@ import { z } from 'zod';
 import {
   ACCESS_POINT_STATES,
   CONSUMER_PERIODS,
+  DEVICE_ATTENTION,
   DEVICE_BANDS,
   DEVICE_CONFLICTS,
   DEVICE_LIMITS,
   DEVICE_LINK_TYPES,
   DEVICE_STATES,
+  DEVICE_USAGE_POINTS,
   INVENTORY_LIMITS,
   NETWORK_READ_FAILURES,
   NETWORK_READING_GAPS,
   normalizeMac,
   normalizeTag,
   TAGS_MAX_PER_SERVICE,
+  TOPOLOGY_MEDIA,
 } from '@homora/shared';
 import { okResponse } from './common.js';
 import {
@@ -98,8 +101,46 @@ export const networkDeviceSchema = z.object({
     .nullable(),
   host: inventoryRef.nullable(),
   serviceCount: count,
+  /** What a source says of the connection now; null without a current reading. */
+  connection: z
+    .object({
+      source: sourceRef,
+      linkType,
+      accessPoint: z.string().nullable(),
+      band: z.enum(DEVICE_BANDS).nullable(),
+      signalDbm: z.number().int().nullable(),
+      signalPercent: z.number().int().nullable(),
+    })
+    .nullable(),
+  /** A link a person recorded from this device to other equipment. */
+  peer: inventoryRef.extend({ medium: z.enum(TOPOLOGY_MEDIA) }).nullable(),
+  attention: z.array(z.enum(DEVICE_ATTENTION)),
 });
 export type NetworkDevice = z.output<typeof networkDeviceSchema>;
+
+/**
+ * What the counters of one consented source measured for a device, from the history kept for at
+ * most a day. It includes local traffic. A missing measurement is null, never zero, and sources
+ * are never added together.
+ */
+export const deviceUsageSchema = z.object({
+  source: sourceRef,
+  /** Average of the latest five-minute block; null when the last minutes were not measured. */
+  rate: z.object({ downloadBps: count, uploadBps: count, at: timestamp }).nullable(),
+  /** Average bit/s, both directions, of each five minutes of the last hour, oldest first. */
+  hour: z.array(count.nullable()).length(DEVICE_USAGE_POINTS),
+  dayDownloadBytes: count,
+  dayUploadBytes: count,
+  /** How much of the last day the totals were measured over. */
+  dayCoveredMs: count,
+});
+export type DeviceUsage = z.output<typeof deviceUsageSchema>;
+
+export const listedDeviceSchema = networkDeviceSchema.extend({
+  /** Null when no source counts this device's traffic. */
+  usage: deviceUsageSchema.nullable(),
+});
+export type ListedDevice = z.output<typeof listedDeviceSchema>;
 
 /**
  * `current` is inside its validity; `expired` passed it; `paused` belongs to a source whose
@@ -128,7 +169,7 @@ export const sightingSchema = z.object({
 });
 export type DeviceSighting = z.output<typeof sightingSchema>;
 
-export const networkDeviceDetailSchema = networkDeviceSchema.extend({
+export const networkDeviceDetailSchema = listedDeviceSchema.extend({
   version: recordVersion,
   notes: z.string(),
   /** Registered in Network, rather than equipment that was already in the inventory. */
@@ -144,6 +185,8 @@ const networkDeviceQuery = z.strictObject({
   link: linkType.optional(),
   /** A connection whose sightings the device has, or `manual` for devices with none. */
   source: z.union([z.literal('manual'), z.string().regex(/^\d{1,12}$/u)]).optional(),
+  /** Only devices that need a look. */
+  attention: z.literal('1').optional(),
   page: z
     .union([z.number(), z.string().regex(/^\d{1,5}$/u)])
     .transform(Number)
@@ -153,12 +196,29 @@ const networkDeviceQuery = z.strictObject({
 export type NetworkDeviceQuery = z.output<typeof networkDeviceQuery>;
 
 export const networkDevicePageSchema = z.object({
-  items: z.array(networkDeviceSchema),
+  items: z.array(listedDeviceSchema),
   total: count,
   /** Devices before any filter, which tells an empty list from an empty search. */
   registered: count,
   page: z.number().int().positive(),
   pageSize: z.number().int().positive(),
+  /**
+   * What each quick filter would list, within the search and source asked for. `wifi` and
+   * `wired` use the typed connection type, or the one a source reports when none is typed.
+   */
+  counts: z.object({
+    all: count,
+    online: count,
+    /** Devices something says are on or off now; none of the rest is a measured zero. */
+    observed: count,
+    wifi: count,
+    wired: count,
+    attention: count,
+    onlineWifi: count,
+    onlineWired: count,
+  }),
+  /** The devices that need a look, by name, whatever the filters. */
+  attention: z.array(inventoryRef.extend({ reasons: z.array(z.enum(DEVICE_ATTENTION)).min(1) })),
 });
 export type NetworkDevicePage = z.output<typeof networkDevicePageSchema>;
 
@@ -345,8 +405,8 @@ export const consumerSchema = z.object({
   id: z.number(),
   hostname: z.string().nullable(),
   mac: z.string().nullable(),
-  /** The record a person linked it to. */
-  device: inventoryRef.nullable(),
+  /** The record a person linked it to, with how it is drawn. */
+  device: inventoryRef.extend({ icon: z.string(), linkType }).nullable(),
   downloadBytes: count,
   uploadBytes: count,
 });

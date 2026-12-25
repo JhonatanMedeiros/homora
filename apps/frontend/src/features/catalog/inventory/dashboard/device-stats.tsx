@@ -1,0 +1,92 @@
+/** How many devices answer now and which need a look, from the same list the Devices view shows. */
+import { networkDeviceRoutes, networkImpactRoutes } from '@homora/contracts';
+import { StatCard } from '@/components/stat-card';
+import { useApiQuery } from '@/lib/server-state';
+import { t } from '@/i18n';
+
+const NAMED = 2;
+
+const useDevices = () =>
+  useApiQuery(networkDeviceRoutes.list, { query: {} }, { refetchInterval: 30_000 });
+
+export function DevicesStat() {
+  const { data, isError } = useDevices();
+  const registered = data?.registered ?? 0;
+  const detail = () => {
+    if (!data) return t(isError ? 'netdev.loadError' : 'common.loading');
+    if (registered === 0) return t('netdash.noDevices');
+    const { onlineWifi, onlineWired, observed, all } = data.counts;
+    return [
+      observed > 0
+        ? t('netdash.onlineBy', { wifi: onlineWifi, wired: onlineWired })
+        : t('netdash.noReading'),
+      observed > 0 && all > observed ? t('netdash.unobserved', { count: all - observed }) : '',
+      isError ? t('netdash.old') : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
+  return (
+    <StatCard
+      label={t('netdash.devicesNow')}
+      to="/network/devices?state=online"
+      value={
+        data && data.counts.observed > 0 ? (
+          <>
+            {data.counts.online}{' '}
+            <span className="text-sm font-normal text-muted-foreground">
+              {t('netdash.of', { total: data.counts.all })}
+            </span>
+          </>
+        ) : (
+          '—'
+        )
+      }
+    >
+      {detail()}
+    </StatCard>
+  );
+}
+
+export function AttentionStat() {
+  const { data, isError } = useDevices();
+  const impact = useApiQuery(networkImpactRoutes.get, { query: {} }, { refetchInterval: 60_000 });
+  const devices = data?.counts.attention ?? 0;
+  const failing = impact.data?.failing ?? 0;
+  const offline = data?.attention.some((item) => item.reasons.includes('offline'));
+  const names = data?.attention.slice(0, NAMED).map((item) => item.name) ?? [];
+  const detail = () => {
+    if (!data) return t(isError ? 'netdev.loadError' : 'common.loading');
+    const shown = names.join(', ') + (devices > NAMED ? ` +${devices - NAMED}` : '');
+    return (
+      [
+        shown,
+        failing > 0 ? t('netdash.failingChecks', { count: failing }) : '',
+        isError || impact.isError ? t('netdash.old') : '',
+      ]
+        .filter(Boolean)
+        .join(' · ') || t(data.counts.observed > 0 ? 'netdash.nothingKnown' : 'netdash.noReading')
+    );
+  };
+  return (
+    <StatCard
+      label={t('netdash.attention')}
+      to="/network/devices?attention=1"
+      dot={offline || failing > 0 ? 'destructive' : devices > 0 ? 'warning' : undefined}
+      value={
+        data && (devices > 0 || data.counts.observed > 0) ? (
+          <>
+            {devices}{' '}
+            <span className="text-sm font-normal text-muted-foreground">
+              {t('netdash.devicesUnit', { count: devices })}
+            </span>
+          </>
+        ) : (
+          '—'
+        )
+      }
+    >
+      {detail()}
+    </StatCard>
+  );
+}

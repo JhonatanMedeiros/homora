@@ -1,6 +1,17 @@
 import type { en } from '../english/impact.en';
 
 export const ptBR: Record<keyof typeof en, string> = {
+  'impact.for': 'A favor: {text}',
+  'impact.against': 'Contra: {text}',
+  'impact.openQuestion': 'Não se sabe: {text}',
+  'impact.showCause': 'Mostrar causa possível',
+  'impact.showCauseOf': 'Mostrar causa possível do incidente {id}',
+  'impact.allEvidence': 'Todas as evidências',
+  'impact.ownCause': 'Outras falhas podem decorrer desta (inferência).',
+  'impact.failingNow': '{count} em falha agora',
+  'impact.failingNow_one': '{count} em falha agora',
+  'impact.failingNow_other': '{count} em falha agora',
+  'impact.evidence': 'Evidências e o que foi afetado',
   'impact.title': 'Impacto das falhas',
   'impact.hint':
     'O que pode estar por trás das falhas, a partir do que você registrou e das referências de conectividade. Toda causa é uma inferência.',

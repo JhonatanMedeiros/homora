@@ -1,10 +1,10 @@
 /** The events tab: changes on the network, gaps and incidents on one timeline. */
 import { networkEventRoutes, type NetworkEvents } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
-import { Card, CardContent } from '@homora/ui/card';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
 import { Loaded } from '../section';
+import { Density } from './density';
 import { EventFilters } from './event-filters';
 import { SourceNotes } from './source-notes';
 import { Timeline } from './timeline';
@@ -27,28 +27,27 @@ function Results({
   return (
     <>
       <SourceNotes sources={data.sources} />
-      <Card>
-        <CardContent className="flex flex-col gap-3">
-          {data.entries.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {t(filtered ? 'netevents.emptyFiltered' : 'netevents.empty')}
-            </p>
-          ) : null}
-          <Timeline entries={data.entries} onChanged={onChanged} />
-          {data.truncated && filters.canShowMore ? (
-            <Button
-              variant="outline"
-              className="self-start pointer-coarse:h-11"
-              onClick={filters.showMore}
-            >
-              {t('netevents.showMore')}
-            </Button>
-          ) : null}
-          {data.truncated && !filters.canShowMore ? (
-            <p className="text-sm text-muted-foreground">{t('netevents.limit')}</p>
-          ) : null}
-        </CardContent>
-      </Card>
+      <Density data={data} />
+      <div className="flex min-w-0 flex-col gap-3">
+        {data.entries.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t(filtered ? 'netevents.emptyFiltered' : 'netevents.empty')}
+          </p>
+        ) : null}
+        <Timeline entries={data.entries} onChanged={onChanged} />
+        {data.truncated && filters.canShowMore ? (
+          <Button
+            variant="outline"
+            className="self-start pointer-coarse:h-11"
+            onClick={filters.showMore}
+          >
+            {t('netevents.showMore')}
+          </Button>
+        ) : null}
+        {data.truncated && !filters.canShowMore ? (
+          <p className="text-sm text-muted-foreground">{t('netevents.limit')}</p>
+        ) : null}
+      </div>
     </>
   );
 }

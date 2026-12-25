@@ -4,22 +4,20 @@ import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
 import { Loaded } from '../section';
 import { DeviceDialog } from './device-dialog';
-import { DeviceFilters } from './device-filters';
-import { DeviceList } from './device-list';
 import { useOpenDevice } from './device-paths';
 import { NetworkSources } from './network-sources';
-import { useDeviceFilters } from './use-device-filters';
+import { DeviceFilters, DeviceTable, useDeviceFilters } from './list/index';
 
 export function DevicesScreen() {
   const filters = useDeviceFilters();
   const list = useApiQuery(
     networkDeviceRoutes.list,
     { query: filters.query },
-    { refetchInterval: 30_000 },
+    { refetchInterval: 30_000, keepPrevious: true },
   );
   const open = useOpenDevice();
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-xl">{t('netdev.title')}</h2>
@@ -27,9 +25,14 @@ export function DevicesScreen() {
         </div>
         <DeviceDialog trigger={t('netdev.add')} onSaved={open} />
       </div>
-      <DeviceFilters filters={filters} />
+      <DeviceFilters filters={filters} counts={list.data?.counts} />
+      {list.data && list.isError ? (
+        <p role="alert" className="text-sm">
+          {t('netdev.stale')}
+        </p>
+      ) : null}
       <Loaded query={list} failure={t('netdev.loadError')}>
-        {(data) => <DeviceList data={data} onPage={(page) => filters.set('page', String(page))} />}
+        {(data) => <DeviceTable data={data} onPage={(page) => filters.set('page', String(page))} />}
       </Loaded>
       <NetworkSources onRegistered={open} />
     </div>

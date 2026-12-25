@@ -80,6 +80,9 @@ export const topologyLinkSchema = z.object({
   stale: z.boolean(),
   label: z.string(),
   band: z.enum(DEVICE_BANDS).nullable(),
+  /** The signal of the reading behind a wireless link a source reports; null when it states none. */
+  signalDbm: z.number().int().nullable(),
+  signalPercent: z.number().int().nullable(),
   /** The manual link to end, when this is one. */
   linkId: z.number().nullable(),
   conflicts: z.array(z.enum(TOPOLOGY_CONFLICTS)),

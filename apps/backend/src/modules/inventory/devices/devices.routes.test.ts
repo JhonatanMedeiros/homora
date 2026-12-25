@@ -104,6 +104,59 @@ const linkFirst = async (uid: string) => {
   return waiting!;
 };
 
+describe('quick filters and attention', () => {
+  it('counts what each filter lists, by the typed or reported connection, and says why', async () => {
+    const source = connection();
+    await consent(source);
+    const weak = await register('Door camera');
+    const wired = await register('Desktop', { linkType: 'wired' });
+    const conflicted = await register('Printer', { linkType: 'wired', macs: [NAS_MAC] });
+    await register('Old disk', { macs: [NAS_MAC] });
+    collect(source, [
+      item('camera', { linkType: 'wifi', signalDbm: -74, accessPointKey: 'ap-hall' }),
+    ]);
+    await linkFirst(weak);
+
+    const all = await list();
+    expect(all.counts).toEqual({
+      all: 4,
+      online: 1,
+      wifi: 1,
+      wired: 2,
+      attention: 3,
+      onlineWifi: 1,
+      onlineWired: 0,
+      observed: 1,
+    });
+    expect(all.attention.map((entry) => [entry.name, entry.reasons])).toEqual([
+      ['Door camera', ['weak-signal']],
+      ['Old disk', ['conflict']],
+      ['Printer', ['conflict']],
+    ]);
+    const camera = all.items.find((entry) => entry.uid === weak)!;
+    expect(camera.connection).toMatchObject({ accessPoint: 'ap-hall', signalDbm: -74 });
+    expect(camera.usage).toBeNull();
+    expect(all.items.find((entry) => entry.uid === wired)!.connection).toBeNull();
+
+    expect((await list('?link=wifi')).items.map((entry) => entry.uid)).toEqual([weak]);
+    const attention = await list('?attention=1');
+    expect(attention.total).toBe(3);
+    // The counts describe the search, not the filter that is pressed.
+    expect(attention.counts.all).toBe(4);
+    expect((await list('?q=printer')).counts).toMatchObject({ all: 1, wired: 1, attention: 1 });
+
+    await lab.send('POST', '/api/inventory/topology/links', {
+      fromUid: wired,
+      to: { type: 'device', uid: conflicted, medium: 'cable' },
+    });
+    expect((await device(wired)).peer).toEqual({
+      uid: conflicted,
+      name: 'Printer',
+      medium: 'cable',
+    });
+  });
+});
+
 describe('without any controller', () => {
   it('registers, searches and filters devices, with services and a confirmed host', async () => {
     expect(await list()).toMatchObject({ items: [], total: 0, registered: 0 });

@@ -4,6 +4,7 @@ import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Consumer, ConsumerSource, DeviceSource } from '@homora/contracts';
 import {
   inventoryAssets,
+  inventoryDevices,
   inventoryDeviceSightings,
   networkClientCounters,
   networkClientTraffic,
@@ -40,12 +41,15 @@ function measured(db: DatabaseSync, connectionId: number, from: number): Consume
       mac: sightings.mac,
       deviceUid: inventoryAssets.uid,
       deviceName: inventoryAssets.name,
+      deviceIcon: inventoryDevices.icon,
+      deviceLink: inventoryDevices.linkType,
       downloadBytes: sql<number>`sum(${traffic.downloadBytes})`,
       uploadBytes: sql<number>`sum(${traffic.uploadBytes})`,
     })
     .from(traffic)
     .innerJoin(sightings, eq(sightings.id, traffic.sightingId))
     .leftJoin(inventoryAssets, eq(inventoryAssets.id, sightings.assetId))
+    .leftJoin(inventoryDevices, eq(inventoryDevices.assetId, sightings.assetId))
     .where(and(eq(sightings.connectionId, connectionId), gte(traffic.startAt, from)))
     .groupBy(sightings.id)
     .all();
@@ -62,7 +66,12 @@ function measured(db: DatabaseSync, connectionId: number, from: number): Consume
       mac: newest ? row.mac : held.mac,
       device: newest
         ? row.deviceUid && row.deviceName !== null
-          ? { uid: row.deviceUid, name: row.deviceName }
+          ? {
+              uid: row.deviceUid,
+              name: row.deviceName,
+              icon: row.deviceIcon ?? '',
+              linkType: row.deviceLink ?? 'unknown',
+            }
           : null
         : held.device,
       downloadBytes: (held?.downloadBytes ?? 0) + row.downloadBytes,

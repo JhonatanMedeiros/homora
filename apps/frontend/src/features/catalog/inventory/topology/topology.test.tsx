@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Topology, TopologyLink, TopologyNode } from '@homora/contracts';
 import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
-import { layoutTopology, NODE } from './topology-layout';
 import { searchTopology } from './topology-search';
 import { TopologyView } from './topology-view';
+import { buildForest, layout, NODE, visibleItems, type Item } from './tree';
 
 const now = Date.parse('2026-01-01T10:00:00.000Z');
 
@@ -40,6 +40,8 @@ const link = (from: string, to: string, more: Partial<TopologyLink> = {}): Topol
   stale: false,
   label: '',
   band: null,
+  signalDbm: null,
+  signalPercent: null,
   linkId: 7,
   conflicts: [],
   ...more,
@@ -150,15 +152,27 @@ afterEach(() => {
 });
 
 describe('the topology view', () => {
-  it('draws nodes as links to their records and says what limits the picture', async () => {
+  it('draws a map of buttons and opens the recorded detail of the chosen one', async () => {
     serve({ physical });
     show();
-    const diagram = await screen.findByRole('group', { name: /Diagram of the Physical view/u });
-    const href = (name: RegExp) => within(diagram).getByRole('link', { name }).getAttribute('href');
-    expect(href(/^Desk/u)).toBe('/network/devices/uid-desk');
-    expect(href(/^Switch/u)).toBe('/inventory/assets/uid-switch');
-    expect(href(/^Synthetic AP/u)).toBe('/network/wifi');
-    expect(diagram.getAttribute('tabindex')).toBe('0');
+    const map = await screen.findByRole('group', { name: /Diagram of the Physical view/u });
+    expect(map.getAttribute('tabindex')).toBe('0');
+    const desk = within(map).getByRole('button', { name: /^Desk/u });
+    // A link a person added says so, not only by how its line is drawn.
+    expect(desk.textContent).toMatch(/Link added by you/u);
+    // What nothing joins is listed beside the map, never given a line.
+    expect(within(map).queryByRole('button', { name: /^Loose/u })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Loose' })).toBeTruthy();
+    fireEvent.click(desk);
+    expect(desk.getAttribute('aria-pressed')).toBe('true');
+    const detail = screen.getByRole('region', { name: 'Details of Desk' });
+    expect(within(detail).getByRole('link', { name: 'Desk' }).getAttribute('href')).toBe(
+      '/network/devices/uid-desk',
+    );
+    expect(within(detail).getByRole('link', { name: 'Cable to Switch' })).toBeTruthy();
+    fireEvent.click(within(detail).getByRole('button', { name: 'Close details' }));
+    expect(screen.queryByRole('region', { name: 'Details of Desk' })).toBeNull();
+    expect(document.activeElement).toBe(desk);
     expect(screen.getByText(/is out of date\. That reading did not cover/u)).toBeTruthy();
   });
 
@@ -272,7 +286,7 @@ describe('the topology view', () => {
     expect(screen.getByRole('button', { name: 'Abrir o mapa de serviços' })).toBeTruthy();
   });
 
-  it('lists a network too large to draw, and draws what a search narrows it to', async () => {
+  it('folds the clients of a crowded access point and opens them on request', async () => {
     const many = Array.from({ length: 400 }, (_, index) => node(`n${index}`, `Node ${index}`));
     serve({
       physical: {
@@ -282,11 +296,31 @@ describe('the topology view', () => {
       },
     });
     show();
-    expect(await screen.findByText(/401 items are too many to draw/u)).toBeTruthy();
-    expect(screen.queryByRole('group', { name: /Diagram of/u })).toBeNull();
-    expect(screen.getByText('Page 1 of 17')).toBeTruthy();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    const group = within(map).getByRole('button', { name: /^400 items/u });
+    expect(group.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(group);
+    expect(within(map).getByRole('button', { name: /^400 items/u }).textContent).toMatch(
+      /not drawn: search or use the list/u,
+    );
+    expect(within(map).getAllByRole('button').length).toBeLessThanOrEqual(150);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Node 399' } });
-    expect(await screen.findByRole('group', { name: /Diagram of/u })).toBeTruthy();
+    expect(await within(map).findByRole('button', { name: /^Node 399/u })).toBeTruthy();
+  });
+
+  it('lists what stays too large even folded', async () => {
+    const pairs = Array.from({ length: 200 }, (_, index) => index);
+    serve({
+      physical: {
+        ...empty,
+        nodes: pairs.flatMap((index) => [node(`a${index}`, `A ${index}`), node(`b${index}`, `B`)]),
+        links: pairs.map((index) => link(`a${index}`, `b${index}`)),
+      },
+    });
+    show();
+    expect(await screen.findByText(/400 items are too many to draw/u)).toBeTruthy();
+    expect(screen.queryByRole('group', { name: /Diagram of/u })).toBeNull();
+    expect(screen.getByText('Page 1 of 16')).toBeTruthy();
   });
 });
 
@@ -302,38 +336,80 @@ describe('search', () => {
   });
 });
 
+/** A house: a router, two access points and a switch, with clients shared among them. */
+function house(clients: number) {
+  const hubs = ['router', 'ap-1', 'ap-2', 'switch'];
+  const nodes = [
+    ...hubs.map((id) => node(id, id)),
+    ...Array.from({ length: clients }, (_, index) => node(`c${index}`, `Client ${index}`)),
+  ];
+  const links = [
+    ...hubs.slice(1).map((id) => link(id, 'router')),
+    ...nodes.slice(hubs.length).map((item, index) => link(item.id, hubs[1 + (index % 3)]!)),
+  ];
+  return { nodes, links };
+}
+
 const overlapping = (points: { x: number; y: number }[]) =>
   points.some((a, index) =>
     points
       .slice(index + 1)
       .some((b) => Math.abs(a.x - b.x) < NODE.width && Math.abs(a.y - b.y) < NODE.height),
   );
-const ids = (count: number) => Array.from({ length: count }, (_, index) => `n${index}`);
+const drawn = (items: Item[] | null) => items!.filter((item) => item.kind === 'node').length;
 
-describe('layout', () => {
-  it('places cycles, separate groups and orphans once each, without overlap', () => {
-    const lines = [
-      { from: 'n0', to: 'n1' },
-      { from: 'n1', to: 'n2' },
-      { from: 'n2', to: 'n0' },
-      { from: 'n3', to: 'n4' },
-      { from: 'n4', to: 'n4' },
-    ];
-    const { at, width, height } = layoutTopology(ids(9), lines);
-    expect(at.size).toBe(9);
-    const points = [...at.values()];
-    expect(overlapping(points)).toBe(false);
-    expect(width).toBeGreaterThan(0);
-    expect(height).toBeGreaterThan(0);
-    expect(layoutTopology(ids(9), lines).at).toEqual(at);
+const placed = (children: number) => {
+  const ids = Array.from({ length: children }, (_, index) => `c${index}`);
+  const forest = buildForest({
+    nodes: ['p', ...ids].map((id) => node(id, id)),
+    links: ids.map((id) => link(id, 'p')),
+  });
+  return layout(visibleItems(forest, new Set())!).at;
+};
+
+describe('tree', () => {
+  it('draws every device of a house and folds only a large one', () => {
+    const small = visibleItems(buildForest(house(30)), new Set())!;
+    expect(drawn(small)).toBe(34);
+    expect(small.some((item) => item.kind === 'group')).toBe(false);
+    const large = visibleItems(buildForest(house(250)), new Set())!;
+    expect(large.length).toBeLessThanOrEqual(150);
+    expect(large.filter((item) => item.kind === 'group')).toHaveLength(3);
+    expect(overlapping([...layout(large).at.values()])).toBe(false);
   });
 
-  it('handles a long chain and a wide star without recursion limits', () => {
-    const chain = ids(20_000);
-    const lines = chain.slice(1).map((id, index) => ({ from: chain[index]!, to: id }));
-    expect(layoutTopology(chain, lines).at.size).toBe(chain.length);
-    const star = ids(150);
-    const spokes = star.slice(1).map((id) => ({ from: id, to: 'n0' }));
-    expect(overlapping([...layoutTopology(star, spokes).at.values()])).toBe(false);
+  it('keeps a device that stopped answering out of the fold', () => {
+    const { nodes, links } = house(250);
+    const down = [
+      ...nodes.filter((item) => item.id !== 'c200'),
+      node('c200', 'Client 200', { status: 'offline' }),
+    ];
+    const items = visibleItems(buildForest({ nodes: down, links }), new Set())!;
+    expect(items.some((item) => item.id === 'c200')).toBe(true);
+  });
+
+  it('draws each node once through a cycle and keeps the closing link', () => {
+    const forest = buildForest({
+      nodes: ['a', 'b', 'c', 'd'].map((id) => node(id, id)),
+      links: [link('a', 'b'), link('b', 'c'), link('c', 'a'), link('d', 'd')],
+    });
+    expect(visibleItems(forest, new Set())!.map((item) => item.id)).toHaveLength(3);
+    expect(forest.extra).toHaveLength(1);
+    expect(forest.loose.map((item) => item.id)).toEqual(['d']);
+  });
+
+  it('centres a parent over its children and keeps it near the top of a long list', () => {
+    const few = placed(3);
+    expect(few.get('p')!.y).toBe(few.get('c1')!.y);
+    const many = placed(30);
+    expect(many.get('p')!.y - many.get('c0')!.y).toBeLessThan(many.get('c29')!.y / 2);
+  });
+
+  it('walks a long chain without recursion', () => {
+    const nodes = Array.from({ length: 20_000 }, (_, index) => node(`n${index}`, `n${index}`));
+    const links = nodes.slice(1).map((item, index) => link(item.id, `n${index}`));
+    const items = visibleItems(buildForest({ nodes, links }), new Set(), false, nodes.length)!;
+    expect(items).toHaveLength(nodes.length);
+    expect(layout(items).at.size).toBe(nodes.length);
   });
 });

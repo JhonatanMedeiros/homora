@@ -1,4 +1,13 @@
 export const en = {
+  'netevents.density': 'When it happened',
+  'netevents.density.label': '{count} entries in the period, with {gaps} stretches not fully read.',
+  'netevents.density.bar': 'From {time}: {count}',
+  'netevents.density.each': 'Each bar is {step}.',
+  'netevents.density.minutes': '{count} minutes',
+  'netevents.density.hours': '{count} hours',
+  'netevents.density.legend':
+    'Red marks an incident. Shading marks time a source did not fully read.',
+  'netevents.density.truncated': 'Older entries are not loaded, so that time is shaded too.',
   'netevents.title': 'Events and incidents',
   'netevents.hint':
     'What network sources saw change, beside the incidents Homora’s monitoring recorded. Entries close in time are not necessarily related.',
@@ -9,10 +18,10 @@ export const en = {
   'netevents.period.7d': '7 days',
   'netevents.period.30d': '30 days',
   'netevents.category': 'Category',
-  'netevents.category.all': 'All categories',
+  'netevents.category.all': 'All',
   'netevents.category.presence': 'Presence',
-  'netevents.category.access-point': 'Access point changes',
-  'netevents.category.connectivity': 'Connectivity failures',
+  'netevents.category.access-point': 'Wi-Fi moves',
+  'netevents.category.connectivity': 'Failures',
   'netevents.device': 'Device',
   'netevents.device.all': 'All devices',
   'netevents.loadError': 'Events could not be read.',

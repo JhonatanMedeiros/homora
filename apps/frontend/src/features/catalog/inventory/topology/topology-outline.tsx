@@ -1,0 +1,72 @@
+/** The same trees on a phone, indented down the page so nothing scrolls sideways. */
+import type { Topology } from '@homora/contracts';
+import type { InternetStatus } from '@/features/monitoring/network/index';
+import { t } from '@/i18n';
+import { GroupButton, NodeButton } from './node-box';
+import { InternetNode } from './topology-diagram';
+import type { Item } from './tree';
+
+/** Deeper levels stop indenting: the names need the width more than the depth needs showing. */
+const INDENT_LEVELS = 4;
+
+export function TopologyOutline({
+  view,
+  items,
+  internet,
+  selected,
+  onSelect,
+  onToggle,
+}: {
+  view: Topology['view'];
+  items: readonly Item[];
+  internet: InternetStatus | null;
+  selected: string | null;
+  onSelect: (id: string) => void;
+  onToggle: (id: string) => void;
+}) {
+  const children = new Map<string | null, Item[]>();
+  for (const item of items) {
+    const held = children.get(item.parent);
+    if (held) held.push(item);
+    else children.set(item.parent, [item]);
+  }
+  const render = (parent: string | null, level: number) => {
+    const found = children.get(parent);
+    if (!found) return null;
+    return (
+      <ul
+        className={
+          level > 0 && level <= INDENT_LEVELS
+            ? 'm-0 flex list-none flex-col gap-1.5 border-l pl-3'
+            : 'm-0 flex list-none flex-col gap-1.5 p-0'
+        }
+      >
+        {found.map((item) => (
+          <li key={item.id} className="flex min-w-0 flex-col gap-1.5">
+            {item.kind === 'node' ? (
+              <NodeButton
+                item={item}
+                selected={selected === item.node.id}
+                onSelect={onSelect}
+                className="w-full"
+              />
+            ) : (
+              <GroupButton item={item} onToggle={onToggle} className="w-full" />
+            )}
+            {item.kind === 'node' ? render(item.id, level + 1) : null}
+          </li>
+        ))}
+      </ul>
+    );
+  };
+  return (
+    <div
+      role="group"
+      aria-label={t('topo.diagram', { view: t(`topo.view.${view}`) })}
+      className="flex min-w-0 flex-col gap-1.5"
+    >
+      {internet ? <InternetNode status={internet} /> : null}
+      {render(null, 0)}
+    </div>
+  );
+}

@@ -42,11 +42,19 @@ const categoryOf = ({ kind }: Change) => {
   return kind.startsWith('ap-') ? 'connectivity' : 'presence';
 };
 
-export function ChangeEntry({ entry }: { entry: Change }) {
+function toneOf({ kind, present }: Change) {
+  if (kind === 'ap-offline') return 'down';
+  if (kind === 'roamed') return 'moved';
+  return present ? 'up' : 'quiet';
+}
+
+export function ChangeEntry({ entry, hour }: { entry: Change; hour?: string }) {
   const uid = entry.client?.deviceUid;
   return (
     <EntryRow
       at={entry.lastAt}
+      hour={hour}
+      tone={toneOf(entry)}
       badge={t(`netevents.badge.${categoryOf(entry)}`)}
       variant={entry.kind === 'ap-offline' ? 'destructive' : 'secondary'}
       title={titleOf(entry)}

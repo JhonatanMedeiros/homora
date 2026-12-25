@@ -17,12 +17,14 @@ function titleOf({ kind, at, until }: Gap) {
 }
 
 /** A stretch of time nothing can be said about, in its place among what was seen. */
-export function GapEntry({ entry }: { entry: Gap }) {
+export function GapEntry({ entry, hour }: { entry: Gap; hour?: string }) {
   const unread = entry.kind === 'unread';
   return (
     <EntryRow
       // A closed gap sits where it ended; an open one, on top, is dated by when it began.
       at={entry.until ?? entry.at}
+      hour={hour}
+      tone="unknown"
       badge={t(unread ? 'netevents.badge.gap' : 'netevents.badge.incomplete')}
       variant="outline"
       title={titleOf(entry)}

@@ -97,10 +97,23 @@ Por padrão, o Resumo começa com os fixados, as contagens por estado e o que pr
 ## Rede
 
 **Rede**, na barra lateral (em **Mais** no celular), reúne o que o Homora já sabe sobre a sua rede.
-Funciona sem nenhuma integração: mostra as sondas que você marcou como
-[referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline),
-separadas em destinos locais e externos, e os incidentes recentes. Os incidentes são todos os do
-Homora, não apenas os de rede. Acima deles fica o [impacto das falhas](#impacto-das-falhas).
+A **Visão geral** funciona sem nenhuma integração e se lê de cima para baixo:
+
+- **Quatro números**: se as suas [referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline)
+  respondem, quantos dispositivos cadastrados estão online, o último teste de velocidade e o que precisa de atenção.
+  Cada um abre a tela correspondente.
+- **Tráfego da internet** da última hora, quando uma conexão OpenWrt o registra: recebido acima, enviado abaixo,
+  uma barra por minuto. Os números ao lado são a média de um minuto, com o horário, e não o tráfego neste instante.
+  O trecho sombreado não foi medido. **Valores por minuto** traz os mesmos números em tabela. Sem tráfego
+  registrado, as referências de conectividade e o teste de velocidade ocupam esse lugar.
+- **Quem mais usou em 24 h**, por fonte, quando alguma fonte conta o tráfego por cliente. Inclui o tráfego local.
+- **O que está falhando agora**, com a [causa provável](#impacto-das-falhas), e os **pontos de acesso** com os
+  clientes e os sinais fracos.
+- Abaixo, as referências de conectividade separadas em destinos locais e externos, o que cada conexão informa e os
+  incidentes dos últimos 7 dias. Os incidentes são todos os do Homora, não apenas os de rede.
+
+Um número que nenhuma fonte informa aparece como **—** ou diz o motivo, nunca como zero. Quando uma leitura não
+pôde ser atualizada, a tela avisa que ela pode estar desatualizada.
 
 Uma conexão Omada acrescenta as contagens de clientes e equipamentos, uma conexão OpenWrt acrescenta
 as interfaces e os bytes contados em cada uma, e uma conexão Speedtest Tracker acrescenta o resultado do último teste com o horário em que ele rodou e, em **Internet**, o histórico. Cada fonte é lida
@@ -116,8 +129,9 @@ registro, e os maiores consumidores. A página não existe no Playground.
 
 ### Impacto das falhas
 
-**Impacto das falhas**, na Visão geral, e **Causas prováveis e impacto**, ao investigar um incidente,
-colocam o que está falhando ao lado do que você registrou. Funciona sem nenhuma integração. Toda causa é
+Na Visão geral, um cartão diz quantas coisas estão falhando agora, cita quais são e a causa provável; **Evidências e o
+que foi afetado** abre o relatório **Impacto das falhas** completo. O mesmo relatório é **Causas prováveis e impacto** ao
+investigar um incidente. Ele coloca o que está falhando ao lado do que você registrou. Funciona sem nenhuma integração. Toda causa é
 uma inferência e aparece como **provável** ou **possível**, com as evidências a favor, as contrárias, o
 que não se sabe, o que ela afeta e o caminho até o equipamento em que cada coisa roda.
 

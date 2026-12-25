@@ -205,6 +205,10 @@ The compact tile follows the same rules in less space: no description, tags or h
 
 Bordered card, 16px padding; whole card is the link. Icon tile turns ember-tinted when the service is up. Host in Geist Mono. Edit and remove sit in the corner on hover or focus.
 
+### Network page
+
+The overview opens with four `StatCard`s (`src/components/stat-card.tsx`): a label that is the link to the screen behind it, stretched over the card, one value in mono and one line of detail; a dot only when the figure is a state. Charts draw received and sent mirrored around one axis in data colors, shade what was not measured and keep the numbers in a table behind a disclosure. The device table drops its secondary columns under `md` instead of scrolling sideways. The topology is a left-to-right tree of bordered nodes (dashed line: added by a person; dotted: worked out; red: needs review), an indented outline on a narrow screen, with the chosen node's record under the drawing. An absent value is "—" or words, never zero.
+
 ### Brand mark
 
 `apps/frontend/src/components/brand-mark.tsx` and `apps/frontend/public/favicon.svg`: a three-facet isometric node in current color with an ember-lit front-right face.

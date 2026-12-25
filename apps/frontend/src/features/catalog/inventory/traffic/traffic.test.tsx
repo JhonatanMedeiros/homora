@@ -184,7 +184,7 @@ const consumers = (more: Partial<ConsumerSource> = {}): ConsumerSource => ({
       id: 2,
       hostname: null,
       mac: null,
-      device: { uid: 'synthetic-uid', name: 'Synthetic laptop' },
+      device: { uid: 'synthetic-uid', name: 'Synthetic laptop', icon: '', linkType: 'wifi' },
       downloadBytes: 10,
       uploadBytes: 5,
     },

@@ -5,6 +5,7 @@ import type { Incident } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { formatShortDateTime, t } from '@/i18n';
 import { reasonText } from '@/lib/failure-text';
+import { IncidentCause } from '@/features/monitoring/impact/index';
 import { IncidentActions, IncidentStateBadges } from '@/features/monitoring/incidents/index';
 import { EntryRow } from './entry-row';
 
@@ -21,10 +22,15 @@ const targetOf = ({ hasService, isHeartbeat, incident }: Recorded) => {
 
 export function IncidentEntry({
   entry,
+  hour,
+  causeAtOnce,
   onUpdates,
   onInvestigate,
 }: {
   entry: Recorded;
+  hour?: string;
+  /** Read the likely cause without being asked. */
+  causeAtOnce: boolean;
   onUpdates: (incident: Incident) => void;
   onInvestigate: (incidentId: number) => void;
 }) {
@@ -34,6 +40,8 @@ export function IncidentEntry({
   return (
     <EntryRow
       at={entry.at}
+      hour={hour}
+      tone={open ? 'down' : 'up'}
       badge={t('netevents.badge.incident')}
       variant={open ? 'destructive' : 'secondary'}
       title={t(open ? 'netevents.incidentOpen' : 'netevents.incidentEnded', { name })}
@@ -48,6 +56,11 @@ export function IncidentEntry({
       ]}
       origin={t('netevents.monitoring')}
     >
+      <IncidentCause
+        incidentId={incident.id}
+        serviceId={incident.serviceId}
+        initially={causeAtOnce}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <IncidentStateBadges incident={incident} />
         <div className="flex flex-wrap items-center gap-2">
@@ -67,10 +80,12 @@ export function IncidentEntry({
   );
 }
 
-export function MeasurementEntry({ entry }: { entry: Measurement }) {
+export function MeasurementEntry({ entry, hour }: { entry: Measurement; hour?: string }) {
   return (
     <EntryRow
       at={entry.at}
+      hour={hour}
+      tone="unknown"
       badge={t('netevents.badge.connectivity')}
       variant="outline"
       title={t('netevents.measurement')}
