@@ -2,6 +2,7 @@ import { Input } from '@homora/ui/input';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
+import { MaturityBadge } from '@/components/maturity-badge';
 import { t } from '@/i18n/index';
 import type { SourceOption } from './capacity-import';
 
@@ -27,7 +28,10 @@ export function SourceField({
         <FormSelectOption value="">{t('capacitySettings.chooseSource')}</FormSelectOption>
         {options.map((option) => (
           <FormSelectOption key={option.value} value={option.value}>
-            {option.name}
+            <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
+              <span>{option.name}</span>
+              {option.maturity && <MaturityBadge maturity={option.maturity} />}
+            </span>
           </FormSelectOption>
         ))}
       </FormSelect>

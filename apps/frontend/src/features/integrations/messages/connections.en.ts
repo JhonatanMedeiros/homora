@@ -11,6 +11,8 @@ export const en = {
   'connections.pickHint': 'Pick a type to open its form.',
   'connections.connectedCount': '{count} connected',
   'connections.connectedCount_one': '{count} connected',
+  'integration.omada.validationNote':
+    'Validated on Omada Controller 6.3 with one gateway and no access points or switches.',
   'connections.availableBadge': 'Available',
   'connections.categoryLabel': 'Integration categories',
   'connections.category.all': 'All',

@@ -28,3 +28,7 @@ Execute comandos `bun run …` em um clone do código-fonte. Para instalações 
 Em imagens publicadas antes da migração para Bun, use `node` no lugar de `bun` dentro do contêiner.
 
 O Homora pode ser usado sem Proxmox ou agente de IA. Recursos experimentais e limitações de validação são identificados nos guias.
+
+Alguns recursos têm um selo de maturidade na interface. **Beta** indica recursos disponíveis para o uso cotidiano, com
+validação limitada. **Experimental** identifica fluxos que ainda precisam ser validados em ambientes reais. No seletor
+de integrações, esses selos aparecem ao lado do nome da integração, e o cartão também mostra o estado da conexão.

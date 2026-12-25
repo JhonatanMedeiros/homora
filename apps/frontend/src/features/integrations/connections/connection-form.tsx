@@ -56,11 +56,13 @@ export function ConnectionForm({
     field?.help ? tOr(`integration.${form.type}.${field.key}.help`, field.help) : undefined;
   const urlHelp = help(urlField(form.type));
   const secretHelp = help(secret);
+  const validationNote = tOr(`integration.${form.type}.validationNote`, '');
   return (
     <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
       {/* Only the fields scroll; the title above and the buttons below stay in view. */}
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
         <FieldGroup>
+          {validationNote && <p className="text-sm text-muted-foreground">{validationNote}</p>}
           <Field>
             <FieldLabel htmlFor="connection-name">{t('connections.name')}</FieldLabel>
             <Input

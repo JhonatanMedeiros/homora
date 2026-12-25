@@ -10,6 +10,7 @@ export type UnderlineTabItem<T extends string = string> = {
   /** Route path for link tabs; omit for button-controlled tabs. */
   to?: string;
   count?: number;
+  badge?: ReactNode;
 };
 
 type Props<T extends string> = {
@@ -89,6 +90,7 @@ export function UnderlineTabs<T extends string>({
             const content = (
               <>
                 <span>{item.label}</span>
+                {item.badge}
                 {item.count !== undefined && (
                   <span className="font-mono text-xs text-muted-foreground tabular-nums">
                     {item.count}

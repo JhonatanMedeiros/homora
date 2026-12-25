@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router';
+import { MaturityBadge } from '@/components/maturity-badge';
 import { UnderlineTabs } from '@/components/underline-tabs';
 import { t } from '@/i18n';
 import {
@@ -30,7 +31,12 @@ export function InventoryTabs() {
     <UnderlineTabs
       label={t('inventory.views')}
       active={active}
-      items={VIEWS.map((view) => ({ id: view.to, label: t(view.label), to: view.to }))}
+      items={VIEWS.map((view) => ({
+        id: view.to,
+        label: t(view.label),
+        to: view.to,
+        badge: view.to === suggestionsPath ? <MaturityBadge maturity="experimental" /> : undefined,
+      }))}
       className="-mt-2"
     />
   );

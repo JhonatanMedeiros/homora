@@ -12,6 +12,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'connections.pickHint': 'Escolha um tipo para abrir o formulário dele.',
   'connections.connectedCount': '{count} conectadas',
   'connections.connectedCount_one': '{count} conectada',
+  'integration.omada.validationNote':
+    'Validado no Omada Controller 6.3 com um gateway, sem pontos de acesso ou switches.',
   'connections.availableBadge': 'Disponível',
   'connections.categoryLabel': 'Categorias de integração',
   'connections.category.all': 'Todas',

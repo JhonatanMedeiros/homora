@@ -8,6 +8,8 @@ export const en = {
   'route.home': 'Go to Home',
   'route.serviceNotFound': 'Service not found.',
   'route.services': 'Back to services',
+  'common.maturity.beta': 'Beta',
+  'common.maturity.experimental': 'Experimental',
   'common.showSecret': 'Show value',
   'common.hideSecret': 'Hide value',
   'common.cancel': 'Cancel',
