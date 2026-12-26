@@ -131,6 +131,8 @@ export const en = {
   'connections.status.ok': 'Working',
   'connections.status.failed': 'Failed',
   'connections.status.untested': 'Not tested',
+  'connections.reason.site': 'The specified site was not found. Check its identifier.',
+  'connections.reason.rate-limited': 'The service asked Homora to wait. Try again later.',
   'connections.reason.rejected':
     'The service rejected the credentials. Create new ones in the service and update them here.',
   'connections.reason.http-error':

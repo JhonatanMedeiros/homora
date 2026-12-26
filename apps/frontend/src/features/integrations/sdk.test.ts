@@ -114,3 +114,9 @@ it('renders the existing widget data for every built-in integration', async () =
     );
   }
 });
+
+it('maps site and rate limit connection failures to specific messages', async () => {
+  const { reasonKey } = await import('./connections/connection-model');
+  expect(reasonKey('site')).toBe('connections.reason.site');
+  expect(reasonKey('rate-limited')).toBe('connections.reason.rate-limited');
+});

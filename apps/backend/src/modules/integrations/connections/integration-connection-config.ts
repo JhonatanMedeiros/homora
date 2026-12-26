@@ -121,6 +121,8 @@ export function testFailureReason(error: unknown): string {
     privateNetwork?: unknown;
   } | null;
   if (recorded?.privateNetwork === true) return 'private-network';
+  if (recorded?.networkFailure === 'site' || recorded?.networkFailure === 'rate-limited')
+    return recorded.networkFailure;
   if (recorded?.networkFailure === 'auth') return 'rejected';
   if (recorded?.networkFailure === 'refused') return 'http-error';
   if (recorded?.networkFailure === 'certificate') return 'certificate';

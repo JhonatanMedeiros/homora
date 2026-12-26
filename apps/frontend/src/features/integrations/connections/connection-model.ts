@@ -142,6 +142,8 @@ export const healthOf = (item: Pick<Connection, 'lastTest'>): Health =>
 
 const REASONS: Record<string, MessageKey> = {
   rejected: 'connections.reason.rejected',
+  site: 'connections.reason.site',
+  'rate-limited': 'connections.reason.rate-limited',
   'http-error': 'connections.reason.http-error',
   timeout: 'connections.reason.timeout',
   unavailable: 'connections.reason.unavailable',

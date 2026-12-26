@@ -132,6 +132,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'connections.status.ok': 'Funcionando',
   'connections.status.failed': 'Falhou',
   'connections.status.untested': 'Não testada',
+  'connections.reason.site': 'O site informado não foi encontrado. Confira o identificador.',
+  'connections.reason.rate-limited': 'O serviço pediu para esperar. Tente novamente mais tarde.',
   'connections.reason.rejected':
     'O serviço recusou as credenciais. Crie novas no serviço e atualize aqui.',
   'connections.reason.http-error':

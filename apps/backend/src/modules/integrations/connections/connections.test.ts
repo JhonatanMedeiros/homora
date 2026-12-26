@@ -226,8 +226,8 @@ it('classifies test failures without keeping the service message', async () => {
   expect(failed('unavailable', 'timeout')).toBe('timeout');
   expect(failed('unavailable', 'oversized')).toBe('failed');
   expect(failed('unavailable')).toBe('failed');
-  expect(failed('rate-limited')).toBe('failed');
-  expect(failed('site')).toBe('failed');
+  expect(failed('rate-limited')).toBe('rate-limited');
+  expect(failed('site')).toBe('site');
   expect(failed('unsupported')).toBe('failed');
   expect(testFailureReason(new Error('HTTP response 401.'))).toBe('rejected');
   expect(testFailureReason(new Error('HTTP response 403.'))).toBe('rejected');
