@@ -4,7 +4,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { WEAK_SIGNAL_DBM } from '@homora/shared';
 import { DeviceArt } from '@/components/device-art';
 import { t } from '@/i18n';
-import { countsOf } from '../wifi/index';
+import { clientsUnread, countsOf, wirelessTotal } from '../wifi/index';
 
 type Point = NonNullable<NonNullable<WifiSource['collection']>['reading']>['accessPoints'][number];
 
@@ -14,7 +14,8 @@ export function AccessPointRow({ source, point }: { source: WifiSource; point: P
   const clients = source.clients.filter((client) => client.accessPointId === point.id);
   const measured = clients.filter((client) => client.signalDbm !== null);
   const weak = measured.filter((client) => client.signalDbm! <= WEAK_SIGNAL_DBM).length;
-  const count = Object.values(point.clients).reduce((sum, value) => sum + value, 0);
+  const count = wirelessTotal(point);
+  const unread = clientsUnread(point);
   const connected = point.state === 'connected';
   const rule = countsOf(reading);
   const counted = rule.counted && reading.wireless !== null;
@@ -35,7 +36,8 @@ export function AccessPointRow({ source, point }: { source: WifiSource; point: P
   };
   const clientsText = () => {
     if (reading.wireless === null) return t('netdash.clientsUnknown');
-    if (!counted) return t('netdash.clientsUncounted');
+    // An old reading with nobody in it says nothing about now.
+    if (!counted || unread || (!current && count === 0)) return t('netdash.clientsUncounted');
     return t(rule.atLeast ? 'netdash.clientsAtLeast' : 'netdash.clients', { count });
   };
   return (
@@ -47,6 +49,9 @@ export function AccessPointRow({ source, point }: { source: WifiSource; point: P
         <span className="flex min-w-0 flex-col">
           <span className="break-words">{point.name}</span>
           <span className="text-xs text-muted-foreground">{signal()}</span>
+          {unread ? (
+            <span className="text-xs text-muted-foreground">{t('netwifi.notConnectedUnread')}</span>
+          ) : null}
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-2 text-xs">

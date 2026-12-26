@@ -257,10 +257,11 @@ export function visibleItems(
 export const NODE = { width: 172, height: 44 } as const;
 const GAP = { x: 28, y: 8 } as const;
 /**
- * A drawing with traffic on it: the columns stand apart, so it scrolls sideways, and the last
- * `STUB` of each line runs straight into the child, on a row no other link uses.
+ * A drawing with traffic on it: the columns stand further apart, five of them still within the frame
+ * of a 1440 px screen, and the last `stub` of each line runs straight into the child, on a row no
+ * other link uses.
  */
-export const RATED = { gap: 72, stub: 48 } as const;
+export const RATED = { gap: 50, stub: 34 } as const;
 export type Point = { x: number; y: number };
 
 /** How far below its first child a parent may sit, so that a long list does not hide its start. */

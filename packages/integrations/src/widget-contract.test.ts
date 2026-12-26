@@ -7,7 +7,10 @@ import { createPresentationCatalog } from './frontend-catalog.js';
 
 describe('integration widget registration', () => {
   it('registers every integration with its own source contract and presentation metadata', () => {
-    const catalog = createPresentationCatalog((key) => key);
+    const catalog = createPresentationCatalog((key) => key, {
+      number: String,
+      bytes: String,
+    });
     for (const { type } of integrationDefinitions) {
       const definition = catalog.definition(type);
       expect(definition?.locations).toContain('card');

@@ -2,12 +2,16 @@ import { expect, it } from 'vitest';
 import { renderManifestDisplay } from '@homora/integrations/frontend';
 import { createPresentationCatalog } from '@homora/integrations/frontend/catalog';
 import { jellyfinManifest, uptimeKumaManifest } from '@homora/integrations';
+import { formatNumber, setLocale } from '@/i18n';
+import { formatBytes } from '@/lib/data-units';
+
+const format = { number: formatNumber, bytes: formatBytes };
 
 const translate = (_key: string | undefined, fallback: string, params?: Record<string, string>) =>
   fallback.replaceAll(/\{(\w+)\}/g, (_, key: string) => params?.[key] ?? '');
 
 it('provides built-in widget presentations and placeholders without host registrations', () => {
-  const catalog = createPresentationCatalog((key) => key);
+  const catalog = createPresentationCatalog((key) => key, format);
   expect(catalog.get('proxmox')?.stats({ unavailable: true })).toEqual([
     { label: 'stat.node', value: 'stat.nodeUnavailable' },
   ]);
@@ -20,6 +24,28 @@ it('provides built-in widget presentations and placeholders without host registr
   expect(catalog.get('__proto__')).toBeUndefined();
   expect(catalog.placeholderCount('jellyfin')).toBe(2);
   expect(catalog.placeholderCount('proxmox')).toBe(5);
+});
+
+it("writes a presentation's numbers the way the language on screen does", () => {
+  setLocale('pt-BR');
+  const catalog = createPresentationCatalog((key) => key, format);
+  const openwrt = catalog.get('openwrt')?.stats({
+    version: null,
+    uptimeSeconds: null,
+    wirelessInterfaces: 0,
+    interfaces: [{ name: 'wan', device: null, up: true, rxBytes: 464_500_000_000, txBytes: 0 }],
+    notRead: [],
+  });
+  // No-break spaces: a narrow screen must not end a line between a number and its unit.
+  expect(openwrt).toContainEqual({
+    label: 'wan · openwrt.receivedSent',
+    value: '464,5\u00A0GB / 0\u00A0B',
+  });
+  const pihole = catalog
+    .get('pi-hole')
+    ?.stats({ queries: 10, blocked: 2, percent: 34.5, domains: 3, blocking: 'enabled' });
+  expect(pihole).toContainEqual({ label: 'pihole.percent', value: '34,5%' });
+  setLocale('en');
 });
 
 it('renders manifest data with injected translation and rejects malformed data', () => {

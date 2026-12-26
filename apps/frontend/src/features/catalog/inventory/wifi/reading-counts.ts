@@ -14,6 +14,8 @@ const PARTIAL = [
 /** Gaps after which an empty list says nothing at all. */
 const UNCOUNTED = ['collection-disabled', 'collection-unknown'] as const;
 
+type AccessPoint = NetworkReading['accessPoints'][number];
+
 const has = (reading: NetworkReading, gaps: readonly NetworkReading['gaps'][number][]) =>
   reading.gaps.some((gap) => gaps.includes(gap));
 
@@ -21,6 +23,13 @@ export const countsOf = (reading: NetworkReading) => ({
   counted: !has(reading, UNCOUNTED),
   atLeast: has(reading, PARTIAL),
 });
+
+export const wirelessTotal = ({ clients }: AccessPoint) =>
+  Object.values(clients).reduce((sum, count) => sum + count, 0);
+
+/** Off the network with nothing listed, there was nobody to ask: that is not a zero. */
+export const clientsUnread = (point: AccessPoint) =>
+  point.state !== 'connected' && wirelessTotal(point) === 0;
 
 /** At this or weaker a signal is no longer good; `WEAK_SIGNAL_DBM` is where it becomes weak. */
 export const FAIR_SIGNAL_DBM = -60;

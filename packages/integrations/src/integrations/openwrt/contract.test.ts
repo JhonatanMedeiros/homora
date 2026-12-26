@@ -186,11 +186,15 @@ describe('openwrt adapter contract', () => {
   });
 
   it('displays the summary, with a dash for what is missing and a measured zero kept', () => {
-    const presentation = createOpenWrtPresentation((key) => key);
+    // The screen's formatter writes the numbers; this one shows what it was handed.
+    const presentation = createOpenWrtPresentation((key) => key, {
+      number: String,
+      bytes: (value) => `${value} B`,
+    });
     expect(presentation.stats(expected)).toEqual(
       expect.arrayContaining([
         { label: 'openwrt.interfacesUp', value: '2/3' },
-        { label: 'wan · openwrt.receivedSent', value: '123.5\u00A0GB / 4.6\u00A0GB' },
+        { label: 'wan · openwrt.receivedSent', value: '123456789000\u00A0B / 4567890000\u00A0B' },
       ]),
     );
     const partial = presentation.stats({

@@ -40,6 +40,9 @@ export function NodeButton({
 }) {
   const { node, link } = item;
   const rate = use(MapContext).nodeRates.get(node.id);
+  const facts = node.kind === 'internet' ? [internetState ?? ''] : nodeFacts(item);
+  // The box cuts what does not fit; its name says all of it, and so does this.
+  const title = [node.name, ...facts, rate ? rateText(rate) : ''].filter(Boolean).join(' · ');
   return (
     <NodeMenu item={item}>
       <Button
@@ -47,7 +50,7 @@ export function NodeButton({
         variant="outline"
         data-node={node.id}
         aria-pressed={selected}
-        title={node.name}
+        title={title}
         onClick={() => onSelect(node.id)}
         className={cn(BOX, selected && 'border-primary bg-primary/10', className)}
         style={style}
@@ -55,9 +58,11 @@ export function NodeButton({
         <NodeIcon node={node} />
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate font-medium">{node.name}</span>
-          <span className="truncate text-xs text-muted-foreground">
-            {node.kind === 'internet' ? internetState : nodeFacts(item)}
-          </span>
+          {facts.map((line) => (
+            <span key={line} data-fact className="truncate text-xs text-muted-foreground">
+              {line}
+            </span>
+          ))}
           {rate ? (
             <span className="truncate text-xs tabular-nums">
               <span aria-hidden="true">{shortRate(rate)}</span>

@@ -14,9 +14,11 @@ export function InternetNode({
   className?: string;
   style?: React.CSSProperties;
 }) {
+  const state = internetStateText(status.state);
   return (
     <Link
       to="/network/internet"
+      title={`${t('network.internet')} · ${state}`}
       className={cn(
         'flex min-h-11 items-center gap-2 rounded-lg border border-dashed bg-card px-2 text-sm outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring',
         className,
@@ -26,9 +28,7 @@ export function InternetNode({
       <DeviceArt kind="internet" className="size-7 shrink-0" />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate font-medium">{t('network.internet')}</span>
-        <span className="truncate text-xs text-muted-foreground">
-          {internetStateText(status.state)}
-        </span>
+        <span className="truncate text-xs text-muted-foreground">{state}</span>
       </span>
     </Link>
   );

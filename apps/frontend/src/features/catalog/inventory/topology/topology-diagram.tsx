@@ -10,12 +10,13 @@ import { t } from '@/i18n';
 import { DiagramBoxes } from './diagram-boxes';
 import { InternetNode } from './internet-node';
 import { MapContext } from './map-actions';
+import { nodeFacts } from './node-facts';
 import { TopologyLines } from './topology-lines';
 import { layout, NODE, RATED, type Item } from './tree';
 
 const PAD = 8;
-/** A box that also says its traffic needs a third line. */
-const RATED_HEIGHT = 56;
+/** By the lines of the tallest box, from two: its name, what it says and its traffic. */
+const HEIGHTS = [NODE.height, 56, 72, 88];
 
 type Props = {
   view: Topology['view'];
@@ -41,8 +42,14 @@ export function TopologyDiagram({
   onSelect,
   onToggle,
 }: Props) {
-  const rated = use(MapContext).nodeRates.size > 0;
-  const boxHeight = rated ? RATED_HEIGHT : NODE.height;
+  const { nodeRates } = use(MapContext);
+  const rated = nodeRates.size > 0;
+  const lines = items.map((item) =>
+    item.kind === 'node' && item.node.kind !== 'internet'
+      ? 1 + nodeFacts(item).length + (nodeRates.has(item.node.id) ? 1 : 0)
+      : 2,
+  );
+  const boxHeight = HEIGHTS[Math.max(rated ? 3 : 2, ...lines) - 2]!;
   const { at, width, height } = layout(
     items,
     internet ? 1 : 0,

@@ -311,7 +311,7 @@ que não respondem ou precisam de revisão ficam fora do grupo.
 
 **Tráfego no mapa.** Onde o Homora consegue dizer o que um vínculo carregou, duas faixas correm ao lado do trecho final
 da linha, recebido acima e enviado abaixo, mais grossas quanto maior o tráfego, e o nó mostra os dois números. O mapa
-então afasta as colunas e rola para os lados dentro da moldura. A linha mantém o
+então afasta as colunas, e um desenho mais largo que a moldura rola para os lados dentro dela. A linha mantém o
 próprio traço, então quem responde pelo vínculo continua se lendo igual. Só dois tipos de vínculo as recebem:
 
 - o único vínculo físico de um dispositivo cuja fonte conta o tráfego, como média do último bloco de cinco minutos. O

@@ -225,8 +225,9 @@ columns under `md` instead of scrolling sideways.
 The topology is a left-to-right tree of bordered nodes (dashed line: added by a person; dotted: worked out; red: needs
 review), an indented outline on a narrow screen, with the chosen node's record under the drawing. Traffic is two bands
 offset from a link's line, so that width never replaces the stroke that says who vouches for it. With traffic on it the
-drawing puts its columns further apart and scrolls sideways inside its frame, and a band covers only the straight end of
-a line, on the child's row, so that bands never merge where lines start together. A round button at a node's lower right
+drawing puts its columns further apart (five still fit a 1440 px screen; a wider drawing scrolls inside its frame), and a
+band covers only the straight end of a line, on the child's row, so that bands never merge where lines start together. A
+box writes what is wrong first, on a line of its own, and its title holds everything the box may cut. A round button at a node's lower right
 corner collapses it. Context menus (right click, long press, menu key) only repeat actions found elsewhere.
 
 The day of events is one row per hour with a shape per kind of entry, beside the list from `lg` up; an hour nobody read

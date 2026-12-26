@@ -13,8 +13,16 @@ import { IncidentEntry, MeasurementEntry } from './monitoring-entries';
 /** Incidents whose likely cause is read without being asked; the rest are asked for one by one. */
 const CAUSES_AT_ONCE = 5;
 
-const hourOf = (entry: NetworkEventEntry) =>
-  dates().format(timeOf(entry), { day: '2-digit', month: 'short', hour: '2-digit' });
+/** The hour an entry falls in, written as a time: a bare "12" does not read as one. */
+const hourOf = (entry: NetworkEventEntry) => {
+  const at = timeOf(entry);
+  return dates().format(at - dates().parts(at).minute * 60_000, {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
 
 export function Timeline({
   entries,

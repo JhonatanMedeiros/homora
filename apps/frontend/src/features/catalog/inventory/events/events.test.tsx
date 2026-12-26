@@ -308,3 +308,16 @@ it('draws a client as its record says, and an unlinked one with the neutral draw
     'unknown',
   ]);
 });
+
+it.each(['en', 'pt-BR'] as const)(
+  'heads an hour with a time, not a bare number (%s)',
+  async (locale) => {
+    setLocale(locale);
+    serve(answer());
+    show();
+    // The three entries fall in one hour, so one heading covers them.
+    const headings = await screen.findAllByRole('heading', { level: 3 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0]!.textContent).toMatch(/\d:00(\s[AP]M)?$/u);
+  },
+);

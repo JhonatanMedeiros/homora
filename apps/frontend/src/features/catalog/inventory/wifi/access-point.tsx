@@ -7,7 +7,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { DeviceArt } from '@/components/device-art';
 import { t } from '@/i18n';
 import { bandName, DeviceIcon, devicePath, signalText } from '../devices/index';
-import { signalBands } from './reading-counts';
+import { clientsUnread, signalBands, wirelessTotal } from './reading-counts';
 
 type AccessPoint = NetworkReading['accessPoints'][number];
 
@@ -140,9 +140,8 @@ type Props = {
 };
 
 export function AccessPointCard({ point, clients, counted, atLeast }: Props) {
-  const total = Object.values(point.clients).reduce((sum, count) => sum + count, 0);
-  // Off the network with nothing listed, there was nobody to ask: that is not a zero.
-  const unread = point.state !== 'connected' && total === 0;
+  const total = wirelessTotal(point);
+  const unread = clientsUnread(point);
   const show: Count = (count) => (atLeast ? t('netwifi.atLeast', { count }) : String(count));
   return (
     <li className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-3">

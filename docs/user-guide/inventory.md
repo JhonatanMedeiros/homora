@@ -298,8 +298,8 @@ group such as **40 items**; select it to show them. Items that do not answer or 
 
 **Traffic on the map.** Where Homora can tell what one link carried, two bands run beside the last stretch of its line,
 received above and sent below, thicker for more traffic, and the node shows both figures. The map then spreads its
-columns apart and scrolls sideways inside its frame. The line keeps its own stroke, so who vouches for
-the link still reads the same. Only two kinds of link get them:
+columns apart, and a drawing wider than its frame scrolls sideways inside it. The line keeps its own stroke, so who
+vouches for the link still reads the same. Only two kinds of link get them:
 
 - the one physical link of a device whose source counts its traffic, as the average of the latest five-minute block.
   The device must have exactly one physical neighbour, not be an access point and not be where the internet enters,

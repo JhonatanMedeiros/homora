@@ -6,6 +6,12 @@ import type { ManifestDisplay } from './integration-manifest.js';
 export { definePresentation } from '@homora/widgets';
 export type { WidgetPresentation as IntegrationPresentation } from '@homora/widgets';
 
+/** How the screen writes numbers in its language; a presentation never picks one itself. */
+export type NumberFormat = {
+  number: (value: number, options?: Intl.NumberFormatOptions) => string;
+  bytes: (value: number) => string;
+};
+
 export type Translate = (
   key: string | undefined,
   fallback: string,

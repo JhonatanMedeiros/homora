@@ -1,24 +1,9 @@
-import { definePresentation, type WidgetStat } from '../../frontend.js';
+import { definePresentation, type NumberFormat, type WidgetStat } from '../../frontend.js';
 import { parseSummary } from './contracts.js';
 
 const dash = () => '—';
 /** Interfaces shown with their counters; a router with more keeps the summary readable. */
 const SHOWN = 6;
-const UNITS = ['B', 'kB', 'MB', 'GB', 'TB', 'PB'] as const;
-
-/** A total in bytes, never a rate. A measured zero stays "0 B". */
-function bytes(value: number | null) {
-  if (value === null) return dash();
-  let size = value;
-  let unit = 0;
-  while (size >= 1000 && unit < UNITS.length - 1) {
-    size /= 1000;
-    unit += 1;
-  }
-  // A no-break space: on a narrow screen the line must not end between a number and its unit.
-  return `${unit === 0 ? size : size.toFixed(1)}\u00A0${UNITS[unit]}`;
-}
-
 function uptime(seconds: number | null) {
   if (seconds === null) return dash();
   const days = Math.floor(seconds / 86_400);
@@ -28,7 +13,10 @@ function uptime(seconds: number | null) {
 }
 
 /** What could not be read is shown as the dash, never as zero. */
-export function createOpenWrtPresentation(t: (key: string) => string) {
+export function createOpenWrtPresentation(t: (key: string) => string, format: NumberFormat) {
+  // A total, never a rate. No-break spaces: a line must not end between a number and its unit.
+  const bytes = (value: number | null) =>
+    value === null ? dash() : format.bytes(value).replace(/\s/g, '\u00A0');
   return definePresentation({
     placeholderCount: 6,
     stats(value): WidgetStat[] | null {

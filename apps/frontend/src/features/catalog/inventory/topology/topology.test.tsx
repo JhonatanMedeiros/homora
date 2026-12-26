@@ -674,6 +674,32 @@ describe('tree', () => {
     expect(left(/^one/u) - left(/^hub/u)).toBe(NODE.width + RATED.gap);
   });
 
+  it('fits five columns with traffic in the frame of a 1440 px screen', () => {
+    // 1102 px is the frame there, less its scrollbar and the padding around the drawing.
+    expect(5 * NODE.width + 4 * RATED.gap + 24).toBeLessThanOrEqual(1102 - 15);
+  });
+
+  it('says what is wrong before how a box hangs, and all of it in the title', async () => {
+    serve({
+      physical: {
+        ...physical,
+        nodes: [node('hub', 'Hub'), node('ap', 'Attic', { status: 'offline', unregistered: 1 })],
+        links: [link('ap', 'hub')],
+      },
+    });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    const box = within(map).getByRole('button', { name: /^Attic/u });
+    // Each warning has a line of its own: the box is too narrow to share it.
+    expect([...box.querySelectorAll('[data-fact]')].map((line) => line.textContent)).toEqual([
+      'Not answering',
+      '+1 not registered',
+      'Cable',
+    ]);
+    expect(box.getAttribute('title')).toBe('Attic · Not answering · +1 not registered · Cable');
+    expect(box.style.height).toBe('72px');
+  });
+
   it('writes a measured zero and draws no band for it', async () => {
     serve({ physical: trafficked(measuredRate(0, 0)) });
     show();

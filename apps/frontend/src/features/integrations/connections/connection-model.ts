@@ -1,5 +1,6 @@
 import { hostOf, isRecord, parseHttpUrl } from '@homora/utils';
-import { t, tOr, type MessageKey } from '@/i18n/index';
+import { formatNumber, t, tOr, type MessageKey } from '@/i18n/index';
+import { formatBytes } from '@/lib/data-units';
 import { explained } from '@/lib/api-client';
 import { createWidgetRenderer } from '@homora/integrations/frontend/catalog';
 import {
@@ -7,7 +8,7 @@ import {
   integrationDefinitions,
   type ManifestField,
 } from '@homora/integrations';
-const widgets = createWidgetRenderer(tOr);
+const widgets = createWidgetRenderer(tOr, { number: formatNumber, bytes: formatBytes });
 export type Kind = string;
 import type { Connection, IntegrationWidget, LastTest } from '@homora/contracts';
 

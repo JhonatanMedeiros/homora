@@ -108,6 +108,41 @@ it('shows a dash and no healthy mark when collection is off at the source', asyn
   expect(attic.querySelector('.bg-success')).toBeNull();
 });
 
+const UNREAD = 'No client reading. Not connected does not mean zero.';
+const attic = (state: 'connected' | 'disconnected', current = true) =>
+  source(null, -58, {
+    collection: {
+      attemptedAt: readAt,
+      failure: null,
+      current,
+      reading: reading({
+        wireless: 0,
+        accessPoints: [{ id: 'ap-x', name: 'Attic', state, clients: counts }],
+      }),
+    },
+    clients: [],
+  });
+
+it.each([
+  ['disconnected', attic('disconnected'), true],
+  ['disconnected, last read long ago', attic('disconnected', false), true],
+  ['connected, last read long ago', attic('connected', false), false],
+])('never counts zero clients on a point with no reading (%s)', async (_case, held, noted) => {
+  accessPoints(held);
+  const found = within(await row('Attic'));
+  expect(found.getByText('— clients')).toBeTruthy();
+  expect(found.queryByText('0 clients')).toBeNull();
+  // The Wi-Fi tab's own words, for a point that is off the network.
+  expect(found.queryByText(UNREAD) !== null).toBe(noted);
+});
+
+it('keeps a measured zero', async () => {
+  accessPoints(attic('connected'));
+  const found = within(await row('Attic'));
+  expect(found.getByText('0 clients')).toBeTruthy();
+  expect(found.queryByText(UNREAD)).toBeNull();
+});
+
 it('says why a connected source lists no access point instead of asking to add one', async () => {
   accessPoints(
     source(reading({ gaps: ['access-points-unavailable'], accessPoints: [] })),
