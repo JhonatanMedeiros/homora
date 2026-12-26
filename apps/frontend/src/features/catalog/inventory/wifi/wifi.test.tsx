@@ -166,6 +166,21 @@ it('keeps a measured zero of a connected access point', async () => {
   expect(total('Access points')).toEqual(['1 of 1', 'All connected.']);
 });
 
+it('counts radios of a source that never says whether they are up, without a fault', async () => {
+  serve([
+    source({
+      collection: collected({
+        accessPoints: [
+          { id: 'wifi1', name: 'wifi1', state: 'unknown', clients: { ...counts, '5': 1 } },
+        ],
+      }),
+    }),
+  ]);
+  show();
+  await point('wifi1');
+  expect(total('Access points')).toEqual(['1', 'State not reported by this source.']);
+});
+
 const heard = (id: number, signalDbm: number | null) => ({
   ...source().clients[0]!,
   id,

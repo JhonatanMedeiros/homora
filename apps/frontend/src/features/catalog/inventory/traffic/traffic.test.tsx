@@ -6,6 +6,7 @@ import type { ConsumerSource, TrafficHistory, TrafficSource } from '@homora/cont
 import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
 import { TopConsumers } from './top-consumers';
+import { trafficDeviceLabel } from './traffic-series';
 import { TrafficView } from './traffic-view';
 
 const now = Date.parse('2026-01-01T10:00:00.000Z');
@@ -329,4 +330,14 @@ it('shows a notice in English and Brazilian Portuguese when the device limit cut
       'Esta fonte informou mais de 16 interfaces. Só as 16 primeiras são registradas (interfaces WAN primeiro).',
     ),
   ).toBeTruthy();
+});
+
+const label = (device: string, names: string[]) =>
+  trafficDeviceLabel({ device, names, skipped: null });
+
+it('names an interface without the id its source uses instead of a device name', () => {
+  expect(label('igc0', ['WAN'])).toBe('igc0 (WAN)');
+  expect(label('br-lan', [])).toBe('br-lan');
+  expect(label('*1', ['ether1'])).toBe('ether1');
+  expect(label('33333333-3333-4333-8333-333333333333:wan1', ['wan1'])).toBe('wan1');
 });

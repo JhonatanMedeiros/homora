@@ -20,6 +20,7 @@ export const en = {
   'netwifi.disconnected': '{count} disconnected',
   'netwifi.disconnected_one': '{count} disconnected',
   'netwifi.otherState': '{count} in another state',
+  'netwifi.stateUnreported': 'State not reported by this source.',
   'netwifi.allConnected': 'All connected.',
   'netwifi.weakStat': 'With weak signal',
   'netwifi.weakDetail': '{dbm} dBm or weaker',

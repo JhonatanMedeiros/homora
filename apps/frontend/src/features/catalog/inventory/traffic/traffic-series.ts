@@ -7,6 +7,16 @@ const WAN = /^wan(?:b|[_-]?\d+)?$/iu;
 
 export const isWan = (device: TrafficDevice) => device.names.some((name) => WAN.test(name));
 
+/** Ids a source uses instead of a device name, as RouterOS (`*1`) and UniFi (`uuid:wan1`) do. */
+const OPAQUE = /^\*|:/u;
+
+/** The device and its interfaces, without an id that says nothing to a person. */
+export function trafficDeviceLabel({ device, names }: TrafficDevice) {
+  if (names.length === 0) return device;
+  const named = names.join(', ');
+  return OPAQUE.test(device) ? named : `${device} (${named})`;
+}
+
 /** Average bits per second over the time measured; null where nothing was. */
 export const rate = (bytes: number | null, coveredMs: number) =>
   bytes === null || coveredMs <= 0 ? null : (bytes * 8_000) / coveredMs;

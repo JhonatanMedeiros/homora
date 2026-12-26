@@ -41,6 +41,14 @@ function AccessPoints({ reading }: { reading: NetworkReading }) {
     );
   const connected = points.filter((point) => point.state === 'connected').length;
   const disconnected = points.filter((point) => point.state === 'disconnected').length;
+  const unknown = points.filter((point) => point.state === 'unknown').length;
+  // A source that never says whether a radio is up has no fault to show, only a number of radios.
+  if (unknown === points.length)
+    return (
+      <StatCard label={t('netwifi.pointsStat')} dot="unknown" value={String(points.length)}>
+        {t('netwifi.stateUnreported')}
+      </StatCard>
+    );
   const other = points.length - connected - disconnected;
   const detail = [
     disconnected > 0

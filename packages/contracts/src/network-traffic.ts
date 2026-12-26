@@ -68,7 +68,8 @@ const historyQuery = z.strictObject({
     .union([z.number(), z.string().regex(/^\d{1,12}$/u)])
     .transform(Number)
     .pipe(z.number().int().positive()),
-  device: z.string().min(1).max(32),
+  /** As the source gave it; a UniFi one is a device UUID and the interface name. */
+  device: z.string().min(1).max(64),
   period: z.enum(TRAFFIC_PERIODS as readonly [TrafficPeriod, ...TrafficPeriod[]]),
 });
 export type TrafficHistoryQuery = z.output<typeof historyQuery>;

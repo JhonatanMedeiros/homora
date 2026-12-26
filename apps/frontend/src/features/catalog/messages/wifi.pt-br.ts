@@ -21,6 +21,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netwifi.disconnected': '{count} desconectados',
   'netwifi.disconnected_one': '{count} desconectado',
   'netwifi.otherState': '{count} em outro estado',
+  'netwifi.stateUnreported': 'Esta origem não informa o estado.',
   'netwifi.allConnected': 'Todos conectados.',
   'netwifi.weakStat': 'Com sinal fraco',
   'netwifi.weakDetail': '{dbm} dBm ou pior',

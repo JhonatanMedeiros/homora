@@ -6,7 +6,7 @@ import { formatMbps } from '@/lib/data-units';
 import { useApiQuery } from '@/lib/server-state';
 import { formatTime, t } from '@/i18n';
 import { Loaded } from '../section';
-import { barsOf, isWan, latestOf, TrafficBars } from '../traffic/index';
+import { barsOf, isWan, latestOf, TrafficBars, trafficDeviceLabel } from '../traffic/index';
 
 export function TrafficHighlight({
   source,
@@ -22,7 +22,7 @@ export function TrafficHighlight({
   );
   const title = isWan(device)
     ? t('netdash.internetTraffic')
-    : t('netdash.interfaceTraffic', { device: device.device });
+    : t('netdash.interfaceTraffic', { device: trafficDeviceLabel(device) });
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-baseline justify-between gap-2">

@@ -255,6 +255,14 @@ it('reads WAN counters when the undocumented read is on and not when a classic p
     '33333333-3333-4333-8333-333333333333:wan1',
     '33333333-3333-4333-8333-333333333333:wan2',
   ]);
+  // The history route accepts every device the source list offers.
+  for (const { device } of recorded.devices)
+    expect(
+      await lab.send(
+        'GET',
+        `/api/network-traffic?connectionId=${lab.id}&device=${encodeURIComponent(device)}&period=1h`,
+      ),
+    ).toMatchObject({ rxBytes: null });
   expect(JSON.stringify(recorded)).not.toMatch(/00:00:5e|9000/);
   expect(lab.console.requests.some((request) => request.path.includes('/stat/device'))).toBe(true);
   expect(lab.console.requests.some((request) => request.path.includes('/stat/sta'))).toBe(false);

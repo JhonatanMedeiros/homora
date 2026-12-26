@@ -6,10 +6,7 @@ import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n';
 import { SourceStatus } from './traffic-source';
-import { isWan } from './traffic-series';
-
-const labelOf = ({ device, names }: TrafficDevice) =>
-  names.length > 0 ? `${device} (${names.join(', ')})` : device;
+import { isWan, trafficDeviceLabel } from './traffic-series';
 
 type Props = {
   headingId: string;
@@ -40,7 +37,7 @@ export function TrafficHeader(props: Props) {
           >
             {source.devices.map((item) => (
               <FormSelectOption key={item.device} value={item.device}>
-                {labelOf(item)}
+                {trafficDeviceLabel(item)}
               </FormSelectOption>
             ))}
           </FormSelect>
