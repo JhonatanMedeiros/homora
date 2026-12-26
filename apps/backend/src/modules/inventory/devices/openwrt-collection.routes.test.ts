@@ -99,10 +99,28 @@ it('reads the summary with no client data and no consent', async () => {
     interfaces: [{ name: 'wan', device: 'eth1', rxBytes: 1_000_000, txBytes: 500_000 }],
     wirelessInterfaces: 1,
     notRead: [],
+    routerPorts: {
+      status: 'ok',
+      ports: [{ name: 'eth1', role: null, state: 'link', speedMbps: null }],
+    },
   });
   expect(called()).not.toContain('assoclist');
   expect(called()).not.toContain('getDHCPLeases');
   expect(JSON.stringify(reading)).not.toMatch(/00:00:5e|192\.0\.2|synthetic-phone|SYNTHETIC/i);
+});
+
+it('keeps the summary for an access list written before ports, and says why there are none', async () => {
+  lab.router.state.allowed.delete('luci-rpc getBoardJSON');
+  const reading = await lab.send<ResponseOf<typeof integrations.data>>(
+    'GET',
+    `/api/connections/${lab.id}/data`,
+  );
+  expect(reading.data).toMatchObject({
+    version: '25.12.7',
+    wirelessInterfaces: 1,
+    notRead: [],
+    routerPorts: { status: 'denied' },
+  });
 });
 
 it('collects only after consent, lists stations and keeps wired presence unknown', async () => {

@@ -142,6 +142,15 @@ An OpenWrt connection can too, under the same consent. It reports the Wi-Fi stat
 leases. A lease with no station is kept as **Listed, not seen connected**, and since OpenWrt does not say which wired
 devices are connected, that count is unknown rather than zero.
 
+**Router ports.** **Network → Overview** lists, for an OpenWrt connection, the ports its system declares: each one's
+name, **Link up** (with the speed, when the driver reports it), **No link**, **Port disabled; cable unknown** or **No
+reading**. **No link** does not mean the port is free: the cable may lead to a device that is off. **WAN** and **LAN**
+come from the configuration in use, and a port whose role cannot be told for sure has neither, as on a router used as an
+access point. The list is ordered by name and does not show where each port is on the box. It needs no consent, because
+it says nothing about who is connected, and it is not stored. It needs one permission that access lists written for
+earlier versions do not have; see the [OpenWrt reference](../integrations.md#openwrt). Routers with a swconfig switch
+and Omada controllers show no ports. Nothing here has been checked against a router's hardware.
+
 **Wi-Fi.** **Network → Wi-Fi** (`/network/wifi`) shows, for each connection with collection on, its Wi-Fi clients, access
 points, weak signals and, for Omada, the controller's unresolved alerts of the last 24 hours. Each access point has its
 clients per band and by signal, each drawn as its record says: **good** above -60 dBm, **fair** from -60 to -69, **weak** at -70 dBm or weaker. A client

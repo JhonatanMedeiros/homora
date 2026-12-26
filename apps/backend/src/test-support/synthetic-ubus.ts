@@ -88,6 +88,7 @@ export async function startSyntheticRouter(certificate: { key: string; cert: str
       'iwinfo info',
       'iwinfo assoclist',
       'luci-rpc getDHCPLeases',
+      'luci-rpc getBoardJSON',
     ]),
     sessions: new Set<string>(),
     exchanges: [] as UbusExchange[],
@@ -119,7 +120,11 @@ export async function startSyntheticRouter(certificate: { key: string; cert: str
           ],
         };
       case 'network.device status':
-        return { eth1: counters(data.rx, data.tx) };
+        return {
+          eth1: { ...counters(data.rx, data.tx), type: 'Network device', carrier: true },
+        };
+      case 'luci-rpc getBoardJSON':
+        return { network: { wan: { device: 'eth1', protocol: 'dhcp', macaddr: mac(9) } } };
       case 'iwinfo devices':
         return { devices: ['phy0-ap0'] };
       case 'iwinfo info':

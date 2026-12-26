@@ -7,7 +7,7 @@ export const openWrtDefinition: CodeDefinition = {
   label: 'OpenWrt',
   mark: 'OW',
   brandIcon: 'openwrt',
-  capabilities: ['network-summary'],
+  capabilities: ['network-summary', 'router-ports'],
   fields: [
     urlField({
       httpsOnly: true,

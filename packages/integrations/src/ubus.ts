@@ -11,7 +11,8 @@ export type UbusReadCall =
   | { object: 'iwinfo'; method: 'devices' }
   | { object: 'iwinfo'; method: 'info'; device: string }
   | { object: 'iwinfo'; method: 'assoclist'; device: string }
-  | { object: 'luci-rpc'; method: 'getDHCPLeases' };
+  | { object: 'luci-rpc'; method: 'getDHCPLeases' }
+  | { object: 'luci-rpc'; method: 'getBoardJSON' };
 
 type NameOf<Call> = Call extends UbusReadCall ? `${Call['object']} ${Call['method']}` : never;
 export type UbusCallName = NameOf<UbusReadCall>;

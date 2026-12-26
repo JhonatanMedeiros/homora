@@ -27,6 +27,7 @@ export const answers: Record<string, unknown> = {
   'iwinfo info': fixture('openwrt/iwinfo-info.json'),
   'iwinfo assoclist': fixture('openwrt/iwinfo-assoclist.json'),
   'luci-rpc getDHCPLeases': fixture('openwrt/dhcp-leases.json'),
+  'luci-rpc getBoardJSON': fixture('openwrt/board-json-x86.json'),
 };
 type Answer = UbusResult | Error | undefined;
 
@@ -52,6 +53,13 @@ const expected = {
   ],
   wirelessInterfaces: 2,
   notRead: [],
+  routerPorts: {
+    status: 'ok',
+    ports: [
+      { name: 'eth0', role: null, state: 'unread', speedMbps: null },
+      { name: 'eth1', role: null, state: 'link', speedMbps: null },
+    ],
+  },
 };
 
 describe('openwrt adapter contract', () => {
@@ -84,6 +92,7 @@ describe('openwrt adapter contract', () => {
       'network.interface dump',
       'network.device status',
       'iwinfo devices',
+      'luci-rpc getBoardJSON',
     ]);
     expect(JSON.stringify(summary)).not.toMatch(
       /synthetic-router|00:00:5e|192\.0\.2|Synthetic net|password-SYNTHETIC/i,
@@ -224,6 +233,22 @@ describe('openwrt answers recorded from a virtual router', () => {
         ['wan6', 'eth1', 1620],
       ],
     );
+  });
+
+  it('lists ports from a status without speed, with the default route over IPv6', async () => {
+    // The board description was not recorded: it is written by hand for the recorded devices.
+    const board = fixture('openwrt/board-json-x86.json');
+    const { adapter } = setup((name) => ({
+      status: 'ok',
+      data: name === 'luci-rpc getBoardJSON' ? board : recorded[name],
+    }));
+    expect((await adapter.collect(validConfig)).routerPorts).toEqual({
+      status: 'ok',
+      ports: [
+        { name: 'eth0', role: 'lan', state: 'link', speedMbps: null },
+        { name: 'eth1', role: 'wan', state: 'link', speedMbps: null },
+      ],
+    });
   });
 
   it('reads stations and both lease families', async () => {

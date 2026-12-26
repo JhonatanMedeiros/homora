@@ -3,6 +3,8 @@
  * OpenWrt 25.12.7 is built from (see the fixtures). Everything is bounded, only the listed fields
  * are kept, and a value that is missing or out of range is left out rather than interpreted.
  */
+import { parseRouterPorts, type RouterPorts } from '@homora/shared';
+
 export const MAX_INTERFACES = 64;
 export const MAX_NETWORK_DEVICES = 512;
 /** Wireless interfaces read one by one; more are reported as a gap. */
@@ -18,7 +20,7 @@ export class OpenWrtInvalid extends Error {
   }
 }
 
-const record = (value: unknown): Record<string, unknown> => {
+export const record = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new OpenWrtInvalid();
   return value as Record<string, unknown>;
 };
@@ -26,7 +28,7 @@ const list = (value: unknown, max: number): unknown[] => {
   if (!Array.isArray(value) || value.length > max) throw new OpenWrtInvalid();
   return value;
 };
-const optionalRecord = (value: unknown): Record<string, unknown> | null =>
+export const optionalRecord = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
@@ -44,7 +46,7 @@ const natural = (value: unknown): number | null =>
 
 /** A Linux interface name, the only kind of value ever sent back to the router. */
 const DEVICE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}$/;
-const deviceName = (value: unknown) =>
+export const deviceName = (value: unknown) =>
   typeof value === 'string' && DEVICE_NAME.test(value) ? value : null;
 
 const MAC = /^[0-9a-f]{2}(?::[0-9a-f]{2}){5}$/i;
@@ -62,10 +64,19 @@ export type OpenWrtInterface = {
   name: string;
   up: boolean;
   device: string | null;
+  /** The device under a tunnel such as PPPoE, where its cable is. */
+  physicalDevice: string | null;
+  defaultRoute: boolean;
   upSeconds: number | null;
 };
 
-/** `network.interface dump`: addresses, routes and neighbours in it are not read. */
+/** A route to everywhere. Its next hop is an address, and not read. */
+const isDefaultRoute = (value: unknown) => {
+  const route = optionalRecord(value);
+  return route?.mask === 0 && (route.target === '0.0.0.0' || route.target === '::');
+};
+
+/** `network.interface dump`: addresses and neighbours in it are not read, only default routes. */
 export function parseInterfaces(data: unknown): OpenWrtInterface[] {
   const found = new Map<string, OpenWrtInterface>();
   for (const item of list(record(data).interface, MAX_INTERFACES)) {
@@ -77,6 +88,8 @@ export function parseInterfaces(data: unknown): OpenWrtInterface[] {
       name,
       up: entry.up,
       device: deviceName(entry.l3_device) ?? deviceName(entry.device),
+      physicalDevice: deviceName(entry.device),
+      defaultRoute: Array.isArray(entry.route) && entry.route.some(isDefaultRoute),
       upSeconds: entry.up ? natural(entry.uptime) : null,
     });
   }
@@ -97,6 +110,66 @@ export function parseCounters(data: unknown): Map<string, OpenWrtCounters> {
     if (rxBytes !== null && txBytes !== null) counters.set(name, { rxBytes, txBytes });
   }
   return counters;
+}
+
+export type OpenWrtDevice = {
+  type: string | null;
+  devtype: string | null;
+  present: boolean;
+  up: boolean | null;
+  carrier: boolean | null;
+  speedMbps: number | null;
+  /** The CPU interface a DSA port hangs from. */
+  conduit: string | null;
+  parent: string | null;
+  vid: number | null;
+  members: string[];
+  vlans: { id: number; ports: string[] }[];
+};
+
+const flag = (value: unknown): boolean | null => (typeof value === 'boolean' ? value : null);
+/** Lenient: these only describe a device, and what is not the expected kind is left out. */
+const items = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value.slice(0, MAX_NETWORK_DEVICES) : [];
+const deviceNames = (value: unknown, read: (item: unknown) => unknown = (item) => item) =>
+  items(value).flatMap((item) => deviceName(read(item)) ?? []);
+
+/** `1000F` or `100H`: Mbit/s and the duplex, which `F` does not prove, so only the rate is kept. */
+function speedOf(value: unknown) {
+  const match = typeof value === 'string' ? /^([1-9]\d{0,6})[FH]$/.exec(value) : null;
+  return match ? Number(match[1]) : null;
+}
+
+/** A bridge VLAN member is its name and, after a colon, its tagging. */
+const untagged = (item: unknown) => (typeof item === 'string' ? item.split(':')[0] : null);
+
+/** `network.device status` again, for what tells the router's ports apart. No address is kept. */
+export function parseDevices(data: unknown): Map<string, OpenWrtDevice> {
+  const entries = Object.entries(record(data));
+  if (entries.length > MAX_NETWORK_DEVICES) throw new OpenWrtInvalid();
+  const devices = new Map<string, OpenWrtDevice>();
+  for (const [name, value] of entries) {
+    const entry = optionalRecord(value);
+    if (!entry) continue;
+    devices.set(name, {
+      type: text(entry.type, 32),
+      devtype: text(entry.devtype, 32),
+      present: entry.present !== false,
+      up: flag(entry.up),
+      carrier: flag(entry.carrier),
+      speedMbps: speedOf(entry.speed),
+      conduit: deviceName(entry.conduit),
+      parent: deviceName(entry.parent),
+      vid: natural(entry.vid),
+      members: deviceNames(entry['bridge-members']),
+      vlans: items(entry['bridge-vlans']).flatMap((row) => {
+        const vlan = optionalRecord(row);
+        const id = natural(vlan?.id);
+        return vlan && id !== null ? [{ id, ports: deviceNames(vlan.ports, untagged) }] : [];
+      }),
+    });
+  }
+  return devices;
 }
 
 /** `iwinfo devices`. A name the host could not send back is counted as unreadable. */
@@ -213,6 +286,8 @@ export type OpenWrtSummary = {
   wirelessInterfaces: number | null;
   /** The reads the router refused or does not have, as `object method`. */
   notRead: string[];
+  /** Null in a summary read before ports were. */
+  routerPorts: RouterPorts | null;
 };
 
 const nullable = <T>(value: unknown, read: (value: unknown) => T | null): T | null => {
@@ -250,6 +325,8 @@ export function parseSummary(value: unknown): OpenWrtSummary | null {
         if (!name) throw new OpenWrtInvalid();
         return name;
       }),
+      routerPorts:
+        data.routerPorts === undefined ? null : nullable(data.routerPorts, parseRouterPorts),
     };
   } catch {
     return null;

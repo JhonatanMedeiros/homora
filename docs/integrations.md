@@ -887,9 +887,17 @@ Homora can send these calls and no others ([ADR 0076](decisions/0076-ubus-read-t
 | `iwinfo info`            | Access point mode, network name and frequency           | `rpcd-mod-iwinfo` | No              |
 | `iwinfo assoclist`       | Wireless stations: MAC address and signal in dBm        | `rpcd-mod-iwinfo` | No              |
 | `luci-rpc getDHCPLeases` | Address leases: MAC address, host name and address      | `rpcd-mod-luci`   | No              |
+| `luci-rpc getBoardJSON`  | Names of the ports the system declares (optional)       | `rpcd-mod-luci`   | Yes             |
 
 - **The summary** names no client. Interface addresses, routes, neighbours, the router's host name
   and model are in the router's answers and are discarded.
+- **Router ports** ([guide](user-guide/inventory.md#network-devices)) are the names that `board.json` declares under
+  `lan` and `wan`, confirmed by `network.device status`: bridges, VLANs, radios, tunnels, the CPU interface of a DSA
+  switch and cellular uplinks are left out. Link is `up` and `carrier`, and speed is shown only with link. WAN is the
+  port under a default route and LAN the one under the `lan` interface, from `network.interface dump`. Of `board.json`
+  only the port names are kept: its hardware addresses and model are discarded, as are the addresses in the other two
+  answers. On x86 it usually declares only `eth0` and `eth1`, so extra cards are not listed. A `swconfig` switch is
+  reported as such, with no ports. Up to 32 ports.
 - **Counters are totals since the interface or router started**, in bytes, never a speed. Logical
   interfaces that share a device (often `wan` and `wan6`) show the same counter: do not add them.
 - **Traffic history** is off until a person turns it on in **Network → Traffic**. Homora then reads
@@ -926,7 +934,7 @@ These steps are done by you, as administrator. Homora only uses the result.
            "network.interface": ["dump"],
            "network.device": ["status"],
            "iwinfo": ["devices", "info", "assoclist"],
-           "luci-rpc": ["getDHCPLeases"]
+           "luci-rpc": ["getDHCPLeases", "getBoardJSON"]
          }
        }
      }
@@ -934,7 +942,7 @@ These steps are done by you, as administrator. Homora only uses the result.
    ```
 
    Do not add `file`, `uci`, `rc`, `scan` or any `write` entry. To never share client data, leave
-   `"iwinfo": ["devices"]` and remove the `luci-rpc` line; `info` under `system` stays. Add the file to
+   `"iwinfo": ["devices"]` and `"luci-rpc": ["getBoardJSON"]`; `info` under `system` stays. Add the file to
    `/etc/sysupgrade.conf`, or a firmware upgrade removes it.
 
 3. Create a login that has only that list. `uhttpd -m` prints the password hash. **Never leave the
@@ -969,6 +977,10 @@ These steps are done by you, as administrator. Homora only uses the result.
    With a certificate attached, this connection trusts it alone, not the public authorities: attach
    your CA's root, and nothing if a public authority issued the router's certificate.
 
+**Upgrading an access list.** `getBoardJSON` is new. An access list written for an earlier version keeps everything
+it had, and the ports card says what is missing. To add it, put `"getBoardJSON"` in the `luci-rpc` list of
+`/usr/share/rpcd/acl.d/homora.json` and run `/etc/init.d/rpcd restart`.
+
 **Removing access.** Delete the login or change its password and run `/etc/init.d/rpcd restart` to
 end its sessions at once. Without the restart Homora stops within five minutes, the longest it keeps
 a session. Deleting or editing the connection in Homora also drops the session and the consent.
@@ -976,13 +988,14 @@ a session. Deleting or editing the connection in Homora also drops the session a
 If the access list refused every read and you then fix it and restart `rpcd`, Homora can take up to
 five minutes to read again: it remembers a call refused twice for that long.
 
-**What the virtual router showed:** every read above with the access list and login commands as
+**What the virtual router showed:** every read above except `getBoardJSON`, added later, with the access list and login commands as
 written; the summary, clients, DHCPv4 and DHCPv6 leases and the screens; traffic recording equal to the
 router's counters; a self-signed certificate made with the command above accepted and the router's own
 one refused; each refused, missing, wrong-password and wrong-CA case reported as such.
 
 **Not verified, to be checked on hardware:** real radios and drivers (including ones that report no
-signal), 5 and 6 GHz, other architectures, switch ports, VLAN, mesh and multi-link (MLO) interfaces,
+signal), 5 and 6 GHz, other architectures, the port list (whether names match the box, which drivers report speed,
+SFP ports, roles behind VLANs, and `getBoardJSON` itself, never read from a running router), VLAN, mesh and multi-link (MLO) interfaces,
 large routers and the load of one collection per minute.
 
 ## Home page widgets

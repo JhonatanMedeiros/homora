@@ -13,6 +13,7 @@ import {
   MAX_WIRELESS,
   OpenWrtInvalid,
   parseCounters,
+  parseDevices,
   parseInterfaces,
   parseLeases,
   parseStations,
@@ -25,6 +26,7 @@ import {
   type OpenWrtSummary,
   type OpenWrtWireless,
 } from './contracts.js';
+import { parseBoard, routerPorts } from './ports.js';
 import { openWrtDefinition } from './definition.js';
 
 export type OpenWrtConfig = { url: string; username: string; secret: string };
@@ -171,16 +173,22 @@ export function createOpenWrtAdapter(
       { object: 'network.interface', method: 'dump' },
       parseInterfaces,
     );
-    const counters = await noted({ object: 'network.device', method: 'status' }, parseCounters);
+    const status = await noted({ object: 'network.device', method: 'status' }, (data) => ({
+      counters: parseCounters(data),
+      devices: parseDevices(data),
+    }));
     const wireless = await noted({ object: 'iwinfo', method: 'devices' }, parseWirelessDevices);
     if (interfaces.value === null && wireless.value === null && uptime.value === null)
       throw nothing([interfaces, wireless, uptime]);
+    // Optional: an access list written before it existed refuses it, which the ports card says,
+    // and the summary is not incomplete for that.
+    const board = await read({ object: 'luci-rpc', method: 'getBoardJSON' }, parseBoard);
     return {
       version: version.value,
       uptimeSeconds: uptime.value,
       interfaces:
         interfaces.value?.map(({ name, device, up }) => {
-          const held = device ? counters.value?.get(device) : undefined;
+          const held = device ? status.value?.counters.get(device) : undefined;
           return {
             name,
             device,
@@ -191,6 +199,15 @@ export function createOpenWrtAdapter(
         }) ?? null,
       wirelessInterfaces: wireless.value?.names.length ?? null,
       notRead,
+      routerPorts:
+        'reason' in board
+          ? { status: board.reason }
+          : routerPorts({
+              board: board.value,
+              devices: status.value?.devices ?? null,
+              interfaces: interfaces.value,
+              wireless: wireless.value?.names ?? [],
+            }),
     };
   }
 

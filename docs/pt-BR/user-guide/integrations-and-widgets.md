@@ -28,7 +28,7 @@ A integração **OpenWrt** (validada com um roteador 25.12.7 virtual, com Wi-Fi 
 Para preparar o roteador (passos seus, como administrador; a matriz de versões e os limites estão na [referência em inglês](/integrations#openwrt)):
 
 1. Tenha `uhttpd-mod-ubus`, `rpcd-mod-iwinfo` e `rpcd-mod-luci`, que uma imagem com LuCI normalmente traz. Sem HTTPS no roteador, instale `luci-ssl`.
-2. Crie `/usr/share/rpcd/acl.d/homora.json`, só com leituras, e inclua o arquivo em `/etc/sysupgrade.conf` para ele não se perder na atualização do firmware. Para nunca compartilhar dados de clientes, deixe `"iwinfo": ["devices"]` e remova a linha `luci-rpc`; o `info` de `system` fica:
+2. Crie `/usr/share/rpcd/acl.d/homora.json`, só com leituras, e inclua o arquivo em `/etc/sysupgrade.conf` para ele não se perder na atualização do firmware. Para nunca compartilhar dados de clientes, deixe `"iwinfo": ["devices"]` e `"luci-rpc": ["getBoardJSON"]`; o `info` de `system` fica:
 
    ```json
    {
@@ -40,12 +40,14 @@ Para preparar o roteador (passos seus, como administrador; a matriz de versões 
            "network.interface": ["dump"],
            "network.device": ["status"],
            "iwinfo": ["devices", "info", "assoclist"],
-           "luci-rpc": ["getDHCPLeases"]
+           "luci-rpc": ["getDHCPLeases", "getBoardJSON"]
          }
        }
      }
    }
    ```
+
+   `getBoardJSON` é nova e só alimenta a lista de [portas do roteador](inventory.md#dispositivos-de-rede): o Homora guarda apenas os nomes das portas. Uma lista de acesso escrita para uma versão anterior continua lendo o que lia, e o cartão das portas diz o que falta; para incluir, acrescente `"getBoardJSON"` à lista `luci-rpc` e rode `/etc/init.d/rpcd restart`.
 
 3. Crie um login que só tenha essa lista. `uhttpd -m` mostra o hash da senha. **Nunca deixe a opção de senha vazia: o rpcd passa a aceitar qualquer senha.**
 

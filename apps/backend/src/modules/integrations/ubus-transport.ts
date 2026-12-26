@@ -23,6 +23,7 @@ export const UBUS_READS: Readonly<
   'iwinfo info': { maxBodyBytes: 65_536, device: true },
   'iwinfo assoclist': { maxBodyBytes: 1_048_576, device: true },
   'luci-rpc getDHCPLeases': { maxBodyBytes: 1_048_576 },
+  'luci-rpc getBoardJSON': { maxBodyBytes: 65_536 },
 };
 
 const PATH = '/ubus';

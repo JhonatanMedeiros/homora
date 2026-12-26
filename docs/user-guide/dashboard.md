@@ -130,7 +130,8 @@ network. Its **Overview** works with no integration and reads from the top:
   them all in a table, with a link to each registered device. On a wide screen the drawings are links too.
 - **What is failing now**, with its [likely cause](#failure-impact), and the **access points** with their clients
   and weak signals. As in **Wi-Fi**, **≥** marks a count from a partial reading, and **—** one the source could not
-  make.
+  make. Beside them, for an OpenWrt connection, the [router ports](inventory.md#network-devices) by name, with link
+  and speed. The card says which permission is missing when the router does not allow the read.
 - Below, the connectivity references grouped into local and external destinations, what each connection reports,
   and the incidents of the last 7 days. Incidents are all of Homora's, not only network ones.
 

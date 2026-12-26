@@ -123,7 +123,8 @@ A **Visão geral** funciona sem nenhuma integração e se lê de cima para baixo
   links.
 - **O que está falhando agora**, com a [causa provável](#impacto-das-falhas), e os **pontos de acesso** com os
   clientes e os sinais fracos. Como em **Wi-Fi**, **≥** marca a contagem de uma leitura parcial e **—** uma que a
-  fonte não conseguiu fazer.
+  fonte não conseguiu fazer. Ao lado, para uma conexão OpenWrt, as [portas do roteador](inventory.md#dispositivos-de-rede)
+  em ordem de nome, com link e velocidade. O cartão diz qual permissão falta quando o roteador não permite a leitura.
 - Abaixo, as referências de conectividade separadas em destinos locais e externos, o que cada conexão informa e os
   incidentes dos últimos 7 dias. Os incidentes são todos os do Homora, não apenas os de rede.
 

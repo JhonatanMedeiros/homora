@@ -9,7 +9,7 @@ import {
   TrafficHighlight,
   useInternetTraffic,
 } from '@/features/catalog/inventory/index';
-import { NetworkSources, SpeedStat } from '@/features/integrations/network/index';
+import { NetworkSources, RouterPortsCards, SpeedStat } from '@/features/integrations/network/index';
 import { FailureNotice } from '@/features/monitoring/impact/index';
 import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
 import { t } from '@/i18n';
@@ -41,7 +41,11 @@ export function NetworkOverview() {
       ) : null}
       <TopUsage />
       <SignalRuler />
-      <AccessPoints />
+      {/* Access points take the row alone when no router reports its ports. */}
+      <div className="grid items-start gap-4 lg:grid-cols-2 lg:[&>:only-child]:col-span-2">
+        <AccessPoints />
+        <RouterPortsCards />
+      </div>
       <section aria-label={t('netdash.more')} className="flex min-w-0 flex-col gap-4">
         {traffic.none ? null : references}
         <NetworkSources kind="controller" />

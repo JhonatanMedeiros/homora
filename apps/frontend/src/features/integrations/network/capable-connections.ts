@@ -2,7 +2,9 @@ import { integrations } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
 
 /** The connections whose integration declares a capability; undefined until both lists answer. */
-export function useCapableConnections(capability: 'network-summary' | 'speedtest-results') {
+export function useCapableConnections(
+  capability: 'network-summary' | 'router-ports' | 'speedtest-results',
+) {
   const list = useApiQuery(integrations.connections);
   const catalog = useApiQuery(integrations.catalog);
   const types = new Set(

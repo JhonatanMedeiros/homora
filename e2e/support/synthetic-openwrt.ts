@@ -9,14 +9,31 @@ import { certificate } from './synthetic-certificate.js';
 /** Runs inside the container with no dependencies; the addresses are documentation ranges. */
 const SERVER = `
 const session = 'b'.repeat(32);
+const port = (more) => ({ present: true, type: 'Network device', devtype: 'dsa', up: true, ...more });
 const reads = {
   'system board': { release: { version: '25.12.7' } },
   'system info': { uptime: 90000 },
   'network.interface dump': {
-    interface: [{ interface: 'wan', up: true, uptime: 90000, device: 'eth1', l3_device: 'eth1' }],
+    interface: [
+      { interface: 'lan', up: true, uptime: 90000, device: 'br-lan', l3_device: 'br-lan' },
+      {
+        interface: 'wan', up: true, uptime: 90000, device: 'eth1', l3_device: 'eth1',
+        route: [{ target: '0.0.0.0', mask: 0 }],
+      },
+    ],
   },
   'network.device status': {
-    eth1: { up: true, statistics: { rx_bytes: 2000000, tx_bytes: 1000000 } },
+    'br-lan': { present: true, type: 'bridge', up: true, 'bridge-members': ['lan1', 'lan2', 'lan3'] },
+    eth1: port({ carrier: true, speed: '2500F', statistics: { rx_bytes: 2000000, tx_bytes: 1000000 } }),
+    lan1: port({ carrier: true, speed: '1000F' }),
+    lan2: port({ carrier: false }),
+    lan3: port({ up: false }),
+  },
+  'luci-rpc getBoardJSON': {
+    network: {
+      lan: { ports: ['lan1', 'lan2', 'lan3', 'sfp'], protocol: 'static' },
+      wan: { device: 'eth1', protocol: 'dhcp', macaddr: '00:00:5E:00:53:09' },
+    },
   },
   'iwinfo devices': { devices: ['phy0-ap0'] },
   'iwinfo info': { mode: 'Master', ssid: 'Synthetic net', frequency: 5180 },

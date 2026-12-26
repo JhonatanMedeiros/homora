@@ -85,7 +85,7 @@ describe('what can be sent', () => {
       'board',
       {},
     ]);
-    expect(router.state.exchanges.at(-2)!.body.params.slice(1)).toEqual([
+    expect(router.state.exchanges.at(-3)!.body.params.slice(1)).toEqual([
       'iwinfo',
       'assoclist',
       { device: 'phy0-ap0' },
@@ -97,6 +97,20 @@ describe('what can be sent', () => {
       expect(exchange.headers.authorization).toBeUndefined();
       expect(exchange.headers.cookie).toBeUndefined();
     }
+  });
+
+  it('lists these reads and no other; a new one has to be added here on purpose', () => {
+    expect(Object.keys(UBUS_READS)).toEqual([
+      'system board',
+      'system info',
+      'network.interface dump',
+      'network.device status',
+      'iwinfo devices',
+      'iwinfo info',
+      'iwinfo assoclist',
+      'luci-rpc getDHCPLeases',
+      'luci-rpc getBoardJSON',
+    ]);
   });
 
   it.each([

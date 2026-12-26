@@ -146,6 +146,15 @@ Uma conexão OpenWrt também pode, com o mesmo consentimento. Ela informa as est
 concessões DHCP. Uma concessão sem estação fica como **Listado, sem presença confirmada**, e como o OpenWrt não diz quais
 aparelhos com cabo estão conectados, essa contagem é desconhecida, e não zero.
 
+**Portas do roteador.** **Rede → Visão geral** lista, para uma conexão OpenWrt, as portas que o sistema dela declara:
+o nome de cada uma e **Com link** (com a velocidade, quando o driver informa), **Sem link**, **Porta desativada; cabo
+desconhecido** ou **Sem leitura**. **Sem link** não quer dizer porta livre: o cabo pode estar ligado a um aparelho
+desligado. **WAN** e **LAN** vêm da configuração em uso, e uma porta cujo papel não se sabe com certeza fica sem os
+dois, como num roteador usado como ponto de acesso. A lista segue a ordem dos nomes e não mostra onde cada porta fica na
+caixa. Não exige consentimento, porque nada diz sobre quem está conectado, e não é guardada. Exige uma permissão que as
+listas de acesso escritas para versões anteriores não têm; veja a [referência do OpenWrt](/integrations#openwrt).
+Roteadores com switch swconfig e controladores Omada não mostram portas. Nada disso foi conferido em um roteador físico.
+
 **Wi-Fi.** **Rede → Wi-Fi** (`/network/wifi`) mostra, para cada conexão com a coleta ligada, os clientes Wi-Fi, os
 pontos de acesso, os sinais fracos e, no Omada, os alertas não resolvidos do controlador nas últimas 24 horas. Cada ponto
 de acesso traz os clientes por banda e por sinal, cada um desenhado como o cadastro diz: **bom** acima de -60 dBm, **regular** de -60 a -69, **fraco** em

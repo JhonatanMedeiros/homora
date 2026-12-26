@@ -16,9 +16,10 @@ considered: both need broader access.
 
 A second host-owned transport, narrower than the GET one.
 
-1. **A closed set of calls.** `UbusReadCall` in the SDK lists eight object and method pairs:
+1. **A closed set of calls.** `UbusReadCall` in the SDK lists nine object and method pairs:
    `system board`, `system info`, `network.interface dump`, `network.device status`,
-   `iwinfo devices`, `iwinfo info`, `iwinfo assoclist` and `luci-rpc getDHCPLeases`. The host holds
+   `iwinfo devices`, `iwinfo info`, `iwinfo assoclist`, `luci-rpc getDHCPLeases` and
+   `luci-rpc getBoardJSON`. The host holds
    the same list with a response limit for each, checks every call against it at run time and builds
    the request. The only argument a caller supplies is an interface name, for `iwinfo info` and
    `iwinfo assoclist`, matching a Linux interface name. `list` is never sent. Adding a call changes
@@ -49,10 +50,20 @@ A second host-owned transport, narrower than the GET one.
    wired or wireless clients; the stored counts are then null. DHCP leases are recorded as listed,
    never as present ([ADR 0073](0073-network-observations.md)).
 
+8. **Router ports from an optional read.** `luci-rpc getBoardJSON` (`/etc/board.json`, which LuCI also
+   treats as a read) was added for the port list of the summary. Only the port names under `lan` and `wan`
+   are kept. A port is listed by allow list: a declared name that `network.device status`, when it lists it,
+   calls a plain network device. A role is given only when the configuration in use answers it, and a port
+   that would be both WAN and LAN gets none. Refusal is normal for access lists written earlier: it hides
+   the list, names the missing step and is not counted among the reads that failed. `swconfig` switches need
+   a LuCI method that runs a command and returns chip port numbers, so they get an explanation instead.
+   `luci-rpc getNetworkDevices` was left out: it adds addresses and only unconfigured ports.
+
 ## Consequences
 
 A service whose reads are POSTs still needs its own reviewed transport; this one is about ubus and
 cannot express anything else. The web API's collection counts became nullable; stored readings of
 earlier versions keep their numbers and no migration is needed. Someone with the Homora host and the
 stored password can do whatever the rpcd login allows, which is why the access list matters.
-Behavior on real routers, including the answer shapes read from the sources, remains unverified.
+Behavior on real routers, including the answer shapes read from the sources, remains unverified; the port
+read in particular has never been made against a running router, physical or virtual.

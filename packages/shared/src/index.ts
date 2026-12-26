@@ -38,6 +38,7 @@ export * from './network-traffic.js';
 export * from './network-events.js';
 export * from './network-impact.js';
 export * from './network-topology.js';
+export * from './router-ports.js';
 export * from './ip-address.js';
 export * from './energy.js';
 export * from './house.js';
