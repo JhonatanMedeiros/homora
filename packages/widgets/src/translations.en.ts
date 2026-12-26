@@ -1,3 +1,5 @@
+import { en as widgetNetworkClients } from './widgets/network-clients/messages.en.js';
+import { en as widgetNetworkConnectivity } from './widgets/network-connectivity/messages.en.js';
 import { en as widgetBeszelSummary } from './widgets/beszel-summary/messages.en.js';
 import { en as widgetDockerContainers } from './widgets/docker-containers/messages.en.js';
 import { en as summaryWidgetMessages } from './summary-messages.en.js';
@@ -47,4 +49,6 @@ export const widgetEnglish = {
   ...widgetHealthchecksJobs,
   ...widgetDockerContainers,
   ...widgetBeszelSummary,
+  ...widgetNetworkConnectivity,
+  ...widgetNetworkClients,
 } as const;

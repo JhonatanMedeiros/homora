@@ -1,0 +1,45 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/rpcd/blob/d99f703e4035d03fbcfbada3cb697db346c2b984/iwinfo.c",
+    "note": "ubus call iwinfo assoclist. Signal and noise are dBm (nl80211), printed as signed integers. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "results": [
+      {
+        "mac": "00:00:5E:00:53:01",
+        "signal": -58,
+        "signal_avg": -59,
+        "noise": -95,
+        "inactive": 40,
+        "connected_time": 3600,
+        "thr": 0,
+        "authorized": true,
+        "authenticated": true,
+        "preamble": "long",
+        "wme": true,
+        "mfp": false,
+        "tdls": false,
+        "rx": {
+          "packets": 10,
+          "bytes": 1000
+        },
+        "tx": {
+          "packets": 10,
+          "bytes": 1000
+        }
+      },
+      {
+        "mac": "00:00:5E:00:53:02",
+        "signal": -71,
+        "signal_avg": -72,
+        "noise": -95,
+        "inactive": 1200,
+        "connected_time": 60,
+        "thr": 0,
+        "authorized": true,
+        "authenticated": true
+      }
+    ]
+  }
+}

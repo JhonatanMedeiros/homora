@@ -21,8 +21,12 @@ export const importContext = (db: DatabaseSync): ImportContext => ({
   added: 0,
 });
 
-export const notice = (context: ImportContext, code: InventoryNoticeCode, name: string) =>
-  context.report.notices.push({ code, name });
+export const notice = (
+  context: ImportContext,
+  code: InventoryNoticeCode,
+  name: string,
+  item?: string,
+) => context.report.notices.push({ code, name, ...(item === undefined ? {} : { item }) });
 
 const refused = (error: unknown) =>
   error instanceof InventoryError ||

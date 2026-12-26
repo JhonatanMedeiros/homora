@@ -6,8 +6,8 @@ are not in any store: you install their APK files yourself.
 
 | App                        | Shows                                                                        |
 | -------------------------- | ---------------------------------------------------------------------------- |
-| Phone (Android)            | Service cards that open each service, four home screen widgets and shortcuts |
-| Watch (Wear OS 3 or newer) | Service list, a tile and four watch face complications                       |
+| Phone (Android)            | Service cards that open each service, five home screen widgets and shortcuts |
+| Watch (Wear OS 3 or newer) | Service list, two tiles and four watch face complications                    |
 
 ## Before you start
 
@@ -25,6 +25,7 @@ without their notes. With a source set up, it also reads the name,
 state and load of your [hosts](#hosts-and-containers-on-the-phone) and the names of containers and machines needing
 attention. It does not read check addresses,
 check settings, failure details, descriptions or passwords, and a user or password written inside an address is removed.
+It also reads the [network summary](#network-summary), which is counts and times only.
 
 Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
 and where: if a phone or watch is lost, revoke its token in **Settings › Phone and watch**. The watch app shows names, state,
@@ -179,6 +180,33 @@ availability of the last 24 hours. **Open on phone** shows the same service in H
 must have the app, and only the number of the service and an identifier of the connection are sent. **Add to favorites** changes only the watch: until you
 change one there, the favorites are the services pinned in the web. Swipe right to return to the list.
 
+## Network summary
+
+If you mark probes as [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline), the phone, a widget and a watch tile show
+whether they answer, added up as **External** (a public address) and **Local** (an address of your network):
+
+| State         | Meaning                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| Answering     | Every reference not in maintenance answers                                               |
+| Attention     | Some fail or answer slowly                                                               |
+| Not answering | Every reference of that kind fails                                                       |
+| Maintenance   | They are all in a maintenance window                                                     |
+| Unknown       | A current answer is missing and none is known to fail; **Old check** when one is overdue |
+
+The device receives how many references there are, how many answer and when they were checked: no probe name, address,
+IP or MAC, and nothing of the inventory or of network clients. There is therefore nothing for discreet mode to hide.
+One failing reference does not prove your provider is down.
+
+- **Phone:** **Home** shows the summary once a reference is marked; touch it for the detail, with the time of the last
+  check and since when a kind has not answered. A saved answer is shown as **Old data**, without how many answer.
+- **Widget:** add **Homora network**. It opens the detail, shows no state once its data is more than an hour old or the
+  server cannot be reached, and has nothing to configure.
+- **Watch:** add the **Homora network** tile. It shows no state with data older than 20 minutes or after a failed read.
+  Touch it, or **Network** in the watch app, for the detail, which also leaves the count out of a saved answer.
+
+A server without this summary leaves the phone's **Home** as before; the widget, the tile and the detail ask you to
+update the server. Apps from before the summary keep working with a newer server and ignore it.
+
 ## Incidents and maintenance
 
 The **Incidents** section shows open outages first, maintenance in progress and scheduled, and the finished outages of
@@ -216,8 +244,9 @@ Long-press the phone's home screen, open Widgets, choose Homora and pick one:
 | Summary       | How many are online and which one needs attention |
 | Compact       | The count in a single cell                        |
 | One service   | The state of one service                          |
+| Network       | The [network summary](#network-summary)           |
 
-Each placed widget has its own choice: **all services**, **favorites**, **one group** or **chosen services**, and for
+Each placed widget, except **Network**, has its own choice: **all services**, **favorites**, **one group** or **chosen services**, and for
 **One service**, which one. Choose it when adding the widget, later from the widget's long-press menu where the launcher
 offers it, or under **Settings › Widgets**. Hold a widget to resize it; smaller sizes show less.
 

@@ -233,11 +233,13 @@ adicionar o que você já roda no Docker ou deixar um assistente de IA arrumar o
 ## Integrações compatíveis
 
 Proxmox VE · Jellyfin · Home Assistant · Uptime Kuma · AdGuard Home · Pi-hole · Speedtest Tracker · Portainer ·
-NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · Beszel · Frigate
+NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · OpenWrt · Beszel · Frigate · MikroTik · UniFi Network · OPNsense
 
 Todas são **somente leitura**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale e TP-Link Omada foram validadas
-com instalações reais; as demais, com mocks e respostas de exemplo. Veja
+com instalações reais; as demais, com mocks e respostas de exemplo. Speedtest Tracker, OpenWrt, MikroTik, UniFi Network
+e OPNsense também rodaram como software real em ambiente virtual, sem hardware. Veja
 a [referência de integrações](docs/integrations.md#integration-status) e [como escrever uma](docs/adapters.md).
+O MikroTik está implementado e não validado: as fixtures foram escritas à mão a partir do manual do RouterOS 7.26, e nenhum roteador foi contatado.
 
 ## Seguro por projeto
 

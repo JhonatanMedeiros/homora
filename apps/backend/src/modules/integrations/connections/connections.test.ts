@@ -217,10 +217,23 @@ it('records the result of an explicit test as a short reason and clears it when 
 
 it('classifies test failures without keeping the service message', async () => {
   const { testFailureReason } = await import('./integration-connection-config.js');
+  // Every adapter names its cause the same way, whatever its own error class is.
+  const failed = (networkFailure: string, kind = networkFailure) =>
+    testFailureReason(Object.assign(new Error('Fixed words.'), { networkFailure, kind }));
+  expect(failed('auth')).toBe('rejected');
+  expect(failed('refused')).toBe('http-error');
+  expect(failed('certificate')).toBe('certificate');
+  expect(failed('unavailable', 'timeout')).toBe('timeout');
+  expect(failed('unavailable', 'oversized')).toBe('failed');
+  expect(failed('unavailable')).toBe('failed');
+  expect(failed('rate-limited')).toBe('rate-limited');
+  expect(failed('site')).toBe('site');
+  expect(failed('unsupported')).toBe('failed');
   expect(testFailureReason(new Error('HTTP response 401.'))).toBe('rejected');
   expect(testFailureReason(new Error('HTTP response 403.'))).toBe('rejected');
   expect(testFailureReason(new Error('HTTP response 500.'))).toBe('http-error');
   expect(testFailureReason(new Error('Timeout exceeded.'))).toBe('timeout');
+  expect(testFailureReason(new Error('Response exceeded limit.'))).toBe('failed');
   expect(testFailureReason(new Error('Integration temporarily unavailable.'))).toBe('unavailable');
   expect(testFailureReason(new Error('Invalid JSON response.'))).toBe('invalid-response');
   expect(testFailureReason(new Error('connect ECONNREFUSED 10.0.0.5:8123'))).toBe('failed');
@@ -243,6 +256,54 @@ it('classifies test failures without keeping the service message', async () => {
   expect(testFailureReason('x')).toBe('failed');
 });
 
+it('reads a stored connection from before boolean fields existed', async () => {
+  const { parseConnectionData } = await import('./integration-connection-config.js');
+  expect(
+    parseConnectionData({
+      publicConfig: JSON.stringify({
+        url: 'https://ha.example',
+        allowPrivate: true,
+        entityId: 'sensor.a',
+      }),
+    } as never),
+  ).toMatchObject({
+    url: 'https://ha.example',
+    allowPrivate: true,
+    entityId: 'sensor.a',
+  });
+});
+
+it('stores a boolean field only when it is on and keeps text fields', async () => {
+  const { mergePublicFields } = await import('./integration-connection-config.js');
+  const fields = [
+    { key: 'username', kind: 'text', required: true },
+    { key: 'slug', kind: 'text', required: false },
+    { key: 'readExtra', kind: 'boolean', required: false },
+  ];
+  expect(mergePublicFields(fields, { username: 'ada' }, undefined)).toEqual({ username: 'ada' });
+  expect(mergePublicFields(fields, {}, { username: 'ada', slug: 'home' })).toEqual({
+    username: 'ada',
+    slug: 'home',
+  });
+  expect(mergePublicFields(fields, { slug: '' }, { username: 'ada', slug: 'home' })).toEqual({
+    username: 'ada',
+  });
+  expect(mergePublicFields(fields, { readExtra: true }, { username: 'ada' })).toEqual({
+    username: 'ada',
+    readExtra: true,
+  });
+  expect(
+    mergePublicFields(fields, { readExtra: false }, { username: 'ada', readExtra: true }),
+  ).toEqual({ username: 'ada' });
+  expect(mergePublicFields(fields, {}, { username: 'ada', readExtra: true })).toEqual({
+    username: 'ada',
+    readExtra: true,
+  });
+  expect(mergePublicFields(fields, { readExtra: 'yes' }, { username: 'ada' })).toEqual({
+    username: 'ada',
+  });
+});
+
 it('keeps the stored allowPrivate when an update does not submit it', async () => {
   const { prepareConnection } = await import('./integration-connection-config.js');
   const row = {
@@ -255,4 +316,50 @@ it('keeps the stored allowPrivate when an update does not submit it', async () =
   expect(
     prepareConnection({ allowPrivate: false } as never, row, {}, () => ({})).data.allowPrivate,
   ).toBe(false);
+});
+
+it('keeps the saved CA when the address changes and the form does not remove it', async () => {
+  const { prepareConnection } = await import('./integration-connection-config.js');
+  const ca = [
+    '-----BEGIN CERTIFICATE-----',
+    'MIIBjDCCATOgAwIBAgIUOKUh4MdGCp22nU0xahiK//EOzLUwCgYIKoZIzj0EAwIw',
+    'HDEaMBgGA1UEAwwRc3ludGhldGljLXRlc3QtY2EwHhcNMjYxMjI2MTkzODI4WhcN',
+    'MzYxMjIzMTkzODI4WjAcMRowGAYDVQQDDBFzeW50aGV0aWMtdGVzdC1jYTBZMBMG',
+    'ByqGSM49AgEGCCqGSM49AwEHA0IABMmYOp9/rsl/t+FZY1thWMJ+lMDgPhrQcw8W',
+    'sEiBcMF+p5YCK8bVbldGNS+04CItMctglP0CQ+ujzF6p7ebavlejUzBRMB0GA1Ud',
+    'DgQWBBSquS3yt8B5ZQxQypG9OORqzTdVIzAfBgNVHSMEGDAWgBSquS3yt8B5ZQxQ',
+    'ypG9OORqzTdVIzAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMCA0cAMEQCIHp2',
+    'SKZmQSaB/DQ9nD148PavxPb1Zmw1nk2oGtsCUkyaAiAn5nvHYT9W0nJcdGLl239g',
+    'GETSZkG1+p7ObCEMW5GfWA==',
+    '-----END CERTIFICATE-----',
+  ].join('\n');
+  const row = {
+    type: 'mikrotik',
+    name: 'Router',
+    publicConfig: JSON.stringify({
+      url: 'https://router.example',
+      allowPrivate: true,
+      username: 'monitoring',
+    }),
+  } as never;
+  const result = prepareConnection(
+    {
+      url: 'https://other.example',
+      secret: 'new-secret',
+      username: 'monitoring',
+    } as never,
+    row,
+    { secret: 'old-secret', ca },
+    () => ({}),
+  );
+  expect(result.keys.ca).toBe(ca);
+  expect(result.keys.secret).toBe('new-secret');
+  expect(
+    prepareConnection(
+      { url: 'https://other.example', secret: 'new-secret', removeCa: true } as never,
+      row,
+      { secret: 'old-secret', ca },
+      () => ({}),
+    ).keys.ca,
+  ).toBeUndefined();
 });

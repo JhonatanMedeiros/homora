@@ -3,7 +3,7 @@ import type { MessageKey, Translate } from '../../i18n/messages.ts';
 
 /** The widgets on the home screen and what each one chose, in words. Pure. */
 
-export const WIDGET_KINDS = ['services', 'summary', 'compact', 'single'] as const;
+export const WIDGET_KINDS = ['services', 'summary', 'compact', 'single', 'network'] as const;
 export type WidgetKind = (typeof WIDGET_KINDS)[number];
 
 export type PlacedWidget = {
@@ -17,7 +17,11 @@ export const KIND_LABELS: Record<WidgetKind, MessageKey> = {
   summary: 'widgetSummary',
   compact: 'widgetCompact',
   single: 'widgetSingle',
+  network: 'widgetNetwork',
 };
+
+/** The network widget always shows the same summary, so it has nothing to choose. */
+export const isConfigurable = (kind: WidgetKind) => kind !== 'network';
 
 export function readPlaced(text: string): PlacedWidget[] {
   const list = JSON.parse(text) as PlacedWidget[];
@@ -29,6 +33,7 @@ export function selectionText(
   status: DeviceStatus | null,
   t: Translate,
 ): string {
+  if (kind === 'network') return t('widgetNetworkShows');
   if (selection?.scope === 'favorites') return t('filterFavorites');
   if (selection?.scope === 'services')
     return t('widgetChosen', { count: selection.ids?.length ?? 0 });

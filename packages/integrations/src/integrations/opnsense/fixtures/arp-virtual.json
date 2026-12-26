@@ -1,0 +1,57 @@
+{
+  "source": {
+    "kind": "captured",
+    "docs": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/scripts/interfaces/list_arp.py",
+    "note": "Recorded from a virtual OPNsense 26.7 nano image (product line OPNsense 26.7-amd64, core hash 821598263, FreeBSD 15.1-RELEASE-p1, Kea 3.0.3) on 2026-12-26. No hardware. MAC addresses, IP addresses and the host name were replaced with documentation values. No key, secret or certificate is included."
+  },
+  "body": [
+    {
+      "mac": "02:00:5e:00:53:02",
+      "ip": "192.0.2.10",
+      "intf": "em0",
+      "expired": false,
+      "expires": -1,
+      "permanent": true,
+      "type": "ethernet",
+      "manufacturer": "",
+      "hostname": "",
+      "intf_description": "LAN"
+    },
+    {
+      "mac": "02:00:5e:00:53:01",
+      "ip": "198.51.100.15",
+      "intf": "em1",
+      "expired": false,
+      "expires": -1,
+      "permanent": true,
+      "type": "ethernet",
+      "manufacturer": "",
+      "hostname": "",
+      "intf_description": "WAN"
+    },
+    {
+      "mac": "02:00:5e:00:53:30",
+      "ip": "198.51.100.2",
+      "intf": "em1",
+      "expired": false,
+      "expires": 791,
+      "permanent": false,
+      "type": "ethernet",
+      "manufacturer": "",
+      "hostname": "",
+      "intf_description": "WAN"
+    },
+    {
+      "mac": "02:00:5e:00:53:02",
+      "ip": "192.0.2.1",
+      "intf": "vlan01",
+      "expired": false,
+      "expires": -1,
+      "permanent": true,
+      "type": "vlan",
+      "manufacturer": "",
+      "hostname": "",
+      "intf_description": "LAB"
+    }
+  ]
+}

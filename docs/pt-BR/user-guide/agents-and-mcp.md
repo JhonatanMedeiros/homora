@@ -95,6 +95,33 @@ Um incidente inexistente retorna um erro da ferramenta com `{ "code": "not-found
 
 [Leia o guia completo de MCP em inglês](/user-guide/agents-and-mcp) e o [inventário de capacidades em inglês](/agent-capabilities).
 
+## Rede
+
+`network:read` permite que um agente pergunte se a sua rede funciona, como ela se comportou e o que uma falha leva junto.
+É opcional: tokens existentes não ganham o escopo, nenhum perfil pronto o inclui e um agente não pode concedê-lo por
+proposta. As três ferramentas só leem o que o Homora já gravou; nenhuma coleta, sonda ou altera nada.
+
+- `get_network_availability`: se as suas
+  [referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline) respondem (externa e
+  local) e, para cada fonte de rede, quando foi lida pela última vez, se essa leitura é atual e completa, por que a
+  última tentativa falhou e quantos pontos de acesso estão online, offline ou desconhecidos.
+- `get_network_trends`: verificações das referências respondidas, com falha e não julgadas, e tráfego gravado das
+  interfaces em bytes, em `24h` (padrão), `7d`, `30d` ou `90d`. Um `connectionId` opcional limita o tráfego a uma fonte.
+- `get_network_impact`: o que pode estar causando o que falha agora, ou em torno de um `incidentId`, com as evidências
+  a favor e contra cada causa. Toda causa é uma inferência, marcada como `probable` (provável) ou apenas `possible`
+  (possível); um relatório pode não trazer nenhuma provável, ou nenhuma causa.
+
+As respostas **não levam nomes**: nem endereço IP ou MAC, hostname, cliente, SSID, nome de interface, ponto de acesso,
+serviço ou equipamento. Um monitor aparece como `monitorId` e um equipamento como `assetRef`; o agente só descobre o que
+são com o escopo que já os lista (`services:read`, `probes:read` ou `inventory:read`). Registros cadastrados como
+dispositivos de rede não recebem referência nenhuma. Nada sobre clientes individuais é retornado, nem a contagem.
+
+`null` significa desconhecido e `0` é um zero medido. Uma resposta traz no máximo 20 fontes, 8 séries de tráfego de 45
+pontos e, no impacto, 5 causas com 15 monitores afetados cada; `truncated` avisa quando algo ficou de fora. Cada leitura
+feita por um token com o escopo aparece em **Atividade** com o nome do agente e a ferramenta, marcada como falha quando o
+incidente não existe ou a leitura não pôde ser concluída. Uma chamada recusada não aparece. Veja a
+[ADR 0082](../../decisions/0082-network-queries-for-agents.md).
+
 ## Inventário físico
 
 `inventory:read` e `inventory:propose` são opcionais: tokens existentes não ganham nenhum dos dois, nenhum perfil pronto

@@ -252,7 +252,7 @@ describe('clients and collection state', () => {
       envelope({ data: [], clientStat: { total: 'x', wired: 0, wireless: 0 } }),
       envelope({ data: [], clientStat: { total: 5, wired: -1, wireless: 0 } }),
       envelope({ data: [{}, {}], clientStat: { total: 2, wired: 1, wireless: 1 } }),
-      envelope({ data: [] }),
+      envelope({ data: [], clientStat: [] }),
     ];
     const observed = await Promise.all(
       bodies.map((body) => setup({ clients: { status: 200, body } }).adapter.collect(config)),
@@ -263,6 +263,34 @@ describe('clients and collection state', () => {
       expect(data.devices).not.toBeNull();
       expect(data.alerts).not.toBeNull();
     }
+  });
+
+  // The published schema requires neither: absent is unknown, and never a zero.
+  it.each([
+    ['no clientStat', { data: [] }],
+    ['a null clientStat', { data: [], clientStat: null }],
+    ['a count missing', { data: [], clientStat: { total: 0, wired: 0 } }],
+  ])('reads a site with %s as counts not reported', async (_label, result) => {
+    const data = await setup({
+      clients: { status: 200, body: envelope(result) },
+    }).adapter.collect(config);
+    expect(data.clients).toBeNull();
+    expect(data.unavailable).toEqual({ clients: 'not-reported' });
+    expect(data.devices).not.toBeNull();
+    const stats = createOmadaPresentation(t).stats(data)!;
+    expect(find(stats, 'omada.clients')).toBe(unavailableDash);
+    expect(find(stats, 'omada.clientHistory')).toBeUndefined();
+  });
+
+  it.each([
+    ['disabled', collection(false, false), 'collection-disabled'],
+    ['unknown', collection(true, false), 'collection-unknown'],
+  ])('explains counts that are also missing with history %s', async (_label, state, reason) => {
+    const data = await setup({
+      clients: { status: 200, body: envelope({ data: [] }) },
+      collection: state,
+    }).adapter.collect(config);
+    expect(data.unavailable.clients).toBe(reason);
   });
 });
 
@@ -440,6 +468,8 @@ describe('failures', () => {
       { alerts: { status: 401 } },
       { devices: { status: 200, body: envelope({}, -44112) } },
       { clients: { status: 200, body: envelope({}, -44106) } },
+      { alerts: { status: 200, body: envelope({}, -44113) } },
+      { sites: { status: 200, body: envelope({}, -44113) } },
       { sites: { status: 401 } },
       { sites: new Error('Integration authentication failed.') },
       { clients: new Error('Integration authentication unavailable.') },
@@ -464,6 +494,22 @@ describe('failures', () => {
     expect(error).toBeInstanceOf(OmadaError);
     expect((error as OmadaError).kind).toBe('rate-limited');
     expect((error as OmadaError).retryAfterSeconds).toBe(90);
+  });
+  // The Controller may answer its rate limit with HTTP 200.
+  it.each(['sites', 'clients', 'devices', 'alerts', 'collection'] as const)(
+    'treats -7132 on %s as a rate limit',
+    async (section) => {
+      const error = await setup({ [section]: { status: 200, body: envelope({}, -7132) } })
+        .adapter.collect(config)
+        .catch((e: unknown) => e);
+      expect((error as OmadaError).kind).toBe('rate-limited');
+    },
+  );
+  it('treats a login refused for its pace as a rate limit, not as a bad credential', async () => {
+    const error = await setup({ sites: new Error('Integration authentication rate limited.') })
+      .adapter.collect(config)
+      .catch((e: unknown) => e);
+    expect((error as OmadaError).kind).toBe('rate-limited');
   });
   it('maps certificate verification errors by code and never forwards transport text', async () => {
     const codes = [
@@ -525,6 +571,7 @@ describe('registration', () => {
     expect(auth.tokenFrom).toEqual({ type: 'body', path: ['result', 'accessToken'] });
     expect(auth.validityPath).toEqual(['result', 'expiresIn']);
     expect(auth.successCode).toEqual({ path: ['errorCode'], value: 0 });
+    expect(auth.replyCodes).toEqual({ revoked: [-44112, -44113], rateLimited: -7132 });
     expect(auth.sendAs).toEqual({ type: 'authorization', scheme: 'access-token' });
     expect(JSON.stringify(auth)).not.toMatch(/refreshToken|refresh_token/i);
   });
@@ -657,5 +704,45 @@ describe('presentation', () => {
       devices: null,
     });
     for (const key of used) expect(Object.keys(en)).toContain(key);
+  });
+});
+
+describe('omada replies recorded from a virtual Controller', () => {
+  const recorded = fixture('omada/recorded.json') as Record<string, unknown>;
+  const reply = (name: string): Response => ({ status: 200, body: recorded[name] });
+  const routes: Required<Routes> = {
+    sites: reply('sites'),
+    clients: reply('clients'),
+    devices: reply('devices'),
+    alerts: reply('alerts'),
+    collection: reply('history-enable'),
+  };
+
+  it('reads an empty site as measured zeros', async () => {
+    const summary = await setup(routes).adapter.collect(config);
+    expect(summary).toMatchObject({
+      clients: { total: 0, wired: 0, wireless: 0 },
+      clientCollection: 'enabled',
+      devices: { ap: { total: 0 }, switch: { total: 0 }, gateway: { total: 0 }, other: 0 },
+      alerts: { unresolved: 0 },
+      unavailable: {},
+    });
+  });
+
+  it.each([
+    ['dead-token', 'auth'],
+    ['wrong-secret', 'auth'],
+  ])('classifies the %s reply as %s', async (name, expected) => {
+    await expect(
+      setup({ ...routes, devices: reply(name) }).adapter.collect(config),
+    ).rejects.toMatchObject({ kind: expected });
+  });
+
+  it('keeps the other sections when one site read is refused', async () => {
+    const summary = await setup({ ...routes, clients: reply('other-site') }).adapter.collect(
+      config,
+    );
+    expect(summary.unavailable).toEqual({ clients: 'failed' });
+    expect(summary.devices).not.toBeNull();
   });
 });

@@ -4,10 +4,10 @@ O Homora tem dois apps Android pequenos para acompanhar serviços. O relógio e 
 são somente leitura; o celular também pode revisar propostas compatíveis quando recebe uma
 credencial separada. Eles não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
-| App                              | Mostra                                                   |
-| -------------------------------- | -------------------------------------------------------- |
-| Celular (Android)                | Cards que abrem cada serviço, quatro widgets e atalhos   |
-| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, um bloco (tile) e quatro complicações |
+| App                              | Mostra                                                       |
+| -------------------------------- | ------------------------------------------------------------ |
+| Celular (Android)                | Cards que abrem cada serviço, cinco widgets e atalhos        |
+| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, dois blocos (tiles) e quatro complicações |
 
 ## Antes de começar
 
@@ -24,6 +24,7 @@ disponibilidade, latência, quando os últimos incidentes começaram e terminara
 anotações. Com uma fonte configurada, lê também o nome, o estado e a carga dos [hosts](#hosts-e-containers-no-celular) e
 os nomes dos containers e máquinas que precisam de atenção. Ele não lê endereços de verificação, configurações de
 verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro de um endereço é removido.
+Lê também o [resumo da rede](#resumo-da-rede), que só tem contagens e horários.
 
 Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o
 que você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Celular e relógio**. O
@@ -182,6 +183,34 @@ disponibilidade das últimas 24 horas. **Abrir no celular** mostra o mesmo servi
 celular precisa ter o app, e somente o número do serviço e um identificador da conexão são enviados. **Favoritar** muda apenas o relógio: até você
 mudar algum nele, os favoritos são os serviços fixados na web. Deslize para a direita para voltar à lista.
 
+## Resumo da rede
+
+Se você marcar sondas como [referências de conectividade](services-and-monitoring.md#quando-o-próprio-homora-fica-offline), o celular, um widget e um bloco
+do relógio mostram se elas respondem, somadas em **Externa** (um endereço público) e **Local** (um endereço da sua
+rede):
+
+| Estado       | Significado                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| Respondendo  | Toda referência fora de manutenção responde                                                      |
+| Atenção      | Algumas falham ou respondem devagar                                                              |
+| Sem resposta | Todas as referências daquele tipo falham                                                         |
+| Manutenção   | Todas estão em uma janela de manutenção                                                          |
+| Desconhecido | Falta uma resposta atual e nenhuma falha é conhecida; **Checagem antiga** quando há uma atrasada |
+
+O aparelho recebe quantas referências existem, quantas respondem e quando foram verificadas: nenhum nome de sonda,
+endereço, IP ou MAC, e nada do inventário nem de clientes da rede. Por isso não há nada para o modo discreto esconder.
+Uma referência sem resposta não prova que a operadora caiu.
+
+- **Celular:** **Início** mostra o resumo quando há uma referência marcada; toque nele para o detalhe, com o horário da
+  última verificação e desde quando um tipo está sem resposta. Uma resposta salva aparece como **Dados antigos**, sem dizer quantas respondem.
+- **Widget:** adicione **Rede do Homora**. Ele abre o detalhe, não mostra estado quando os dados têm mais de uma hora ou
+  o servidor não pode ser acessado e não tem o que configurar.
+- **Relógio:** adicione o bloco **Rede do Homora**. Ele não mostra estado com dados de mais de 20 minutos ou depois de
+  uma leitura com falha. Toque nele, ou em **Rede** no app do relógio, para o detalhe, que também não mostra a contagem de uma resposta salva.
+
+Um servidor sem esse resumo deixa o **Início** do celular como antes; o widget, o bloco e o detalhe pedem para
+atualizar o servidor. Apps anteriores ao resumo continuam funcionando com um servidor novo e o ignoram.
+
 ## Incidentes e manutenções
 
 A seção **Incidentes** mostra primeiro as quedas em andamento, a manutenção em curso e a programada e as quedas
@@ -220,8 +249,9 @@ Mantenha o dedo na tela inicial do celular, abra Widgets, escolha Homora e um de
 | Resumo            | Quantos estão no ar e qual precisa de atenção |
 | Compacto          | A contagem em uma única célula                |
 | Um serviço        | O estado de um serviço                        |
+| Rede              | O [resumo da rede](#resumo-da-rede)           |
 
-Cada widget colocado tem a própria escolha: **todos os serviços**, **favoritos**, **um grupo** ou **serviços
+Cada widget colocado, menos o de **Rede**, tem a própria escolha: **todos os serviços**, **favoritos**, **um grupo** ou **serviços
 escolhidos** e, em **Um serviço**, qual deles. Escolha ao adicionar o widget, depois pelo menu de toque longo quando o
 lançador oferecer, ou em **Ajustes › Widgets**. Mantenha o dedo sobre um widget para redimensioná-lo; tamanhos menores
 mostram menos.

@@ -17,11 +17,12 @@ export function createOmadaPresentation(t: (key: string) => string) {
           value: data.clients ? `${data.clients.wireless} / ${data.clients.wired}` : dash(),
         },
       ];
-      if (!data.clients && data.unavailable.clients !== 'failed')
+      const reason = data.clients ? undefined : data.unavailable.clients;
+      if (reason === 'collection-disabled' || reason === 'collection-unknown')
         stats.push({
           label: t('omada.clientHistory'),
           value: t(
-            data.unavailable.clients === 'collection-disabled'
+            reason === 'collection-disabled'
               ? 'omada.collectionDisabled'
               : 'omada.collectionUnknown',
           ),

@@ -35,14 +35,16 @@ export const integrationWidgetSchema = shaped<IntegrationWidget>()(
 const text = { text: z.string(), key: z.string().optional() };
 const manifestField = z.object({
   key: z.string(),
-  kind: z.enum(['url', 'text', 'secret', 'token-id']),
+  kind: z.enum(['url', 'text', 'secret', 'token-id', 'boolean']),
   label: z.string(),
   labelKey: z.string().optional(),
   placeholder: z.string().optional(),
   placeholderKey: z.string().optional(),
   help: z.string().optional(),
+  warning: z.string().optional(),
+  warningKey: z.string().optional(),
   required: z.boolean(),
-  maxLength: z.number(),
+  maxLength: z.number().optional(),
   pattern: z.string().optional(),
   defaultValue: z.string().optional(),
   httpsOnly: z.boolean().optional(),

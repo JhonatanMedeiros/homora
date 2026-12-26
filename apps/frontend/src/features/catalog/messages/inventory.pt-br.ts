@@ -196,6 +196,18 @@ export const ptBR: Record<keyof typeof en, string> = {
   'inventory.retire.leavesRack': 'As unidades dele no rack {name} são liberadas.',
   'inventory.retire.releases': 'Endereços liberados: {addresses}.',
   'inventory.retire.keepsParts': 'As peças instaladas continuam nele: {parts}.',
+  'inventory.retire.endsLinks':
+    '{count} vínculos de topologia são encerrados. Restaurar não os traz de volta.',
+  'inventory.retire.endsLinks_one':
+    '{count} vínculo de topologia é encerrado. Restaurar não o traz de volta.',
+  'inventory.retire.endsLinks_other':
+    '{count} vínculos de topologia são encerrados. Restaurar não os traz de volta.',
+  'inventory.retire.unlinksReadings':
+    '{count} leituras de fontes são desvinculadas e voltam a aguardar vínculo. Restaurar não as vincula.',
+  'inventory.retire.unlinksReadings_one':
+    '{count} leitura de fonte é desvinculada e volta a aguardar vínculo. Restaurar não a vincula.',
+  'inventory.retire.unlinksReadings_other':
+    '{count} leituras de fontes são desvinculadas e voltam a aguardar vínculo. Restaurar não as vincula.',
   'inventory.retire.nothingHeld':
     'Ele não ocupa unidades de rack, endereços nem posição em outro item.',
   'inventory.restore.action': 'Restaurar',
@@ -216,6 +228,8 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Vínculos com monitores e origens removidos: {count}. Serviços e sondas não são alterados.',
   'inventory.deletion.energy': 'Registros e leituras de consumo excluídos: {count}.',
   'inventory.deletion.diagrams': 'Diagramas que o mostrarão como ausente: {names}.',
+  'inventory.deletion.floor': 'Sai da planta da casa, andar {name}.',
+  'inventory.deletion.topology': 'Vínculos de topologia excluídos, com o histórico: {count}.',
   'inventory.deletion.labels': 'Etiquetas impressas deste item deixam de funcionar.',
   'inventory.view.racks': 'Racks',
   'inventory.view.locations': 'Locais',
@@ -232,6 +246,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'inventory.places.holdsNothing': 'Não há nada dentro dele.',
   'inventory.places.movesUp': 'Vai para {parent}: {names}.',
   'inventory.places.movesOut': 'Ficarão sem local ou sem pai: {names}.',
+  'inventory.places.planRooms':
+    'Cômodos da planta da casa que mantêm o desenho e perdem este local: {count}.',
   'inventory.racks.add': 'Adicionar rack',
   'inventory.racks.height': 'Altura em unidades (U)',
   'inventory.racks.unitRange': 'Informe um número inteiro de unidades entre 1 e 100.',

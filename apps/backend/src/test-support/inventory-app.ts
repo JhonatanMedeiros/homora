@@ -8,12 +8,15 @@ const ORIGIN = 'http://localhost:5173';
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 /** An application with one signed-in person and helpers to fill the inventory through its API. */
-export async function inventoryApp(path = ':memory:') {
+export async function inventoryApp(
+  path = ':memory:',
+  options: Parameters<typeof createApp>[6] = {},
+) {
   const database = createDatabase(path);
   const { auth, cookie } = createTestSession();
   // No periodic checks: the timers scheduled while the app is built are dropped with the clock.
   vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval'] });
-  const app = createApp(database.db, 5173, auth);
+  const app = createApp(database.db, 5173, auth, undefined, undefined, undefined, options);
   vi.useRealTimers();
   const sqlite = getSqliteHandle(database.db);
   const headers = { origin: ORIGIN, cookie };

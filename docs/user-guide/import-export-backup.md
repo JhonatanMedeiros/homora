@@ -135,6 +135,14 @@ A `.auth` file from earlier versions is no longer read and can be deleted. Keep 
 
 Homora writes to the disk in batches rather than on every save, which keeps the interface responsive and spares SD cards. If the machine loses power or the operating system crashes, the last few seconds of changes (a check result, a setting just saved) can be lost; the database itself stays intact. Restarting or stopping Homora alone loses nothing. Backups protect against everything else.
 
+A copy made with `bun run backup` withdraws the consent to collect
+[individual network devices](inventory.md#network-devices) and leaves out of the copy the traffic per client and the
+whole [network event history](inventory.md#events-and-incidents): what came and went, access point changes and gaps.
+Starting with `HOMORA_ALERT_RESTORE_MODE=true` does the same to the restored database. Devices stay, with the MAC
+address, host name, address and access point last recorded for each, and so do their profiles and your topology links.
+Turn collection on again where you still want it. [Interface traffic](inventory.md#traffic) names no client: it stays,
+and so does its recording. Copying the database files by hand keeps the consent and the history as they were.
+
 ### Restore
 
 Stop every Homora process using the database, keep the current database and use the backup as the source of a new

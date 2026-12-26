@@ -1,4 +1,4 @@
-import { capacityEn, checksEn } from './english/index';
+import { capacityEn, checksEn, impactEn, networkEn } from './english/index';
 import { en as alertCenter } from './alert-center.en';
 import { en as alertRules } from './alert-rules.en';
 import { en as serviceCards } from './service-cards.en';
@@ -12,6 +12,7 @@ import { en as heartbeats } from './heartbeats';
 /** The text of the monitoring domain in English, which defines its keys. */
 export const en = {
   ...capacityEn,
+  ...networkEn,
   ...serviceCards,
   ...checksEn,
   ...uptimeStatus,
@@ -19,6 +20,7 @@ export const en = {
   ...serviceDetail,
   ...incidents,
   ...probes,
+  ...impactEn,
   ...heartbeats,
   ...alertCenter,
   ...alertRules,

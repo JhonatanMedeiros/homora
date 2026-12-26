@@ -1,0 +1,41 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/openwrt/blob/v25.12.7/package/base-files/files/lib/functions/uci-defaults.sh",
+    "note": "ubus call luci-rpc getBoardJSON on a router with a DSA switch, which returns /etc/board.json. The declared order is deliberately not the order of the names. The wlan block is what a target writes there for its factory Wi-Fi, which nothing may keep. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "model": {
+      "id": "synthetic,router",
+      "name": "Synthetic router"
+    },
+    "network": {
+      "lan": {
+        "ports": ["lan4", "lan3", "lan2", "lan1", "sfp"],
+        "protocol": "static",
+        "macaddr": "00:00:5e:00:53:10"
+      },
+      "wan": {
+        "device": "wan",
+        "protocol": "dhcp",
+        "macaddr": "00:00:5e:00:53:11"
+      }
+    },
+    "wlan": {
+      "defaults": {
+        "ssids": {
+          "2g": {
+            "ssid": "SYNTHETIC-factory-ssid",
+            "encryption": "sae-mixed",
+            "key": "SYNTHETIC-factory-wifi-key"
+          },
+          "5g": {
+            "ssid": "SYNTHETIC-factory-ssid-5g",
+            "encryption": "sae-mixed",
+            "key": "SYNTHETIC-factory-wifi-key"
+          }
+        }
+      }
+    }
+  }
+}

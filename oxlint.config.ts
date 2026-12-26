@@ -61,6 +61,7 @@ export const backendModules = [
   'inventory',
   'knowledge',
   'monitoring',
+  'network-reads',
   'notifications',
   'onboarding',
   'pages',
@@ -68,6 +69,7 @@ export const backendModules = [
   'restore',
   'services',
   'telemetry',
+  'traffic',
   'weather',
 ];
 const moduleImports = [

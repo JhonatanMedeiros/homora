@@ -71,8 +71,9 @@ navegador. A validação com um serviço real está pendente.
 
 ::: warning Confira cada uma no seu ambiente
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale e TP-Link Omada foram validadas com instalações reais em
-2026-12-03; as demais, com mocks e respostas de exemplo documentadas. Os requisitos e o estado de validação de cada
-uma estão na [referência de integrações](/integrations#integration-status) (em inglês).
+2026-12-03. Speedtest Tracker 1.15.3 e OpenWrt 25.12.7 rodaram como software virtual em 2026-12-25, e o MikroTik
+RouterOS 7.25.3, o UniFi OS Server 6.0.24 e o OPNsense 26.7 em 2026-12-26, sem hardware. As demais, com mocks e respostas de exemplo documentadas. Os requisitos e o
+estado de validação de cada uma estão na [referência de integrações](/integrations#integration-status) (em inglês).
 :::
 
 ## Widgets de página que não exigem conexão

@@ -1,0 +1,76 @@
+{
+  "source": {
+    "kind": "captured",
+    "docs": "https://docs.opnsense.org/development/api/core/kea.html",
+    "note": "Recorded from a virtual OPNsense 26.7 nano image (product line OPNsense 26.7-amd64, core hash 821598263, FreeBSD 15.1-RELEASE-p1, Kea 3.0.3) on 2026-12-26. No hardware. MAC addresses, IP addresses and the host name were replaced with documentation values. No key, secret or certificate is included."
+  },
+  "body": {
+    "total": 3,
+    "rowCount": 3,
+    "current": 1,
+    "rows": [
+      {
+        "address": "2001:db8:1::100",
+        "prefix_len": 128,
+        "type": "IA_NA",
+        "hwaddr": "",
+        "duid": "00:01:00:01:32:c2:d8:31:02:00:5e:00:53:21",
+        "client_id": "",
+        "iaid": 1577079585,
+        "valid_lifetime": 4000,
+        "expire": 1798318934,
+        "hostname": "synthetic-client.",
+        "state": 0,
+        "if": "em0",
+        "if_descr": "LAN",
+        "is_reserved": [],
+        "if_name": "lan",
+        "mac_info": ""
+      },
+      {
+        "address": "2001:db8:1::101",
+        "prefix_len": 128,
+        "type": "IA_NA",
+        "hwaddr": "",
+        "duid": "00:01:00:01:32:c2:d8:b8:02:00:5e:00:53:21",
+        "client_id": "",
+        "iaid": 1577079585,
+        "valid_lifetime": 4000,
+        "expire": 1798319068,
+        "hostname": "synthetic-client.",
+        "state": 0,
+        "if": "em0",
+        "if_descr": "LAN",
+        "is_reserved": [],
+        "if_name": "lan",
+        "mac_info": ""
+      },
+      {
+        "address": "2001:db8:1::102",
+        "prefix_len": 128,
+        "type": "IA_NA",
+        "hwaddr": "",
+        "duid": "00:01:00:01:32:c2:d8:e5:02:00:5e:00:53:21",
+        "client_id": "",
+        "iaid": 1577079585,
+        "valid_lifetime": 4000,
+        "expire": 1798320363,
+        "hostname": "synthetic-client.",
+        "state": 0,
+        "if": "em0",
+        "if_descr": "LAN",
+        "is_reserved": [],
+        "if_name": "lan",
+        "mac_info": ""
+      }
+    ],
+    "stats": {
+      "active": 3,
+      "inactive": 0,
+      "total": 3
+    },
+    "interfaces": {
+      "lan": "LAN"
+    }
+  }
+}

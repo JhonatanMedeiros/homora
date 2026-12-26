@@ -159,6 +159,14 @@ describe('portable inventory', () => {
     const original = section(content);
     // Starter categories are each installation's own, so they are matched and not rewritten.
     expect({ ...moved, categories: [] }).toEqual({ ...original, categories: [] });
+    // A file keeps no dates, so what it brings counts from the import and never before it.
+    expect(
+      target.sqlite
+        .prepare(
+          'SELECT linked_at IS NULL OR primary_since IS NULL AS undated FROM inventory_monitor_links',
+        )
+        .all(),
+    ).toEqual([{ undated: 0 }]);
 
     const again = await preview(target, content);
     expect(again.plan.inventory!.records.map((item) => item.status)).toEqual([

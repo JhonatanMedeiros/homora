@@ -31,26 +31,32 @@ The authoritative status, version details and validation evidence are in
 `packages/integrations/src/integrations/<type>`. This snapshot does not replace those sources.
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada have live validation
 evidence; Pi-hole has a user report only and the rest are unvalidated on a live service. Fixtures
-and successful compilation do not prove compatibility.
+and successful compilation do not prove compatibility. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7
+also ran as real software in a virtual setup (2026-12-25), without hardware. UniFi Network is
+implemented against the official local OpenAPI 11.1.65 and documented samples, and has not been
+validated on a console.
 
-| Integration       | Current read-only slice                                                 | Potential follow-up, subject to assessment                                                                          | Widget link |
-| ----------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Proxmox VE        | VM/container counts and CPU, memory and disk; inventory and node scope. | Validated live on 9.3.1; node behavior, failure paths and history remain.                                           | INT-01      |
-| Pi-hole v6        | DNS summary and protection state via host-managed session.              | Validate app-password privileges, sessions, payloads and query window; assess trends.                               | INT-02      |
-| AdGuard Home      | Service, protection and version.                                        | Validate real credentials and data; assess DNS statistics and time windows.                                         | INT-02      |
-| Uptime Kuma       | Counts derived from a status page.                                      | Validated live on 2.5.6, including individual monitors; visibility and paused monitors remain.                      | INT-03      |
-| Coolify           | Resource summary, inventory and reviewable discovery.                   | Validated live on v4.7.5; limited-token and error-state validation remain.                                          | INT-04      |
-| TP-Link Omada     | One-site client, device and 24-hour alert summary (GET only).           | Validated live on a 6.3 Controller (gateway-only site); multi-device sites, site picker and version display remain. | —           |
-| Home Assistant    | Selected entity state.                                                  | Validate real API and entity access; assess multiple entities and request volume.                                   | INT-05      |
-| Speedtest Tracker | Latest download, upload and latency.                                    | Validate real versions and permissions; assess history and retention.                                               | INT-06      |
-| Jellyfin          | Public server name and version.                                         | Validate real endpoint and consider useful metrics only with appropriate permissions.                               | —           |
-| Portainer         | Environment counts and availability.                                    | Validate real token scope and environment visibility.                                                               | —           |
-| NetBird           | Peer and connected counts.                                              | Validate real API permissions and versions.                                                                         | —           |
-| Tailscale         | Device, online and update counts.                                       | Validated live; token scope and version behavior not inspected.                                                     | —           |
-| Cloudflare        | Zone and active counts.                                                 | Validated live; read-only scope not inspected. Tunnel management or public exposure is a separate design.           | —           |
-| Healthchecks      | Check counts by state; page widget listing jobs.                        | Validate a real read-only key, check states and job name visibility.                                                | NEW-01      |
-| Beszel            | Host counts by state; page widget lists systems that need attention.    | Validate a real readonly user, Bearer login, paused and stale states, and pagination.                               | NEW-02      |
-| Frigate           | Camera availability and 24-hour event counts by label; no media.        | Validate a real viewer user, Bearer from the login cookie, disabled and offline cameras, and TLS.                   | —           |
+| Integration       | Current read-only slice                                                                        | Potential follow-up, subject to assessment                                                                          | Widget link |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Proxmox VE        | VM/container counts and CPU, memory and disk; inventory and node scope.                        | Validated live on 9.3.1; node behavior, failure paths and history remain.                                           | INT-01      |
+| Pi-hole v6        | DNS summary and protection state via host-managed session.                                     | Validate app-password privileges, sessions, payloads and query window; assess trends.                               | INT-02      |
+| AdGuard Home      | Service, protection and version.                                                               | Validate real credentials and data; assess DNS statistics and time windows.                                         | INT-02      |
+| Uptime Kuma       | Counts derived from a status page.                                                             | Validated live on 2.5.6, including individual monitors; visibility and paused monitors remain.                      | INT-03      |
+| Coolify           | Resource summary, inventory and reviewable discovery.                                          | Validated live on v4.7.5; limited-token and error-state validation remain.                                          | INT-04      |
+| TP-Link Omada     | One-site client, device and 24-hour alert summary (GET only).                                  | Validated live on a 6.3 Controller (gateway-only site); multi-device sites, site picker and version display remain. | —           |
+| Home Assistant    | Selected entity state.                                                                         | Validate real API and entity access; assess multiple entities and request volume.                                   | INT-05      |
+| Speedtest Tracker | Latest download, upload and latency.                                                           | Validate real versions and permissions; assess history and retention.                                               | INT-06      |
+| Jellyfin          | Public server name and version.                                                                | Validate real endpoint and consider useful metrics only with appropriate permissions.                               | —           |
+| Portainer         | Environment counts and availability.                                                           | Validate real token scope and environment visibility.                                                               | —           |
+| NetBird           | Peer and connected counts.                                                                     | Validate real API permissions and versions.                                                                         | —           |
+| Tailscale         | Device, online and update counts.                                                              | Validated live; token scope and version behavior not inspected.                                                     | —           |
+| Cloudflare        | Zone and active counts.                                                                        | Validated live; read-only scope not inspected. Tunnel management or public exposure is a separate design.           | —           |
+| Healthchecks      | Check counts by state; page widget listing jobs.                                               | Validate a real read-only key, check states and job name visibility.                                                | NEW-01      |
+| Beszel            | Host counts by state; page widget lists systems that need attention.                           | Validate a real readonly user, Bearer login, paused and stale states, and pagination.                               | NEW-02      |
+| Frigate           | Camera availability and 24-hour event counts by label; no media.                               | Validate a real viewer user, Bearer from the login cookie, disabled and offline cameras, and TLS.                   | —           |
+| MikroTik          | RouterOS version, uptime and interface counters; Wi-Fi with consent.                           | Live validation pending. Minimum group is `read,api,rest-api`, not the built-in read group. CAPsMAN out of scope.   | —           |
+| UniFi Network     | Device state and client total; clients and access point with consent.                          | Optional read adds band, signal and WAN counters. Client bytes stay unknown. Not validated.                         | —           |
+| OPNsense          | Firewall version, uptime, states and interface counters. Optional Kea leases are not presence. | Validated on a virtual OPNsense 26.7 (2026-12-26), not on hardware. Kea still has no read-only privilege.           | —           |
 
 First consider a real-service validation issue for a connection the maintainer can test with
 authorization and least privilege. If none is available, record that blocker and specific scenarios;

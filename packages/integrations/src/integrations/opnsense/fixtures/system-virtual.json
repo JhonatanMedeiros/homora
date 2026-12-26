@@ -1,0 +1,25 @@
+{
+  "source": {
+    "kind": "captured",
+    "docs": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/controllers/OPNsense/Diagnostics/Api/SystemController.php",
+    "note": "Recorded from a virtual OPNsense 26.7 nano image (product line OPNsense 26.7-amd64, core hash 821598263, FreeBSD 15.1-RELEASE-p1, Kea 3.0.3) on 2026-12-26. No hardware. MAC addresses, IP addresses and the host name were replaced with documentation values. No key, secret or certificate is included."
+  },
+  "body": {
+    "information": {
+      "name": "firewall.example.test",
+      "versions": ["OPNsense 26.7-amd64", "FreeBSD 15.1-RELEASE-p1", "OpenSSL 3.5.7"],
+      "updates": "Click to check for updates."
+    },
+    "time": {
+      "uptime": "00:37:16",
+      "datetime": "Sat Dec 26 20:21:21 UTC 2026",
+      "boottime": "Sat Dec 26 19:44:05 UTC 2026",
+      "config": "Sat Dec 26 20:19:38 UTC 2026",
+      "loadavg": "0.30, 0.30, 0.28"
+    },
+    "states": {
+      "current": "17",
+      "limit": "200500"
+    }
+  }
+}

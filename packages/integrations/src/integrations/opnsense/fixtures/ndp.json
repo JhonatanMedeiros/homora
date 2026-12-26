@@ -1,0 +1,16 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/scripts/interfaces/list_ndp.py",
+    "note": "Hand-written from list_ndp.py at OPNsense 26.7.11. The same hardware address as the ARP fixture, with a documentation IPv6 address, must not become a second client."
+  },
+  "body": [
+    {
+      "mac": "00:00:5e:00:53:01",
+      "ip": "2001:db8::21",
+      "intf": "igc1",
+      "manufacturer": "must-not-be-kept",
+      "intf_description": "LAN"
+    }
+  ]
+}

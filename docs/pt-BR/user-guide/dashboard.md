@@ -94,6 +94,108 @@ toda a largura.
 
 Por padrão, o Resumo começa com os fixados, as contagens por estado e o que precisa de atenção. Selecione uma contagem para abrir Serviços na página atual com apenas esse filtro. **Todos** limpa os filtros. No celular, toque no estado com o × para limpar a seleção. Em Serviços, os fixados saem do topo enquanto você filtra.
 
+## Rede
+
+**Rede**, na barra lateral (em **Mais** no celular), reúne o que o Homora já sabe sobre a sua rede.
+A **Visão geral** funciona sem nenhuma integração e se lê de cima para baixo:
+
+- **Uma frase** sobre o que as suas
+  [referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline) respondem e se uma
+  leitura atual diz que um ponto de acesso está desconectado; depois o que precisa de atenção, com os dispositivos que
+  não respondem citados primeiro, e o último teste de velocidade.
+- **O caminho** internet → roteador → dispositivos. A parada da internet diz o que as referências respondem; a do
+  roteador nomeia o cadastro por onde você disse que a internet entra (em [Topologia](inventory.md#topologia)) ou, sem
+  isso, a fonte de tráfego; a dos dispositivos diz quantos estão online. Cada uma abre a tela correspondente. Entre a
+  internet e o roteador, duas faixas com a espessura da média do último minuto medido da interface WAN, com o horário.
+  Uma linha tracejada significa sem leitura, ou leitura antiga demais para ser a de agora. O trecho até os dispositivos
+  não tem espessura, porque nada mede o total dele.
+- **Internet nas últimas 24 h**: uma marca por hora. Cheia respondeu, **!** algumas verificações falharam, **×**
+  nenhuma respondeu, e contorno tracejado significa que nada foi verificado.
+- **Tráfego da internet** das últimas 24 horas, quando uma conexão OpenWrt o registra: recebido acima, enviado abaixo,
+  uma barra por intervalo. O trecho sombreado não foi medido, e as taxas também estão em tabela. Sem tráfego
+  registrado, as referências de conectividade e o teste de velocidade ocupam esse lugar. Se as fontes de tráfego não
+  puderem ser lidas, a tela avisa e oferece tentar novamente.
+- **Quem mais usou em 24 h**, por fonte, quando alguma fonte conta o tráfego por cliente: até seis blocos, cada um
+  preenchido em proporção ao primeiro. Inclui o tráfego local.
+- **Força do sinal Wi-Fi**: cada cliente de uma leitura atual que informa o sinal, posicionado de -90 a -30 dBm em
+  passos de 5, com -70 ou pior contado como fraco. Uma coluna desenha três e conta o restante; **Sinal de cada
+  cliente** traz todos em tabela, com um link para cada dispositivo cadastrado. Em tela larga os desenhos também são
+  links.
+- **O que está falhando agora**, com a [causa provável](#impacto-das-falhas), e os **pontos de acesso** com os
+  clientes e os sinais fracos. Como em **Wi-Fi**, **≥** marca a contagem de uma leitura parcial e **—** uma que a
+  fonte não conseguiu fazer. Ao lado, para uma conexão OpenWrt, as [portas do roteador](inventory.md#dispositivos-de-rede)
+  em ordem de nome, com link e velocidade. O cartão diz qual permissão falta quando o roteador não permite a leitura.
+- Abaixo, as referências de conectividade separadas em destinos locais e externos, o que cada conexão informa e os
+  incidentes dos últimos 7 dias. Os incidentes são todos os do Homora, não apenas os de rede.
+
+Um número que nenhuma fonte informa aparece como **—** ou diz o motivo, nunca como zero. Quando uma leitura não
+pôde ser atualizada, a tela avisa que ela pode estar desatualizada.
+
+Uma conexão Omada acrescenta as contagens de clientes e equipamentos, uma conexão OpenWrt acrescenta
+as interfaces e os bytes contados em cada uma, e uma conexão Speedtest Tracker acrescenta o resultado do último teste concluído com o horário em que ele rodou; a aba
+**Internet** mostra o [histórico e as medianas](inventory.md#trafego). Cada fonte é lida separadamente, então a falha de
+uma não esconde as outras. Um teste de velocidade não é o tráfego da
+sua conexão neste momento.
+
+Uma conexão MikroTik acrescenta a versão do RouterOS, há quanto tempo o roteador está ligado e os bytes que cada interface recebeu e enviou desde o início; esses contadores alimentam o histórico de tráfego, e os clientes com fio continuam desconhecidos.
+
+**Dispositivos** lista os [dispositivos de rede](inventory.md#dispositivos-de-rede) que você cadastra, sem precisar de
+integração. **Wi-Fi** mostra os [clientes por ponto de acesso](inventory.md#dispositivos-de-rede), com banda e sinal,
+para uma conexão Omada, OpenWrt ou MikroTik em que você ligou a coleta individual. Um console UniFi também pode listar esses clientes e o ponto de acesso de cada um; banda e sinal aparecem só quando as leituras não documentadas estão ligadas. **Eventos** mostra
+[o que mudou e quando](inventory.md#eventos-e-incidentes), ao lado dos incidentes do Homora. **Topologia** mostra
+[como as coisas estão ligadas](inventory.md#topologia). **Tráfego** mostra [o que as interfaces do seu roteador trafegaram](inventory.md#trafego), depois que você liga o
+registro, e os maiores consumidores. A página não existe no Playground.
+
+### Impacto das falhas
+
+Na Visão geral, um cartão diz quantas coisas estão falhando agora, cita quais são e a causa provável; **Evidências e o
+que foi afetado** abre o relatório **Impacto das falhas** completo. Falhas suspensas, ou sem verificação recente, não
+contam como falhando agora: o cartão diz quantas não estão confirmadas. O mesmo relatório é **Causas prováveis e impacto** ao
+investigar um incidente. Ele coloca o que está falhando ao lado do que você registrou. Funciona sem nenhuma integração. Toda causa é
+uma inferência e aparece como **provável** ou **possível**, com as evidências a favor, as contrárias, o
+que não se sabe, o que ela afeta e o caminho até o equipamento em que cada coisa roda.
+
+| Causa apontada                     | O que é preciso                                                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Internet ou rede local             | Uma [referência de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline) sem resposta. |
+| Equipamento                        | O indicador de disponibilidade falhou, ou dois ou mais serviços vinculados falharam em até 5 minutos.            |
+| Um serviço do qual outros dependem | Ele já estava falhando quando os serviços que dependem dele falharam.                                            |
+
+São lidas as dependências entre serviços, os serviços vinculados a registros do inventário, onde cada
+dispositivo roda e os vínculos virtuais e sem fio que você adicionou na [Topologia](inventory.md#topologia).
+Um vínculo sem fio só conta quando uma das pontas está identificada como ponto de acesso. Cabos não têm
+direção e não são usados, nem o que um controlador ou roteador apenas informa.
+
+Uma causa é **provável** quando algo a mostra diretamente e nada registrado a contradiz: nenhum vizinho
+continuou respondendo e nada sobre ela é desconhecido. Falhas sem relação registrada aparecem à parte.
+
+A ordem importa. Uma dependência ou um indicador que já tinha se recuperado, ou que respondeu a uma
+verificação depois que o outro falhou, não é apontado, nem um que só falhou depois de algo no caminho entre
+os dois já estar falhando. Um visto falhando pela primeira vez até 5 minutos depois, sem nenhuma verificação
+nesse intervalo, continua **possível**, porque as verificações são periódicas.
+
+Uma relação só conta se você já a tinha registrado quando a falha começou, com o incidente aberto ou
+encerrado; em um incidente ainda aberto, também não é usada uma relação que você removeu depois. O que você
+registra durante uma queda explica a próxima, não esta. Vínculos entre um registro e um monitor feitos antes
+de o Homora datá-los, e a escolha do indicador feita naquela época, não têm data. Eles são usados para o que está
+falhando agora e para um incidente ainda aberto, onde a causa continua **possível**, e não para um incidente encerrado,
+porque nada mostra que já existiam naquele momento. Salvar a lista de novo não os data; para datar um a partir de agora,
+desvincule o monitor, salve e vincule de novo. Editar um dispositivo sem mudar onde ele roda mantém a data dessa relação.
+
+Uma referência ou um indicador sem verificação recente não é considerado. Também não conta uma referência que
+já tinha voltado a responder antes de as falhas começarem, e uma que respondeu depois do começo, enquanto
+tudo ainda falhava, conta contra a causa de conexão.
+
+Enquanto o Homora não consegue medir e retém as falhas, ou quando há verificações que não são recentes, o
+relatório diz que nenhuma falha está confirmada em vez de dizer que nada está falhando.
+
+A tela só lê. Não silencia nem agrupa alertas, não encerra incidentes, não muda estados e não enxerga uma
+relação que ninguém registrou. São examinados até 200 monitores em falha, seguindo relações por até 8
+passos.
+
+Dois widgets de página mostram as mesmas fontes em outros lugares: **Referências de conectividade**
+e **Clientes da rede** (exige uma conexão Omada).
+
 ## Manutenção
 
 Em **Monitoramento → Manutenção** (`/maintenance`), escolha um serviço e clique em **Agendar manutenção**. As janelas aparecem como abertas agora ou agendadas, onde podem ser

@@ -6,3 +6,4 @@ export * from './parse.js';
 export * from './service-detail.js';
 export * from './status.js';
 export * from './capacity.js';
+export * from './network.js';

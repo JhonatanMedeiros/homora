@@ -21,9 +21,9 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import dev.homora.app.wear.R
 import dev.homora.app.wear.data.Availability
-import dev.homora.app.wear.data.Failure
 import dev.homora.app.wear.data.Service
 import dev.homora.app.wear.data.Snapshot
+import dev.homora.app.wear.failureString
 import java.time.Instant
 
 fun Service.color(): Color = when {
@@ -96,14 +96,8 @@ fun Note(text: String, color: Color = Muted) =
 @Composable
 fun failureNotes(snapshot: Snapshot): List<Pair<String, Color>> {
     val failure = snapshot.failure ?: return emptyList()
-    val message = when (failure) {
-        Failure.UNAUTHORIZED -> R.string.failure_unauthorized
-        Failure.UNREACHABLE -> R.string.failure_unreachable
-        Failure.INVALID_ANSWER -> R.string.failure_invalid
-        Failure.RATE_LIMITED -> R.string.failure_rate
-    }
     return buildList {
-        add(stringResource(message) to Down)
+        add(stringResource(failureString(failure)) to Down)
         if (snapshot.status != null) {
             add(stringResource(R.string.stale, time(snapshot.receivedAt)) to Muted)
         }

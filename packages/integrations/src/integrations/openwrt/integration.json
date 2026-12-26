@@ -1,0 +1,8 @@
+{
+  "type": "openwrt",
+  "order": 170,
+  "definition": "openWrtDefinition",
+  "backend": "createOpenWrtRegistration",
+  "frontend": "createOpenWrtPresentation",
+  "translations": true
+}

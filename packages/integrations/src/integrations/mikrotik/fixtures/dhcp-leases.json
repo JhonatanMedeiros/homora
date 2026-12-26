@@ -1,0 +1,36 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://manual.mikrotik.com/docs/cli-reference/ip/dhcp-server/lease/",
+    "note": "Synthetic. Field names are the DHCP server lease print. The client name is `host-name`, not `dhcp-hostname`. `status` bound is a lease, not an association. Addresses are documentation addresses (192.0.2.0/24) and MACs are from the documentation range 00-00-5E. Not a recording."
+  },
+  "body": [
+    {
+      ".id": "*30",
+      "mac-address": "00:00:5E:00:53:10",
+      "active-mac-address": "00-00-5E-00-53-10",
+      "address": "192.0.2.99",
+      "active-address": "192.0.2.40",
+      "status": "waiting",
+      "host-name": "synthetic-other"
+    },
+    {
+      ".id": "*31",
+      "mac-address": "00:00:5E:00:53:10",
+      "active-mac-address": "00-00-5E-00-53-10",
+      "address": "192.0.2.99",
+      "active-address": "192.0.2.40",
+      "status": "bound",
+      "host-name": "synthetic-handset"
+    },
+    {
+      ".id": "*32",
+      "mac-address": "00:00:5E:00:53:11",
+      "active-mac-address": "00:00:5E:00:53:11",
+      "address": "192.0.2.41",
+      "active-address": "192.0.2.41",
+      "status": "bound",
+      "host-name": "synthetic-desktop"
+    }
+  ]
+}

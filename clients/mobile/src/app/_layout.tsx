@@ -42,6 +42,7 @@ function Screens() {
           <Stack.Protected guard={connection !== null}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="service/[id]" />
+            <Stack.Screen name="network" />
             <Stack.Screen name="proposal/[id]" />
             <Stack.Screen name="add-server" />
           </Stack.Protected>

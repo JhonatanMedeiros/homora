@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SPEEDTEST_DAYS, SPEEDTEST_MAX_PAGES, SPEEDTEST_STATUSES } from '@homora/shared';
 import { idParams, okResponse } from './common.js';
 import {
   catalogEntrySchema,
@@ -40,9 +41,38 @@ export type IntegrationWidget = {
 export type ConnectionInput = z.input<typeof updateConnectionSchema>;
 export type WidgetInput = z.input<typeof createWidgetSchema>;
 
+const nonnegative = z.number().nonnegative().nullable();
+export const speedtestHistorySchema = z.object({
+  results: z.array(
+    z.object({
+      id: z.number().int().nonnegative(),
+      status: z.enum(SPEEDTEST_STATUSES),
+      /** When the test ran; null when the service gave no readable time. */
+      at: z.number().int().nonnegative().nullable(),
+      downloadBps: nonnegative,
+      uploadBps: nonnegative,
+      pingMs: nonnegative,
+      jitterMs: nonnegative,
+    }),
+  ),
+  page: z.number().int().positive(),
+  lastPage: z.number().int().positive(),
+  total: z.number().int().nonnegative(),
+});
+export type SpeedtestHistory = z.output<typeof speedtestHistorySchema>;
+
 const connection = { invalidParams: { status: 404, code: 'integration-not-found' } } as const;
 const widget = { invalidParams: { status: 404, code: 'widget-not-found' } } as const;
 const refreshQuery = z.object({ refresh: z.enum(['true', 'false']).optional() }).strict();
+const speedtestQuery = z.strictObject({
+  page: z
+    .union([z.number(), z.string().regex(/^\d{1,5}$/u)])
+    .transform(Number)
+    .pipe(z.number().int().positive().max(SPEEDTEST_MAX_PAGES))
+    .optional(),
+  /** Only tests of this many last days; all the service keeps when absent. */
+  days: z.enum(SPEEDTEST_DAYS).optional(),
+});
 
 export const integrations = {
   catalog: defineRoute({
@@ -99,6 +129,17 @@ export const integrations = {
     query: refreshQuery,
     invalid: 'invalid-query',
     response: connectionReadingSchema,
+  }),
+  /** One page of past speed tests, newest first, read from the service and not stored. */
+  speedtests: defineRoute({
+    method: 'GET',
+    path: '/api/connections/:id/speedtests',
+    access: 'session',
+    params: idParams,
+    ...connection,
+    query: speedtestQuery,
+    invalid: 'invalid-query',
+    response: speedtestHistorySchema,
   }),
   /** Names and ids of nodes and guests; never on the public status page. */
   guests: defineRoute({

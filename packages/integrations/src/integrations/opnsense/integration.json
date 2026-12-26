@@ -1,0 +1,8 @@
+{
+  "type": "opnsense",
+  "order": 190,
+  "definition": "opnsenseDefinition",
+  "backend": "createOpnSenseRegistration",
+  "frontend": "createOpnSensePresentation",
+  "translations": true
+}

@@ -1,0 +1,59 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://omada-northbound-docs.tplinkcloud.com/models/software/6.3.0/network/getGridActiveClients",
+    "note": "GET /sites/{siteId}/clients?page=1&pageSize=100. Synthetic: field names, units and code tables follow TP-Link's published schema of this operation (read for Controller 5.14.0 to 6.5.0 on 2026-12-24); every identifier, name, address and value is invented. Not a recording, and no real Controller answered it."
+  },
+  "body": {
+    "errorCode": 0,
+    "msg": "Success.",
+    "result": {
+      "totalRows": 3,
+      "currentPage": 1,
+      "currentSize": 100,
+      "data": [
+        {
+          "id": "client-synthetic-1",
+          "mac": "00-00-5E-00-53-01",
+          "name": "Synthetic phone",
+          "hostName": "phone",
+          "ip": "192.0.2.21",
+          "active": true,
+          "wireless": true,
+          "connectDevType": "ap",
+          "ssid": "synthetic-wifi",
+          "apMac": "00-00-5E-00-53-A1",
+          "apName": "Synthetic AP hall",
+          "radioId": 1,
+          "rssi": -58,
+          "signalLevel": 82,
+          "lastSeen": 1790003599000
+        },
+        {
+          "mac": "00-00-5E-00-53-02",
+          "name": "00-00-5E-00-53-02",
+          "hostName": "sensor",
+          "ip": "192.0.2.22",
+          "active": true,
+          "wireless": true,
+          "connectDevType": "ap",
+          "apMac": "00-00-5E-00-53-A2",
+          "apName": "Synthetic AP office",
+          "radioId": 0,
+          "rssi": -79,
+          "signalLevel": 0
+        },
+        {
+          "mac": "00-00-5E-00-53-03",
+          "name": "Synthetic desktop",
+          "ip": "192.0.2.23",
+          "active": true,
+          "wireless": false,
+          "connectDevType": "switch",
+          "switchMac": "00-00-5E-00-53-B1"
+        }
+      ],
+      "clientStat": { "total": 3, "wireless": 2, "wired": 1, "num2g": 1, "num5g": 1, "num6g": 0 }
+    }
+  }
+}

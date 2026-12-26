@@ -6,7 +6,8 @@ import { deleteConnectionRow } from './delete-connection.js';
 import { createObservationCache, IntegrationInvalidatedError } from '../observation-cache.js';
 import { integrationRegistry } from '../integration-registry.js';
 import { createIntegrationWidgets } from '../integration-widgets.js';
-import { createIntegrationTransport } from '../integration-transport.js';
+import { createConnectionTransports } from './connection-transports.js';
+import type { SpeedtestHistoryQuery } from '@homora/integrations/backend';
 import {
   parseConnectionData,
   prepareConnection,
@@ -23,6 +24,9 @@ type Vault = ReturnType<typeof createVault>;
 type Row = typeof integrationInstances.$inferSelect;
 const BACKOFF_MIN_MS = 60_000;
 const BACKOFF_MAX_MS = 900_000;
+/** Changes whenever what a connection points at or authenticates with changes. */
+const revisionOf = (row: Row) =>
+  JSON.stringify([row.type, row.publicConfig, row.secretRef, row.certificateRef]);
 
 export function createIntegrationConnections(
   db: Db,
@@ -38,10 +42,7 @@ export function createIntegrationConnections(
    * success: this is the one deliberate exception to "retry on every request".
    */
   const backoffs = new Map<number, number>();
-  const sessionTransports = new Map<
-    number,
-    { revision: string; transport: ReturnType<typeof createIntegrationTransport> }
-  >();
+  const transports = createConnectionTransports(clock);
   async function guarded<T>(row: Row, run: () => Promise<T>, bypass = false): Promise<T> {
     const retryDelaySeconds = integrationRegistry.get(row.type)?.retryDelaySeconds;
     if (!retryDelaySeconds) return run();
@@ -84,35 +85,10 @@ export function createIntegrationConnections(
     id?: number,
     revision?: string,
   ) {
-    const auth = integrationRegistry.get(type)?.sessionAuth;
-    const cached = id !== undefined && auth ? sessionTransports.get(id) : undefined;
-    let transport = cached?.revision === revision ? cached?.transport : undefined;
-    if (!transport) {
-      transport = createIntegrationTransport(data, keys, 'error', undefined, auth);
-      if (id !== undefined && auth && revision !== undefined)
-        sessionTransports.set(id, { revision, transport });
-    }
-    const context = { publicConfig: data, credentials: keys, transport };
+    const context = transports.context(type, data, keys, id, revision);
     return detail
       ? integrationRegistry.prepareInventory(type, context)
       : integrationRegistry.prepare(type, context);
-  }
-  /** The context of a read that keeps its session between calls, per connection revision. */
-  function sessionContext(
-    type: string,
-    data: ConnectionData,
-    keys: Credentials,
-    id: number,
-    revision: string,
-  ) {
-    const auth = integrationRegistry.get(type)?.sessionAuth;
-    const cached = auth ? sessionTransports.get(id) : undefined;
-    let transport = cached?.revision === revision ? cached?.transport : undefined;
-    if (!transport) {
-      transport = createIntegrationTransport(data, keys, 'error', undefined, auth);
-      if (auth) sessionTransports.set(id, { revision, transport });
-    }
-    return { publicConfig: data, credentials: keys, transport };
   }
   const parseData = parseConnectionData;
   const publicRow = publicConnection;
@@ -154,7 +130,7 @@ export function createIntegrationConnections(
       inventoryCaches.get(current.id)?.invalidate();
       addressCaches.get(current.id)?.invalidate();
       backoffs.delete(current.id);
-      sessionTransports.delete(current.id);
+      transports.forget(current.id);
     }
     onConnectionChanged(result.id);
     return publicRow(result);
@@ -164,12 +140,7 @@ export function createIntegrationConnections(
     if (!row) return null;
     const data = parseData(row);
     const keys = credentials(row);
-    const revision = JSON.stringify([
-      row.type,
-      row.publicConfig,
-      row.secretRef,
-      row.certificateRef,
-    ]);
+    const revision = revisionOf(row);
     return guarded(
       row,
       () => prepareAdapter(row.type, data, keys, false, row.id, revision)(),
@@ -185,14 +156,78 @@ export function createIntegrationConnections(
     addressCaches.get(id)?.invalidate();
     caches.delete(id);
     backoffs.delete(id);
-    sessionTransports.delete(id);
+    transports.forget(id);
     inventoryCaches.delete(id);
     addressCaches.delete(id);
     onConnectionChanged(id);
   }
 
+  /** The session and backoff are shared with the other reads of the connection; no cache. */
+  async function uncached<T>(
+    id: number,
+    hook: (
+      registration: NonNullable<ReturnType<typeof integrationRegistry.get>>,
+    ) => ((context: ReturnType<typeof transports.context>) => () => Promise<T>) | undefined,
+  ) {
+    const row = await find(id);
+    const registration = row && integrationRegistry.get(row.type);
+    const prepareRead = registration && hook(registration);
+    if (!row || !prepareRead) return null;
+    // A paused connection is not asked, and the pause does not replace the reason it started.
+    if ((backoffs.get(row.id) ?? 0) > clock()) return null;
+    const revision = revisionOf(row);
+    const context = transports.context(
+      row.type,
+      parseData(row),
+      credentials(row),
+      row.id,
+      revision,
+    );
+    const reading = await guarded(row, () => prepareRead(context)());
+    const latest = await find(id);
+    if (!latest || revisionOf(latest) !== revision) throw new IntegrationInvalidatedError();
+    return reading;
+  }
+  const networkClients = (id: number) =>
+    uncached(id, (registration) => registration.prepareNetworkClients);
+  /**
+   * One sample of a connection's interface counters, stamped when the read began. Comparing two is
+   * the caller's job (`compareNetworkCounters`); nothing is stored here.
+   */
+  async function networkCounters(id: number) {
+    const observedAt = clock();
+    const reading = await uncached(id, (registration) => registration.prepareNetworkCounters);
+    return reading && { observedAt, ...reading };
+  }
+
+  /**
+   * One page of past speed tests. Null when the connection is missing and 'unsupported-history' when
+   * its type has none; a paused connection fails like its other reads.
+   */
+  async function speedtestHistory(id: number, query: SpeedtestHistoryQuery) {
+    const row = await find(id);
+    if (!row) return null;
+    if (!integrationRegistry.get(row.type)?.prepareSpeedtestHistory)
+      return 'unsupported-history' as const;
+    const page = await uncached(id, (registration) => {
+      const prepareHistory = registration.prepareSpeedtestHistory;
+      return prepareHistory && ((context) => () => prepareHistory(context)(query));
+    });
+    if (!page) throw new Error('Integration temporarily unavailable.');
+    return page;
+  }
+
   return {
     invalidateConnection,
+    networkClients,
+    networkCounters,
+    speedtestHistory,
+    /** Whether this version can read interface counters from a kind of connection. */
+    collectsNetworkCounters: (type: string) =>
+      integrationRegistry.get(type)?.prepareNetworkCounters !== undefined,
+    /** Whether this version can collect individual clients from a kind of connection. */
+    collectsNetworkClients: (type: string) =>
+      integrationRegistry.get(type)?.prepareNetworkClients !== undefined,
     migrateLegacy,
     ...widgets,
     async listConnections() {
@@ -259,28 +294,14 @@ export function createIntegrationConnections(
       if (!row) return null;
       const data = parseData(row);
       const keys = credentials(row);
-      const revision = JSON.stringify([
-        row.type,
-        row.publicConfig,
-        row.secretRef,
-        row.certificateRef,
-      ]);
+      const revision = revisionOf(row);
       const query = integrationRegistry.prepareWidgetQuery(
         row.type,
-        sessionContext(row.type, data, keys, row.id, revision),
+        transports.context(row.type, data, keys, row.id, revision),
       );
       const result = await guarded(row, () => query(operation, params));
       const latest = await find(id);
-      if (
-        !latest ||
-        JSON.stringify([
-          latest.type,
-          latest.publicConfig,
-          latest.secretRef,
-          latest.certificateRef,
-        ]) !== revision
-      )
-        throw new IntegrationInvalidatedError();
+      if (!latest || revisionOf(latest) !== revision) throw new IntegrationInvalidatedError();
       return result;
     },
     /**
@@ -323,7 +344,7 @@ export function createIntegrationConnections(
         guarded(row, () =>
           integrationRegistry.prepareSystems(
             row.type,
-            sessionContext(row.type, parseData(row), credentials(row), row.id, revision),
+            transports.context(row.type, parseData(row), credentials(row), row.id, revision),
           )(),
         ),
       );
@@ -365,14 +386,8 @@ export function createIntegrationConnections(
       }
       const data = parseData(row);
       const keys = credentials(row);
-      const transport = createIntegrationTransport(data, keys, 'empty', 2_000_000);
-      return cache.collect(() =>
-        integrationRegistry.prepareAddresses(row.type, {
-          publicConfig: data,
-          credentials: keys,
-          transport,
-        })(guests),
-      );
+      const context = transports.addressContext(data, keys);
+      return cache.collect(() => integrationRegistry.prepareAddresses(row.type, context)(guests));
     },
     async testConnection(id: number) {
       migrateLegacy();

@@ -1,0 +1,85 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/netifd/blob/cbb83a1857407a28a63dc09412a1f209195914ef/device.c",
+    "note": "ubus call network.device status, without a name, for the ports of board-json-dsa.json; `sfp` is declared and deliberately not listed. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "br-lan": {
+      "present": true,
+      "type": "bridge",
+      "devtype": "bridge",
+      "up": true,
+      "carrier": true,
+      "bridge-members": ["lan1", "lan2", "lan3", "lan4", "phy0-ap0"],
+      "macaddr": "00:00:5e:00:53:21"
+    },
+    "eth0": {
+      "present": true,
+      "type": "Network device",
+      "devtype": "ethernet",
+      "up": true,
+      "carrier": true,
+      "speed": "2500F",
+      "macaddr": "00:00:5e:00:53:22"
+    },
+    "lan1": {
+      "external": false,
+      "present": true,
+      "type": "Network device",
+      "devtype": "dsa",
+      "up": true,
+      "carrier": true,
+      "conduit": "eth0",
+      "speed": "1000F",
+      "macaddr": "00:00:5e:00:53:20"
+    },
+    "lan2": {
+      "external": false,
+      "present": true,
+      "type": "Network device",
+      "devtype": "dsa",
+      "up": true,
+      "carrier": false,
+      "macaddr": "00:00:5e:00:53:20"
+    },
+    "lan3": {
+      "external": false,
+      "present": true,
+      "type": "Network device",
+      "devtype": "dsa",
+      "up": false,
+      "carrier": false,
+      "macaddr": "00:00:5e:00:53:20"
+    },
+    "lan4": {
+      "external": false,
+      "present": true,
+      "type": "Network device",
+      "devtype": "dsa",
+      "up": true,
+      "carrier": true,
+      "conduit": "eth0",
+      "speed": "100H",
+      "macaddr": "00:00:5e:00:53:20"
+    },
+    "wan": {
+      "external": false,
+      "present": true,
+      "type": "Network device",
+      "devtype": "dsa",
+      "up": true,
+      "carrier": true,
+      "conduit": "eth0",
+      "macaddr": "00:00:5e:00:53:20"
+    },
+    "phy0-ap0": {
+      "present": true,
+      "type": "Network device",
+      "devtype": "wlan",
+      "up": true,
+      "carrier": true,
+      "macaddr": "00:00:5e:00:53:23"
+    }
+  }
+}

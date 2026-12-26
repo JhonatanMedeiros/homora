@@ -67,6 +67,7 @@ export const ISSUE_CODES = [
   'runbook-monitor-unresolved',
   'runbook-reference-unresolved',
   'inventory-invalid',
+  'inventory-house-invalid',
 ] as const;
 export type IssueCode = (typeof ISSUE_CODES)[number];
 
@@ -79,6 +80,12 @@ export const INVENTORY_NOTICES = [
   'monitor-missing',
   'source-reconnect',
   'possible-duplicate',
+  'network-profile-skipped',
+  /** A floor came in without one of its access points; `item` is the record left out. */
+  'house-point-skipped',
+  /** The same, for a record that is neither here nor in the file, so it has no name. */
+  'house-point-unknown',
+  'house-floor-limit',
 ] as const;
 export type InventoryNoticeCode = (typeof INVENTORY_NOTICES)[number];
 
@@ -89,7 +96,7 @@ export type InventoryImportReport = {
     name: string;
     status: 'new' | 'existing' | 'copy';
   }[];
-  notices: { code: InventoryNoticeCode; name: string }[];
+  notices: { code: InventoryNoticeCode; name: string; item?: string }[];
 };
 
 export type ImportPlan = {

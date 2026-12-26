@@ -1,7 +1,29 @@
 {
   "version": 1,
   "generatedAt": "2026-01-01T00:00:00.000Z",
-  "features": ["cards", "service-detail", "incidents", "hosts"],
+  "features": ["cards", "service-detail", "incidents", "hosts", "network"],
+  "network": {
+    "links": [
+      {
+        "kind": "external",
+        "state": "attention",
+        "total": 2,
+        "answering": 1,
+        "checkedAt": "2026-01-01T00:00:00.000Z",
+        "downSince": null,
+        "stale": false
+      },
+      {
+        "kind": "local",
+        "state": "down",
+        "total": 1,
+        "answering": 0,
+        "checkedAt": "2026-01-01T00:00:00.000Z",
+        "downSince": "2025-12-31T00:00:00.000Z",
+        "stale": false
+      }
+    ]
+  },
   "summary": {
     "total": 4,
     "online": 2,

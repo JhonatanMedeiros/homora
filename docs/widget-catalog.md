@@ -16,6 +16,11 @@ provides it. Integration presentations can be placed on a page or a service card
 screen also lists legacy instances. Page widgets read connections in batches, with failures isolated
 per instance. See [ADR 0019](decisions/0019-widget-sdk.md) for placement and transfer limitations.
 
+Two page widgets cover the network: **Connectivity references** (the probes marked under
+[ADR 0059](decisions/0059-connectivity-references.md), local or external, up to 20; never shown in TV
+Mode) and **Network clients** (wireless and wired counts from an Omada connection; not portable). Both
+have module tests; live Omada validation and a browser review of these widgets are pending.
+
 | Existing integration presentation | Current information                                                                                                               |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Proxmox VE                        | Running and total VMs and containers; CPU, memory and disk where available; cluster or selected node.                             |

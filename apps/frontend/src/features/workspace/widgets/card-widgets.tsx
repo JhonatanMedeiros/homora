@@ -1,10 +1,14 @@
 import { createPresentationCatalog } from '@homora/integrations/frontend/catalog';
-import { formatTime, t } from '@/i18n';
+import { formatNumber, formatTime, t } from '@/i18n';
+import { formatBytes } from '@/lib/data-units';
 import type { CardWidgetState } from './use-card-widgets';
 import { WidgetErrorBoundary } from './widget-error-boundary';
 import { WidgetSkeleton } from '@/components/skeletons';
 
-const presentations = createPresentationCatalog((key) => key);
+const presentations = createPresentationCatalog((key) => key, {
+  number: formatNumber,
+  bytes: formatBytes,
+});
 
 /** Integration data within the card, with loading, error, and invalid data states. */
 export function CardWidgets({

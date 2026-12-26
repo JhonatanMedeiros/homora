@@ -1,0 +1,14 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://manual.mikrotik.com/docs/developer-guides/rest-api",
+    "note": "Synthetic. Field names follow a RouterOS 7.26 GET /rest/system/resource print: one JSON object, every value a string. Not a recording of a router."
+  },
+  "body": {
+    "uptime": "1d2h",
+    "version": "7.26",
+    "cpu": "ARM",
+    "board-name": "synthetic-board",
+    "factory-software": "7.26"
+  }
+}

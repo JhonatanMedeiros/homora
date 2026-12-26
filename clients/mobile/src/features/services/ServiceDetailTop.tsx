@@ -1,7 +1,8 @@
 import { layout, type MobileColors } from '@homora/design-tokens';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { t } from '../../i18n/i18n';
-import { BackIcon, StarIcon } from '../../ui/icons';
+import { BackButton } from '../../ui/BackButton';
+import { StarIcon } from '../../ui/icons';
 import { useStyles, useTheme } from '../../ui/theme';
 
 /** The back button, and for a service that exists the button that stars it. */
@@ -21,14 +22,7 @@ export function ServiceDetailTop({
   const styles = useStyles(makeStyles);
   return (
     <View style={styles.top}>
-      <Pressable
-        accessibilityLabel={t('back')}
-        accessibilityRole="button"
-        onPress={onBack}
-        style={({ pressed }) => [styles.circle, pressed && styles.pressed]}
-      >
-        <BackIcon color={colors.ink} size={21} />
-      </Pressable>
+      <BackButton onPress={onBack} />
       {name === null ? null : (
         <Pressable
           accessibilityLabel={t(favorite ? 'removeFavorite' : 'addFavorite', { name })}

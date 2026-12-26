@@ -17,7 +17,7 @@ without Proxmox, an integration or an AI agent, and must never act on hardware o
 - **Agents get an allowlist.** `inventory:read` returns reference, name, category, manufacturer, model, lifecycle,
   installed parts and, with the monitor's own scope, availability. `inventory:propose` creates reviewed proposals for
   basic records and monitor links. Both scopes are granted only by a person; approval is never automatic or batched.
-- **Portability is opt-in** (configuration format version 11; version 13 since #519, which adds the out-of-use periods). Imports add and reuse, never overwrite, and bind a
+- **Portability is opt-in** (configuration format version 11; version 13 since #519, which adds the out-of-use periods, and 14 only when the file holds network devices, [ADR 0074](0074-network-devices.md)). Imports add and reuse, never overwrite, and bind a
   monitor only on a name and address match. A database backup is the complete copy.
 
 Consequences: rolling back the upgrade means restoring the earlier backup with the earlier image; labels must be

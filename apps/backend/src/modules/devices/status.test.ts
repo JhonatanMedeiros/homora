@@ -53,6 +53,28 @@ const sources: DeviceStatusSources = {
     [3, { degradedLatencyMs: 800 }],
   ]),
   pins: { ids: new Set([1]), order: [1] },
+  network: {
+    links: [
+      {
+        kind: 'external',
+        state: 'attention',
+        total: 2,
+        answering: 1,
+        checkedAt: checked,
+        downSince: null,
+        stale: false,
+      },
+      {
+        kind: 'local',
+        state: 'down',
+        total: 1,
+        answering: 0,
+        checkedAt: checked,
+        downSince: '2025-12-31T00:00:00.000Z',
+        stale: false,
+      },
+    ],
+  },
 };
 
 describe('device status', () => {

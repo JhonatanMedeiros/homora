@@ -1,0 +1,8 @@
+{
+  "type": "unifi",
+  "order": 200,
+  "definition": "unifiDefinition",
+  "backend": "createUnifiRegistration",
+  "frontend": "createUnifiPresentation",
+  "translations": true
+}

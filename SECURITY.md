@@ -61,6 +61,9 @@ data or real credentials. There is no established response SLA or bug bounty pol
   database, is visible only to signed-in sessions and stays off the public status page, device apps, logs and audit
   details. A configuration export includes it only when asked. Agents see an allowlisted summary with `inventory:read`
   and can only propose changes. A printed QR label reveals the address of your Homora and an opaque reference.
+- An agent with `network:read` learns when your network and monitored services failed, how they depend on each other and
+  how much traffic your interfaces carried, without names, addresses or client data. Its client may send that to a model
+  provider.
 - MCP is a local read process that accesses the database and key file directly.
   Web sessions do not protect it; use only with trusted system users and MCP clients.
 - Integrations are built in: they are registered in the repository, and no manifest or code is

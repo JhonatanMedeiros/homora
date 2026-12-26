@@ -1,0 +1,10 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/rpcd/blob/d99f703e4035d03fbcfbada3cb697db346c2b984/iwinfo.c",
+    "note": "ubus call iwinfo devices. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "devices": ["phy0-ap0", "phy1-ap0"]
+  }
+}

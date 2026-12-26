@@ -1,0 +1,40 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/netifd/blob/cbb83a1857407a28a63dc09412a1f209195914ef/ubus.c",
+    "note": "ubus call network.interface dump for port-status-dsa.json, with the default route on wan. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "interface": [
+      {
+        "interface": "lan",
+        "up": true,
+        "uptime": 100,
+        "l3_device": "br-lan",
+        "device": "br-lan",
+        "route": [],
+        "ipv4-address": [
+          {
+            "address": "192.0.2.1",
+            "mask": 24
+          }
+        ]
+      },
+      {
+        "interface": "wan",
+        "up": true,
+        "uptime": 100,
+        "l3_device": "wan",
+        "device": "wan",
+        "route": [
+          {
+            "target": "0.0.0.0",
+            "mask": 0,
+            "nexthop": "192.0.2.254",
+            "source": "0.0.0.0/0"
+          }
+        ]
+      }
+    ]
+  }
+}

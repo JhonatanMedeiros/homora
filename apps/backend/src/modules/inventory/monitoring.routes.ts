@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
+import type { EventBus } from '../../core/events.js';
 import {
   inventoryMonitorRoutes as links,
   inventorySuggestionRoutes as suggestions,
@@ -16,7 +17,7 @@ import {
   type MonitorStates,
 } from './monitor-links.js';
 import { readSources, type SuggestionConnections } from './source-readings.js';
-import { assetSources, unlinkSource } from './sources.js';
+import { assetSources, markSourcesStale, unlinkSource } from './sources.js';
 import { applySuggestion } from './suggestion-apply.js';
 import { describeSources, setDismissed } from './suggestions.js';
 
@@ -47,7 +48,9 @@ export function registerSuggestionRoutes(
   db: DatabaseSync,
   writer: PersonWriter,
   connections: SuggestionConnections,
+  events: EventBus,
 ) {
+  events.subscribe('connection.changed', ({ connectionId }) => markSourcesStale(db, connectionId));
   registerRoute(app, suggestions.list, async () => ({
     sources: describeSources(db, await readSources(connections)),
   }));

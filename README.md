@@ -117,7 +117,7 @@ simulated scenarios (`bun run playground:build && bun run playground:preview`).
 
 ### Connect
 
-- **Read-only integrations** ([14 of them](#supported-integrations)) shown as **widgets inside cards and on pages**. A
+- **Read-only integrations** ([18 of them](#supported-integrations)) shown as **widgets inside cards and on pages**. A
   failing connection never affects other cards.
 - **Widgets that need no connection:** clock, calendar, countdown, notes, weather, RSS and monitoring summaries. See the
   [widget gallery](docs/user-guide/widget-gallery.md).
@@ -231,12 +231,14 @@ what you already run in Docker, or let an AI assistant tidy your dashboard. Each
 ## Supported integrations
 
 Proxmox VE · Jellyfin · Home Assistant · Uptime Kuma · AdGuard Home · Pi-hole · Speedtest Tracker · Portainer ·
-NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · Beszel · Frigate
+NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · OpenWrt · Beszel · Frigate · MikroTik · UniFi Network · OPNsense
 
 All are **read-only**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada are validated
-against live installations; the others were validated with mocks and documented sample responses. See the
+against live installations; the others were validated with mocks and documented sample responses. Speedtest Tracker,
+OpenWrt, MikroTik, UniFi Network and OPNsense also ran as real software in a virtual setup, without hardware. See the
 [integration reference](docs/integrations.md#integration-status) for each one's status and
 [how to write one](docs/adapters.md) for another service.
+MikroTik is implemented and unvalidated: its fixtures were written by hand from the RouterOS 7.26 manual, and no router was contacted.
 
 ## Safe by design
 

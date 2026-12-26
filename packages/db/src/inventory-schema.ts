@@ -215,6 +215,10 @@ export const inventoryMonitorLinks = sqliteTable(
       .notNull()
       .references(() => monitors.id, { onDelete: 'cascade' }),
     isPrimary: integer('is_primary', { mode: 'boolean' }).notNull().default(false),
+    /** Null for a link stored before dates were kept: it shows nothing about the past. */
+    linkedAt: integer('linked_at'),
+    /** Since when it has been the availability indicator, on the same terms. */
+    primarySince: integer('primary_since'),
   },
   (table) => [
     primaryKey({ columns: [table.assetId, table.monitorId] }),
@@ -493,4 +497,188 @@ export const inventoryDiagramEdges = sqliteTable(
     label: text('label').notNull().default(''),
   },
   (table) => [primaryKey({ columns: [table.diagramId, table.edgeId] })],
+);
+
+/**
+ * What makes a piece of equipment a network device: a 1:1 extension of the record, so its name,
+ * notes, monitor links and planned addresses stay where the inventory already keeps them.
+ * Addresses never identify a device.
+ */
+export const inventoryDevices = sqliteTable(
+  'inventory_devices',
+  {
+    assetId: integer('asset_id')
+      .primaryKey()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    /** `device` was registered in Network and stays out of agent reads; `equipment` existed before. */
+    origin: text('origin', { enum: ['device', 'equipment'] }).notNull(),
+    icon: text('icon').notNull().default(''),
+    /** JSON array of normalized tags. */
+    tags: text('tags').notNull().default('[]'),
+    linkType: text('link_type', { enum: ['unknown', 'wired', 'wifi', 'virtual'] })
+      .notNull()
+      .default('unknown'),
+    /** JSON array of hardware addresses a person typed. */
+    macs: text('macs').notNull().default('[]'),
+    /**
+     * What a person said the thing is, for its drawing. Null leaves it to the record's category.
+     * Not checked here: a check would rebuild the table, and reads drop what they do not know.
+     */
+    deviceType: text('device_type'),
+    /** The equipment a person confirmed this device runs on. */
+    hostId: integer('host_id').references(() => inventoryAssets.id, { onDelete: 'set null' }),
+    /** Since when it has run there. Null before dates were kept, when only `updatedAt` bounds it. */
+    hostSince: integer('host_since'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (table) => [
+    index('inventory_devices_host_idx').on(table.hostId),
+    check('inventory_devices_origin', sql`${table.origin} IN ('device','equipment')`),
+    check(
+      'inventory_devices_link_type',
+      sql`${table.linkType} IN ('unknown','wired','wifi','virtual')`,
+    ),
+    check(
+      'inventory_devices_host',
+      sql`${table.hostId} IS NULL OR ${table.hostId} <> ${table.assetId}`,
+    ),
+  ],
+);
+
+/** A person's consent to collect individual devices from one connection; off without a row. */
+export const inventoryDeviceSources = sqliteTable('inventory_device_sources', {
+  connectionId: integer('connection_id')
+    .primaryKey()
+    .references(() => integrationInstances.id, { onDelete: 'cascade' }),
+  individual: integer('individual', { mode: 'boolean' }).notNull().default(false),
+  /** Raised when the connection changes, so earlier identities are not carried over. */
+  generation: integer('generation').notNull().default(1),
+  consentedAt: integer('consented_at'),
+  /**
+   * How the last collection went: times, coverage, access points and counts, never a client.
+   * JSON validated on read; cleared with consent, erasure and a change of the connection.
+   */
+  collection: text('collection'),
+});
+
+/**
+ * What a source said about one of its items, over an interval. A person links a sighting to a
+ * record; only the source's own id carries that link forward, never an address, name or MAC.
+ */
+export const inventoryDeviceSightings = sqliteTable(
+  'inventory_device_sightings',
+  {
+    id: id(),
+    connectionId: integer('connection_id')
+      .notNull()
+      .references(() => integrationInstances.id, { onDelete: 'cascade' }),
+    generation: integer('generation').notNull(),
+    externalId: text('external_id').notNull(),
+    assetId: integer('asset_id').references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    /** The address plan context an address belongs to; the same address elsewhere is unrelated. */
+    networkId: integer('network_id').references(() => inventoryNetworks.id, {
+      onDelete: 'set null',
+    }),
+    address: text('address'),
+    addressKey: text('address_key'),
+    mac: text('mac'),
+    hostname: text('hostname'),
+    linkType: text('link_type', { enum: ['unknown', 'wired', 'wifi', 'virtual'] })
+      .notNull()
+      .default('unknown'),
+    /** Whether the source saw it connected; a lease or a reservation says nothing about that. */
+    presence: integer('presence', { mode: 'boolean' }).notNull(),
+    /** The source's own key and name of the access point a wireless client was on. */
+    accessPointKey: text('access_point_key'),
+    accessPointName: text('access_point_name'),
+    band: text('band', { enum: ['2.4', '5', '6'] }),
+    /** The latest signal of the interval; it moves on every reading and ends nothing. */
+    signalDbm: integer('signal_dbm'),
+    signalPercent: integer('signal_percent'),
+    firstSeenAt: integer('first_seen_at').notNull(),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    validUntil: integer('valid_until').notNull(),
+    endedAt: integer('ended_at'),
+    /** When a person unlinked it: it waits a full retention from then, however old the reading. */
+    unlinkedAt: integer('unlinked_at'),
+  },
+  (table) => [
+    uniqueIndex('inventory_device_sightings_identity_idx')
+      .on(table.connectionId, table.externalId)
+      .where(sql`${table.endedAt} IS NULL`),
+    index('inventory_device_sightings_asset_idx').on(table.assetId),
+    index('inventory_device_sightings_connection_idx').on(table.connectionId),
+    index('inventory_device_sightings_expiry_idx').on(table.endedAt, table.lastSeenAt),
+  ],
+);
+
+/**
+ * A topology link a person recorded, over an interval: ending one keeps what was true until then.
+ * Exactly one target is set; `internet` says the internet enters at the record. Links the inventory already holds (a device's host, a planned
+ * address, a service dependency, a monitor link) are not repeated here.
+ */
+export const inventoryTopologyLinks = sqliteTable(
+  'inventory_topology_links',
+  {
+    id: id(),
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    peerAssetId: integer('peer_asset_id').references(() => inventoryAssets.id, {
+      onDelete: 'cascade',
+    }),
+    subnetId: integer('subnet_id').references(() => inventorySubnets.id, { onDelete: 'cascade' }),
+    vlanId: integer('vlan_id').references(() => inventoryVlans.id, { onDelete: 'cascade' }),
+    /** With `accessPointKey`: the record is this access point of this connection. */
+    connectionId: integer('connection_id').references(() => integrationInstances.id, {
+      onDelete: 'cascade',
+    }),
+    accessPointKey: text('access_point_key'),
+    internet: integer('internet', { mode: 'boolean' }).notNull().default(false),
+    /** How two records are joined; null for the other targets. */
+    medium: text('medium', { enum: ['cable', 'wireless', 'virtual', 'other'] }),
+    label: text('label').notNull().default(''),
+    createdAt: integer('created_at').notNull(),
+    endedAt: integer('ended_at'),
+  },
+  (table) => [
+    uniqueIndex('inventory_topology_links_peer_idx')
+      .on(table.assetId, table.peerAssetId)
+      .where(sql`${table.endedAt} IS NULL`),
+    uniqueIndex('inventory_topology_links_subnet_idx')
+      .on(table.assetId, table.subnetId)
+      .where(sql`${table.endedAt} IS NULL`),
+    uniqueIndex('inventory_topology_links_vlan_idx')
+      .on(table.assetId, table.vlanId)
+      .where(sql`${table.endedAt} IS NULL`),
+    uniqueIndex('inventory_topology_links_access_point_idx')
+      .on(table.connectionId, table.accessPointKey)
+      .where(sql`${table.endedAt} IS NULL`),
+    uniqueIndex('inventory_topology_links_internet_idx')
+      .on(table.assetId)
+      .where(sql`${table.internet} = 1 AND ${table.endedAt} IS NULL`),
+    index('inventory_topology_links_asset_idx').on(table.assetId),
+    index('inventory_topology_links_peer_asset_idx').on(table.peerAssetId),
+    check(
+      'inventory_topology_links_target',
+      sql`(${table.peerAssetId} IS NOT NULL) + (${table.subnetId} IS NOT NULL) + (${table.vlanId} IS NOT NULL) + (${table.accessPointKey} IS NOT NULL) + ${table.internet} = 1`,
+    ),
+    check(
+      'inventory_topology_links_access_point',
+      sql`(${table.accessPointKey} IS NULL) = (${table.connectionId} IS NULL)`,
+    ),
+    check(
+      'inventory_topology_links_medium',
+      sql`(${table.medium} IS NULL) = (${table.peerAssetId} IS NULL) AND (${table.medium} IS NULL OR ${table.medium} IN ('cable','wireless','virtual','other'))`,
+    ),
+    check(
+      'inventory_topology_links_self',
+      sql`${table.peerAssetId} IS NULL OR ${table.peerAssetId} <> ${table.assetId}`,
+    ),
+    check(
+      'inventory_topology_links_order',
+      sql`${table.endedAt} IS NULL OR ${table.endedAt} >= ${table.createdAt}`,
+    ),
+  ],
 );

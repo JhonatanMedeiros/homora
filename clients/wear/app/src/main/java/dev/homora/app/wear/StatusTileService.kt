@@ -2,12 +2,10 @@ package dev.homora.app.wear
 
 import android.text.format.DateUtils
 import androidx.concurrent.futures.CallbackToFutureAdapter
-import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders.argb
 import androidx.wear.protolayout.DimensionBuilders.degrees
 import androidx.wear.protolayout.DimensionBuilders.dp
 import androidx.wear.protolayout.DimensionBuilders.expand
-import androidx.wear.protolayout.DimensionBuilders.sp
 import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders
@@ -23,20 +21,11 @@ import dev.homora.app.wear.data.Snapshot
 import dev.homora.app.wear.data.Status
 import dev.homora.app.wear.data.favoriteIds
 import dev.homora.app.wear.data.mainProblem
-import dev.homora.app.wear.ui.MainActivity
 import java.time.Instant
 import java.util.concurrent.Executors
 
 private const val RESOURCES_VERSION = "1"
 private const val FRESHNESS_MS = 15 * 60_000L
-private const val OK = 0xFF5DD68F.toInt()
-private const val OK_SOFT = 0xFF173221.toInt()
-private const val DOWN = 0xFFFF6B68.toInt()
-private const val DOWN_SOFT = 0xFF441C1B.toInt()
-private const val INK = 0xFFF5F0EA.toInt()
-private const val MUTED = 0xFFA39990.toInt()
-private const val WARN = 0xFFF3CD52.toInt()
-private const val WARN_SOFT = 0xFF3B2D08.toInt()
 private val executor = Executors.newSingleThreadExecutor()
 
 /** A ring with the share of each state, the online count and the main problem. */
@@ -69,19 +58,7 @@ class StatusTileService : TileService() {
         discreet: Boolean,
     ): TileBuilders.Tile {
         val status = snapshot.current(System.currentTimeMillis())
-        val open = ModifiersBuilders.Clickable.Builder()
-            .setId("open")
-            .setOnClick(
-                ActionBuilders.LaunchAction.Builder()
-                    .setAndroidActivity(
-                        ActionBuilders.AndroidActivity.Builder()
-                            .setPackageName(packageName)
-                            .setClassName(MainActivity::class.java.name)
-                            .build(),
-                    )
-                    .build(),
-            )
-            .build()
+        val open = openTile()
         val column = LayoutElementBuilders.Column.Builder()
             .addContent(text(getString(R.string.app_name), 14f, MUTED))
         if (status == null) {
@@ -147,60 +124,4 @@ class StatusTileService : TileService() {
             }
         return arc.build()
     }
-
-    private fun pill(value: String, color: Int, background: Int) =
-        LayoutElementBuilders.Box.Builder()
-            .setModifiers(
-                ModifiersBuilders.Modifiers.Builder()
-                    .setPadding(
-                        ModifiersBuilders.Padding.Builder()
-                            .setStart(dp(12f))
-                            .setEnd(dp(12f))
-                            .setTop(dp(4f))
-                            .setBottom(dp(4f))
-                            .build(),
-                    )
-                    .setBackground(
-                        ModifiersBuilders.Background.Builder()
-                            .setColor(argb(background))
-                            .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(999f)).build())
-                            .build(),
-                    )
-                    .build(),
-            )
-            .addContent(
-                LayoutElementBuilders.Text.Builder()
-                    .setText(value)
-                    .setMaxLines(1)
-                    .setOverflow(LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE)
-                    .setFontStyle(
-                        LayoutElementBuilders.FontStyle.Builder()
-                            .setSize(sp(13f))
-                            .setWeight(LayoutElementBuilders.FONT_WEIGHT_BOLD)
-                            .setColor(argb(color))
-                            .build(),
-                    )
-                    .build(),
-            )
-            .build()
-
-    private fun text(value: String, size: Float, color: Int) =
-        LayoutElementBuilders.Text.Builder()
-            .setText(value)
-            .setMaxLines(1)
-            .setOverflow(LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE)
-            .setFontStyle(
-                LayoutElementBuilders.FontStyle.Builder()
-                    .setSize(sp(size))
-                    .setColor(argb(color))
-                    .build(),
-            )
-            .setModifiers(
-                ModifiersBuilders.Modifiers.Builder()
-                    .setPadding(
-                        ModifiersBuilders.Padding.Builder().setStart(dp(24f)).setEnd(dp(24f)).build(),
-                    )
-                    .build(),
-            )
-            .build()
 }

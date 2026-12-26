@@ -34,14 +34,16 @@ const text = (max: number) => z.string().min(1).max(max);
 const field = z
   .object({
     key: z.string().regex(/^[a-z][A-Za-z0-9]{0,31}$/),
-    kind: z.enum(['url', 'text', 'secret', 'token-id']),
+    kind: z.enum(['url', 'text', 'secret', 'token-id', 'boolean']),
     label: text(80),
     labelKey: text(80).optional(),
     placeholder: text(120).optional(),
     placeholderKey: text(80).optional(),
     help: text(300).optional(),
+    warning: text(300).optional(),
+    warningKey: text(80).optional(),
     required: z.boolean(),
-    maxLength: z.number().int().min(1).max(65536),
+    maxLength: z.number().int().min(1).max(65536).optional(),
     pattern: z
       .string()
       .max(200)
@@ -78,6 +80,7 @@ const extraction = z.discriminatedUnion('op', [
       min: z.number().finite().optional(),
       max: z.number().finite().optional(),
       optional: z.boolean().optional(),
+      discardInvalid: z.boolean().optional(),
     })
     .strict()
     .refine((value) => value.type !== 'string' || value.maxLength !== undefined, 'string bound')
@@ -212,8 +215,12 @@ const manifestSchema = z
           .object({
             id: z.string().regex(keyName),
             path: z.string().max(300),
+            // One bracketed part, as in `filter[status]`: keys are literals of built-in manifests.
             query: z
-              .record(z.string().regex(/^[A-Za-z0-9_-]{1,40}$/), z.string().max(100))
+              .record(
+                z.string().regex(/^[A-Za-z0-9_-]{1,40}(?:\[[A-Za-z0-9_-]{1,20}\])?$/),
+                z.string().max(100),
+              )
               .optional(),
             expectStatus: z.number().int().min(200).max(299).optional(),
             maxBodyBytes: z.number().int().min(1024).max(2_000_000).optional(),
@@ -319,6 +326,26 @@ export function assertValidDefinition(
       fail('the secret field must be named secret');
     if (item.kind === 'token-id' && item.key !== 'tokenId')
       fail('the token field must be named tokenId');
+    if (item.kind === 'boolean') {
+      if (RESERVED_KEYS.includes(item.key)) fail(`reserved key ${item.key}`);
+      if (item.required) fail('a boolean field cannot be required');
+      if (item.defaultValue !== undefined) fail('a boolean field cannot have a default');
+      if (item.warningKey !== undefined && item.warning === undefined)
+        fail('a boolean warning key needs warning text');
+      if (
+        item.maxLength !== undefined ||
+        item.pattern !== undefined ||
+        item.placeholder !== undefined ||
+        item.placeholderKey !== undefined ||
+        item.httpsOnly !== undefined ||
+        item.allowPath !== undefined ||
+        item.picker !== undefined ||
+        item.identity !== undefined
+      )
+        fail('a boolean field only has a label, help and an optional warning');
+    } else if (item.warning !== undefined || item.warningKey !== undefined)
+      fail('only a boolean field can warn');
+    else if (item.maxLength === undefined) fail(`missing max length for ${item.key}`);
     if (item.kind === 'text' && RESERVED_KEYS.includes(item.key)) fail(`reserved key ${item.key}`);
     if (item.picker && (item.kind !== 'text' || definition.inventoryDomain !== 'hosts'))
       fail('host node picker requires a text field and host inventory');
@@ -332,6 +359,9 @@ export function assertValidDefinition(
     );
   const textKeys = new Set(
     definition.fields.filter((item) => item.kind === 'text').map((item) => item.key),
+  );
+  const booleanKeys = new Set(
+    definition.fields.filter((item) => item.kind === 'boolean').map((item) => item.key),
   );
   const publicKeys = new Set(
     definition.fields.filter((item) => item.kind !== 'secret').map((item) => item.key),
@@ -353,8 +383,10 @@ export function assertValidDefinition(
     if (hasStrayBraces(request.path)) fail(`malformed placeholder in ${request.path}`);
     for (const template of [request.path, ...Object.values(request.query ?? {})]) {
       if (hasStrayBraces(template)) fail(`malformed placeholder in ${template}`);
-      for (const key of placeholders(template))
+      for (const key of placeholders(template)) {
+        if (booleanKeys.has(key)) fail(`placeholder {${key}} cannot be a boolean field`);
         if (!textKeys.has(key)) fail(`placeholder {${key}} is not a text field`);
+      }
     }
   }
   const known = (id: string | undefined) => id === undefined || ids.has(id);
@@ -372,6 +404,8 @@ export function assertValidDefinition(
       fail('invalid rows fields');
     if (step.op === 'rows' && !ids.has(step.lookup.request))
       fail(`unknown request ${step.lookup.request}`);
+    if (step.op === 'config' && booleanKeys.has(step.key))
+      fail(`config key ${step.key} is a boolean field`);
     if (step.op === 'config' && !publicKeys.has(step.key))
       fail(`config key ${step.key} is not a public field`);
   }

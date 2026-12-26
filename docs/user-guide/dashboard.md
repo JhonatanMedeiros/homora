@@ -102,6 +102,106 @@ all of the width.
 
 By default, the Summary starts with pins, state counts and what needs attention. Choose a count to open Services on the current page with only that filter. **All** clears the filters. On a phone, tap the state with the × to clear it. Services hides the pinned row while you filter.
 
+## Network
+
+**Network**, in the sidebar (under **More** on a phone), gathers what Homora already knows about your
+network. Its **Overview** works with no integration and reads from the top:
+
+- **One sentence** on what your
+  [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline) answer and whether a current
+  reading says an access point is disconnected, then what needs attention, devices that do not answer named first, and
+  the last speed test.
+- **The path** internet → router → devices. The internet stop says what the references answer; the router stop names the
+  record where you said the internet enters (in [Topology](inventory.md#topology)), or else the traffic source; the
+  devices stop says how many are online. Each opens the screen behind it. Between the internet and the router, two bands
+  as thick as the average of the last measured minute of the WAN interface, with its time. A dashed line means no
+  reading, or a reading too old to be that of now. The stretch to the devices has no thickness, because nothing measures
+  its total.
+- **Internet in the last 24 h**: one mark per hour. Solid answered, **!** some checks failed, **×** none answered, and a
+  dashed outline means nothing was checked.
+- **Internet traffic** of the last 24 hours, when an OpenWrt connection records it: received above, sent below, one bar
+  per interval. Shaded time was not measured, and the rates are also in a table. Without recorded traffic, the
+  connectivity references and the speed test take this place. If the traffic sources cannot be read, the screen says
+  so and offers to try again.
+- **Most traffic in 24 h**, per source, when a source counts traffic per client: up to six tiles, each filled in
+  proportion to the first. It includes local traffic.
+- **Wi-Fi signal strength**: each client of a current reading that states its signal, placed from -90 to -30 dBm in
+  steps of 5, with -70 or worse counted as weak. A column draws three and counts the rest; **Signal of each client** has
+  them all in a table, with a link to each registered device. On a wide screen the drawings are links too.
+- **What is failing now**, with its [likely cause](#failure-impact), and the **access points** with their clients
+  and weak signals. As in **Wi-Fi**, **≥** marks a count from a partial reading, and **—** one the source could not
+  make. Beside them, for an OpenWrt connection, the [router ports](inventory.md#network-devices) by name, with link
+  and speed. The card says which permission is missing when the router does not allow the read.
+- Below, the connectivity references grouped into local and external destinations, what each connection reports,
+  and the incidents of the last 7 days. Incidents are all of Homora's, not only network ones.
+
+A figure that no source reports shows as **—** or says why, never as zero. When a reading could not be refreshed,
+the screen says it may be out of date.
+
+An Omada connection adds client and equipment counts, an OpenWrt connection adds its interfaces and the bytes counted on
+each, and a Speedtest Tracker connection adds the
+last completed test result with the time it ran; the **Internet** tab shows its [history and medians](inventory.md#traffic). Each
+source is read on its own, so one that fails does not hide the others. A speed test is not the traffic on your connection at this moment.
+
+A MikroTik connection adds the RouterOS version, how long the router has been up, and the bytes each interface has received and sent since it started; those counters feed the traffic history, and wired clients stay unknown.
+
+**Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
+**Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada, OpenWrt or MikroTik connection
+where you turned individual collection on. A UniFi console can list those clients and their access point too; band and signal appear only when undocumented readings are turned on. **Events** shows
+[what changed and when](inventory.md#events-and-incidents), beside Homora's incidents. **Topology** shows
+[how things are joined](inventory.md#topology). **Traffic** shows
+[what your router's interfaces moved](inventory.md#traffic), once you turn recording on, and the top consumers. The page
+does not exist in the Playground.
+
+### Failure impact
+
+On the Overview, a card says how many things are failing now, names them and gives the likely cause; **Evidence and
+what is affected** opens the whole **Failure impact** report. Failures that are held back, or not checked lately, are
+not counted as failing now: the card says how many are not confirmed. The same report is **Likely causes and impact** when you
+investigate an incident. It puts what is failing beside what you recorded. It works with no integration. Every cause is an inference and
+is labelled **probable** or **possible**, with the evidence for it, the evidence against it, what is not
+known, what it affects and the way to the equipment each thing runs on.
+
+| Cause named                     | What it takes                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Internet or local network       | A [connectivity reference](services-and-monitoring.md#when-homora-itself-is-offline) that did not answer. |
+| Equipment                       | Its availability indicator failed, or two or more services linked to it failed within 5 minutes.          |
+| A service that others depend on | It was already failing when the services that depend on it failed.                                        |
+
+It reads service dependencies, the services linked to inventory records, what a device runs on, and the
+virtual and Wi-Fi links you added in [Topology](inventory.md#topology). A Wi-Fi link counts only when one end
+is identified as an access point. Cables have no direction and are not used, and neither is what a
+controller or router only reports.
+
+A cause is **probable** when something shows it directly and nothing recorded speaks against it: no
+neighbour kept answering, and nothing about it is unknown. Failures with no recorded tie are listed apart.
+
+Order matters. A dependency or indicator that had already recovered, or that answered a check after the
+other one failed, is not named, and neither is one that failed only after something between the two already
+had. One first seen failing up to 5 minutes later, with no check in between, stays **possible**, because
+checks are periodic.
+
+A relation counts only if you had recorded it when the failure began, whether the incident is open or over;
+on an incident that is still open, a relation you have removed since is not used either. What you record during
+an outage explains the next one, not this one. Links between a record and a monitor made before Homora dated
+them, and the choice of indicator made then, have no date. They are used for what is failing now and for an incident
+still open, where the cause stays **possible**, and not for an incident that is over, because nothing shows they were
+there then. Saving the list again does not date them; to date one from now on, unlink the monitor, save, and link it
+again. Editing a device without changing what it runs on keeps the date of that relation.
+
+A reference or indicator that has not been checked recently is not counted. A reference that had answered
+again before the failures began is not counted either, and one that answered after they began, while
+everything was still failing, speaks against a connection cause.
+
+While the header says **Cannot measure** and failures are held back, or some checks are not recent, the
+report says no failure is confirmed instead of reporting that nothing is failing.
+
+It only reads. It does not mute or group alerts, close incidents or change a state, and it cannot see a
+relation nobody recorded. Up to 200 failing monitors are examined and relations are followed 8 steps.
+
+Two page widgets show the same sources elsewhere: **Connectivity references** and **Network
+clients** (needs an Omada connection).
+
 ## Maintenance
 
 Open **Monitoring → Maintenance** (`/maintenance`), choose a service and press **Schedule maintenance**. Windows are listed under **Open now** and **Scheduled**, where you

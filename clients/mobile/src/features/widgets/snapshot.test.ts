@@ -43,3 +43,24 @@ test('hands the shared widget choice to the native side', () => {
   assert.deepEqual(sharedSelection({ kind: 'all' }), { scope: 'all' });
   assert.deepEqual(sharedSelection({ kind: 'group', id: 3 }), { scope: 'group', id: 3 });
 });
+
+test('sends the network summary as counts, and says when the server has none', () => {
+  const link = {
+    kind: 'external' as const,
+    state: 'attention' as const,
+    total: 2,
+    answering: 1,
+    checkedAt: '2026-01-01T00:00:00.000Z',
+    downSince: null,
+    stale: false,
+  };
+  const sent = homeSnapshot('p', status([], { network: { links: [link] } }), new Set());
+  assert.deepEqual(sent.network, [
+    { kind: 'external', state: 'attention', total: 2, answering: 1, stale: false },
+  ]);
+  assert.equal(homeSnapshot('p', status([]), new Set()).network, null);
+  assert.deepEqual(
+    homeSnapshot('p', status([], { network: { links: [] } }), new Set()).network,
+    [],
+  );
+});

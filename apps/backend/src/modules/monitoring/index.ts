@@ -20,6 +20,15 @@ export {
 export { createObservationStore } from './observations.js';
 export { createRollupStore } from './rollup.js';
 export { createIncidentStore, type IncidentTransition } from './incidents/index.js';
+export {
+  checksBetween,
+  heldMonitors,
+  heldSince,
+  incidentsBetween,
+  measurementFailuresBetween,
+  type CheckTally,
+  type WindowedIncident,
+} from './incidents/index.js';
 export { createIncidentUpdateStore } from './incident-updates.js';
 export {
   IncidentUpdateError,
@@ -41,6 +50,7 @@ export { serviceSignature } from './signature.js';
 export { createMonitoringTrustStore } from './trust/index.js';
 export {
   createMonitoringSource,
+  monitoringTargets,
   toMonitoringService,
   type MonitoringService,
 } from './service-source.js';
@@ -53,6 +63,7 @@ export {
   type MonitorViewList,
   type PublicUptimeChart,
 } from './monitor-view.js';
+export { isCheckStale, isConnectivityReference, referenceKind } from './connectivity.js';
 export { resolveCheckTarget } from './target.js';
 export { UPTIME_MIN_CHECKS, uptimeSummarizerOf } from './uptime.js';
 export { certificateReading } from './certificate-reading.js';

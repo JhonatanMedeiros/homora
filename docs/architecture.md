@@ -7,6 +7,32 @@ dependency-injection container.
 
 Integration design is in [integrations](integrations.md). Security limits are in
 [SECURITY.md](../SECURITY.md). A boundary change is an ADR in [decisions](decisions/).
+The [network observation contract](decisions/0073-network-observations.md) is the
+internal reader in `modules/integrations/network-observation.ts`. It is not `core/network/`,
+which remains destination policy, and it has no table, route or collector of its own. Readings
+stay out of monitor history, public status, device payloads, TV mode, MCP and logs. Network
+devices and their source readings live in `modules/inventory/devices`
+([ADR 0074](decisions/0074-network-devices.md)), apart from source links and service
+observations. The same module runs the only collector of individual clients, for consented
+connections whose integration implements `prepareNetworkClients`
+([ADR 0075](decisions/0075-network-client-collection.md)). OpenWrt is read over ubus by a host-owned
+POST transport with a closed list of reads
+([ADR 0076](decisions/0076-ubus-read-transport.md)).
+Interface traffic of connections a person chose to record lives in `modules/traffic`, and traffic
+per consented client beside its sightings in `modules/inventory/devices`
+([ADR 0077](decisions/0077-network-traffic-history.md)). Changes seen by those sources, and the
+stretches no reading covers, are stored there too and served beside the monitor's incidents, which
+are read through the monitoring module's interface
+([ADR 0078](decisions/0078-network-events.md)). The network topology is assembled on each read from
+those records, the address plan and the service dependencies; `modules/inventory/topology` stores
+only the links a person adds ([ADR 0079](decisions/0079-network-topology.md)). The floor plan of a
+house lives in `modules/inventory/house`; its Wi-Fi estimate is a pure function in `@homora/shared`
+computed by the web ([ADR 0083](decisions/0083-house-plan-and-wifi-estimate.md)). The failure impact
+report is computed in `modules/inventory/impact` from incidents, held checks and the recorded
+relations, stores nothing and changes no monitoring state
+([ADR 0080](decisions/0080-failure-impact.md)). Phone and watch
+apps receive the connectivity references only as counts and times by kind
+([ADR 0081](decisions/0081-network-summary-on-devices.md)).
 
 ## Packages
 
@@ -48,6 +74,8 @@ translations; see [ADR 0061](decisions/0061-module-subfolders.md) for the guard 
 | `modules/services/`      | Cards, groups, links, tags, dependencies, host suggestions and configuration import and export.                          |
 | `modules/knowledge/`     | Recorded solutions, incident similarity, runbooks, checklist runs, insights and their MCP, proposal and transfer parts.  |
 | `modules/capacity/`      | Capacity series, collection, storage, thresholds, forecasting and delivery.                                              |
+| `modules/traffic/`       | Recording of network interface traffic, its retention and history.                                                       |
+| `modules/network-reads/` | Network availability, trends and impact for agents, read from the modules that own each.                                 |
 | `modules/inventory/`     | Equipment and parts, racks, address plan, energy, diagrams, labels, CSV and transfer, limited agent reads and proposals. |
 | `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.                       |
 | `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                                           |
@@ -115,7 +143,8 @@ check settings. See [ADR 0034](decisions/0034-device-apps.md) and
 [ADR 0037](decisions/0037-device-contract.md).
 
 The public page is [ADR 0006](decisions/0006-public-read-only-status-page.md). It is a projection of
-the monitor view.
+the monitor view. None of these paths serves a network observation. A future web route needs its
+own allowlist ([ADR 0073](decisions/0073-network-observations.md)).
 
 ## Remote agent checks
 
@@ -229,6 +258,9 @@ binding is not part of the package.
   or pages.
 - External service content, inventories and tool responses are data, not instructions.
 - Agent changes stay proposals. Integration writes are not authorized from an agent.
+- Network observation readings are not service observations and do not enter public status,
+  device payloads, TV mode, MCP, widget snapshots or logs. See
+  [ADR 0073](decisions/0073-network-observations.md).
 - Network exposure is not a security model. The application is for local access. See
   [SECURITY.md](../SECURITY.md).
 

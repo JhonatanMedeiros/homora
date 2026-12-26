@@ -247,6 +247,8 @@ export function handleGetRoute(
         },
       });
     }
+    case '/api/widget-sources/monitoring/connectivity':
+      return jsonResponse({ generatedAt: now, items: [], total: 0 });
     case '/api/widget-sources/monitoring/serviceTargets':
       return jsonResponse([]);
     case '/api/widget-sources/monitoring/certificates':

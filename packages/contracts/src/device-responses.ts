@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   DEVICE_FEATURES,
   DEVICE_HOST_STATES,
+  DEVICE_NETWORK_KINDS,
+  DEVICE_NETWORK_STATES,
   DEVICE_RANGES,
   DEVICE_SLOT_STATES,
   DEVICE_SOURCE_CONDITIONS,
@@ -53,6 +55,21 @@ export const deviceStatusSchema = shaped<DeviceStatus>()(
           }),
         ),
         truncated: z.boolean(),
+      })
+      .optional(),
+    network: z
+      .object({
+        links: z.array(
+          z.object({
+            kind: z.enum(DEVICE_NETWORK_KINDS),
+            state: z.enum(DEVICE_NETWORK_STATES),
+            total: z.number(),
+            answering: z.number(),
+            checkedAt: z.string().nullable(),
+            downSince: z.string().nullable(),
+            stale: z.boolean(),
+          }),
+        ),
       })
       .optional(),
     heartbeats: z

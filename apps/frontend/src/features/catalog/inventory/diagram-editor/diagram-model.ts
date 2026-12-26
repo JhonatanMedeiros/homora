@@ -1,15 +1,9 @@
 /** The drawing being edited, and how to undo what was done to it. Nothing here talks to a server. */
 import type { Diagram, DiagramEdge, DiagramInput, DiagramNode } from '@homora/contracts';
+import { editingHistory, type EditHistory as History } from './editing-history';
 
 export type Drawing = { name: string; nodes: DiagramNode[]; edges: DiagramEdge[] };
-export type Editing = {
-  drawing: Drawing;
-  /** What the server holds; the same object as `drawing` when nothing is unsaved. */
-  saved: Drawing;
-  version: number;
-  past: Drawing[];
-  future: Drawing[];
-};
+export type Editing = History<Drawing>;
 export type Change = (drawing: Drawing) => Drawing;
 export type EditorAction =
   | { type: 'change'; change: Change }
@@ -18,38 +12,16 @@ export type EditorAction =
   | { type: 'saved'; sent: Drawing; diagram: Diagram }
   | { type: 'load'; diagram: Diagram };
 
-const STEPS = 100;
+const history = editingHistory(({ name, nodes, edges }: Diagram) => ({ name, nodes, edges }));
 
-const drawingOf = ({ name, nodes, edges }: Diagram): Drawing => ({ name, nodes, edges });
-
-export function openDrawing(diagram: Diagram): Editing {
-  const drawing = drawingOf(diagram);
-  return { drawing, saved: drawing, version: diagram.version, past: [], future: [] };
-}
+export const openDrawing = (diagram: Diagram): Editing => history.open(diagram);
 
 export function editDrawing(state: Editing, action: EditorAction): Editing {
-  if (action.type === 'load') return openDrawing(action.diagram);
-  if (action.type === 'saved') {
-    const stored = drawingOf(action.diagram);
-    return {
-      ...state,
-      version: action.diagram.version,
-      saved: stored,
-      // Edits made while the request was on its way stay, still unsaved.
-      drawing: state.drawing === action.sent ? stored : state.drawing,
-    };
-  }
-  if (action.type === 'change') {
-    const drawing = action.change(state.drawing);
-    if (drawing === state.drawing) return state;
-    return { ...state, drawing, past: [...state.past, state.drawing].slice(-STEPS), future: [] };
-  }
-  const from = action.type === 'undo' ? state.past : state.future;
-  const drawing = from.at(-1);
-  if (!drawing) return state;
-  return action.type === 'undo'
-    ? { ...state, drawing, past: from.slice(0, -1), future: [...state.future, state.drawing] }
-    : { ...state, drawing, past: [...state.past, state.drawing], future: from.slice(0, -1) };
+  if (action.type === 'load') return history.open(action.diagram);
+  return history.edit(
+    state,
+    action.type === 'saved' ? { type: 'saved', sent: action.sent, stored: action.diagram } : action,
+  );
 }
 
 export const newElementId = () =>

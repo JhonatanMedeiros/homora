@@ -7,3 +7,6 @@ export { createInventoryTransfer, type InventoryImport } from './transfer.js';
 export { registerMcpInventoryTools } from './inventory.mcp.js';
 export { inventoryBaseState, inventoryBefore, inventoryProposal } from './inventory.proposals.js';
 export { assetUidOf } from './lookups.js';
+export { recordSightings, readSourceCoverage, type SightingBatch } from './devices/index.js';
+export { readImpact } from './impact/index.js';
+export { agentVisibleRefs } from './agent-access.js';

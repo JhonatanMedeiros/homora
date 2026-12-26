@@ -91,13 +91,19 @@ export function EditLocation({
 
 function RemovalEffects({ removal }: { removal: LocationRemoval }) {
   const moved = [...removal.places, ...removal.racks, ...removal.assets];
-  if (moved.length === 0) return <p className="text-sm">{t('inventory.places.holdsNothing')}</p>;
   return (
-    <p className="text-sm">
-      {removal.parent
-        ? t('inventory.places.movesUp', { names: moved.join(', '), parent: removal.parent })
-        : t('inventory.places.movesOut', { names: moved.join(', ') })}
-    </p>
+    <>
+      <p className="text-sm">
+        {moved.length === 0
+          ? t('inventory.places.holdsNothing')
+          : removal.parent
+            ? t('inventory.places.movesUp', { names: moved.join(', '), parent: removal.parent })
+            : t('inventory.places.movesOut', { names: moved.join(', ') })}
+      </p>
+      {removal.planRooms > 0 ? (
+        <p className="text-sm">{t('inventory.places.planRooms', { count: removal.planRooms })}</p>
+      ) : null}
+    </>
   );
 }
 

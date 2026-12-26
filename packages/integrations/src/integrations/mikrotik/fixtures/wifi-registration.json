@@ -1,0 +1,80 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://manual.mikrotik.com/docs/cli-reference/interface/wifi/registration-table/",
+    "note": "Synthetic. Field names are the wifi registration-table print. Values are strings, as a REST GET returns them. `band` uses the documented comma-separated form. `bytes` uses a named tx/rx string; that REST encoding was not captured from a router. `ssid`, `eap-identity` and `dhcp-hostname` are present so a parser that copies them fails the test. Not a recording."
+  },
+  "body": [
+    {
+      ".id": "*A",
+      "interface": "wifi1",
+      "mac-address": "00:00:5E:00:53:10",
+      "uptime": "1h",
+      "last-activity": "30s",
+      "signal": "-20",
+      "band": "5ghz-ax",
+      "bytes": "tx:1,rx:1",
+      "authorized": "true"
+    },
+    {
+      ".id": "*B",
+      "interface": "wifi1",
+      "mac-address": "00:00:5E:00:53:10",
+      "uptime": "1h",
+      "last-activity": "2s",
+      "signal": "-47",
+      "band": "5ghz-ax",
+      "bytes": "tx:80000,rx:20000",
+      "authorized": "true",
+      "ssid": "synthetic-net",
+      "eap-identity": "synthetic-user",
+      "dhcp-hostname": "from-the-radio"
+    },
+    {
+      ".id": "*C",
+      "interface": "wifi1",
+      "mac-address": "00:00:5E:00:53:12",
+      "uptime": "10m",
+      "last-activity": "1s",
+      "signal": "-40",
+      "band": "6ghz-be,2ghz-be,5ghz-be",
+      "bytes": "tx:0,rx:0",
+      "authorized": "true"
+    },
+    {
+      ".id": "*D",
+      "interface": "wifi1",
+      "mac-address": "00:00:5E:00:53:13",
+      "uptime": "5m",
+      "signal": "-55",
+      "band": "2ghz-ax"
+    },
+    {
+      ".id": "*E",
+      "interface": "wifi1",
+      "mac-address": "00:00:5E:00:53:14",
+      "signal": "0",
+      "band": "6ghz-ax",
+      "authorized": "false"
+    },
+    {
+      ".id": "*F",
+      "interface": "wifi1",
+      "mac-address": "00:00:5E:00:53:15",
+      "signal": "-60",
+      "band": "5ghz",
+      "bytes": "80,20",
+      "authorized": "true"
+    },
+    {
+      ".id": "*10",
+      "interface": "wifi1",
+      "mac-address": "00:00:5E:00:53:16",
+      "signal": "-30",
+      "band": ["5ghz-ax", "5ghz-be"],
+      "bytes": { "tx": "11", "rx": "22" },
+      "authorized": "yes"
+    },
+    { ".id": "*11", "interface": "wifi1", "mac-address": "not-a-mac", "authorized": "true" }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/Art-of-WiFi/UniFi-API-client/issues/40",
+    "note": "Classic envelope meta.rc ok and a data array, as third-party notes describe GET /stat/sta. The wireless row follows an Art-of-WiFi station sample (radio na, radio_proto ac, rssi 40, signal -61, rx_bytes, tx_bytes, is_wired false, channel). The MAC is upper-case so the join is case-insensitive. ng and 6e are the radio names from kjmagnan1s unifi-agent docs/API_REFERENCE.md (AP radio_table); ax is left unmapped. The wired row must not gain a band or a signal. Byte fields are present and must stay unused: no cited source says whether tx_bytes is what the client sent. Identifiers are synthetic. Not a recording."
+  },
+  "body": {
+    "meta": { "rc": "ok" },
+    "data": [
+      {
+        "mac": "00:00:5E:00:53:20",
+        "radio": "na",
+        "radio_proto": "ac",
+        "rssi": 40,
+        "signal": -61,
+        "rx_bytes": 10,
+        "tx_bytes": 20,
+        "is_wired": false,
+        "channel": 52,
+        "uptime": 47080
+      },
+      {
+        "mac": "00:00:5e:00:53:21",
+        "is_wired": true,
+        "radio": "ng",
+        "signal": -40,
+        "rx_bytes": 1,
+        "tx_bytes": 2
+      },
+      {
+        "mac": "00:00:5e:00:53:99",
+        "radio": "6e",
+        "signal": -70,
+        "is_wired": false
+      },
+      {
+        "mac": "00:00:5e:00:53:30",
+        "radio": "ax",
+        "signal": 80,
+        "rssi": 55,
+        "is_wired": false
+      }
+    ]
+  }
+}

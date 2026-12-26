@@ -23,6 +23,7 @@ object Widgets {
         Kind.SUMMARY to "dev.homora.app.HomoraSummaryProvider",
         Kind.COMPACT to "dev.homora.app.HomoraCompactProvider",
         Kind.SINGLE to "dev.homora.app.HomoraSingleServiceProvider",
+        Kind.NETWORK to "dev.homora.app.HomoraNetworkProvider",
     )
 
     fun ids(context: Context, kind: Kind): IntArray = AppWidgetManager.getInstance(context)

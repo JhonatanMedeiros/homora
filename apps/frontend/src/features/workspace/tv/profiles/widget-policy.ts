@@ -34,7 +34,8 @@ const DETAIL: Record<string, DetailId> = {
   'domain-expiry': 'addresses',
   'public-ip': 'publicIp',
 };
-const NEVER = new Set(['summary-proposals', 'summary-capacity']);
+/** The connectivity references ignore the profile's service exclusions, so they never present. */
+const NEVER = new Set(['summary-proposals', 'summary-capacity', 'network-connectivity']);
 
 /** Why a widget is hidden, for the setup to explain. */
 export type WidgetExclusion = DetailId | 'discreet' | 'unknown' | 'never';

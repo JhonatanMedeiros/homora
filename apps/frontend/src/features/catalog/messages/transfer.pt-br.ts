@@ -330,7 +330,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Um procedimento vinculado não está aqui nem no arquivo.',
   'transfer.inventory.include': 'Incluir o inventário físico',
   'transfer.inventory.includeHint':
-    'Adiciona registros, históricos, locais, racks, endereços, dados de energia e diagramas. Contém números de série, etiquetas de patrimônio, fornecedores, preços, observações, locais e endereços de rede: compartilhe o arquivo com cuidado.',
+    'Adiciona registros, históricos, locais, racks, endereços, dados de energia, diagramas e a planta da casa. Contém o desenho da sua casa, números de série, etiquetas de patrimônio, fornecedores, preços, observações, locais e endereços de rede: compartilhe o arquivo com cuidado.',
   'transfer.inventory.size': 'Registros: {assets}. Diagramas: {diagrams}.',
   'transfer.inventory.tooLarge':
     'O inventário é grande demais para um arquivo portátil (registros: {assets}, diagramas: {diagrams}). Use um backup do banco de dados.',
@@ -349,8 +349,18 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.inventory.notice.source-reconnect':
     'Reconecte a origem de “{name}” depois de conectar a integração.',
   'transfer.inventory.notice.possible-duplicate': '“{name}” tem um número de série já registrado.',
+  'transfer.inventory.notice.network-profile-skipped':
+    '“{name}” já existe, então os dados de rede do arquivo não são aplicados a ele. Informe-os manualmente ou importe uma cópia.',
+  'transfer.inventory.notice.house-point-skipped':
+    '“{name}” foi adicionado sem o ponto de acesso “{item}”: esse registro já está em outro andar, não é um equipamento ou não pôde ser adicionado.',
+  'transfer.inventory.notice.house-point-unknown':
+    '“{name}” foi adicionado sem um ponto de acesso cujo registro não está no arquivo.',
+  'transfer.inventory.notice.house-floor-limit':
+    '“{name}” não foi adicionado: a planta da casa não comporta mais de {floors} andares.',
   'transfer.inventoryDone': 'Itens de inventário adicionados: {count}',
   'transfer.issue.inventory-invalid': 'A seção de inventário não é válida e foi ignorada.',
+  'transfer.issue.inventory-house-invalid':
+    'A planta da casa desrespeita uma regra ou um limite da planta, como cômodos sobrepostos ou andares demais, e ficou de fora. O resto do inventário não é afetado.',
   'transfer.stepper.label': 'Etapas da importação',
   'transfer.stepper.select': '1. Escolher arquivo',
   'transfer.stepper.review': '2. Revisar mudanças',

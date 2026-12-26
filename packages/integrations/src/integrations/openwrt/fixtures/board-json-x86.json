@@ -1,0 +1,23 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/openwrt/blob/v25.12.7/package/base-files/files/lib/functions/uci-defaults.sh",
+    "note": "ubus call luci-rpc getBoardJSON on a system without a switch, which returns /etc/board.json. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "model": {
+      "id": "synthetic,x86",
+      "name": "Synthetic PC"
+    },
+    "network": {
+      "lan": {
+        "device": "eth0",
+        "protocol": "static"
+      },
+      "wan": {
+        "device": "eth1",
+        "protocol": "dhcp"
+      }
+    }
+  }
+}

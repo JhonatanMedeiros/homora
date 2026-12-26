@@ -56,6 +56,7 @@ class HomeScreenModule : Module() {
           updatedAt = root.getLong("updatedAt"),
           receivedAt = System.currentTimeMillis(),
           failure = null,
+          network = readNetworkSummary(root),
         )
         store.refreshingSince = 0
         Widgets.drawAll(context)
@@ -73,6 +74,7 @@ class HomeScreenModule : Module() {
           groups = if (refused) emptyList() else previous.groups,
           updatedAt = previous.updatedAt.takeUnless { refused },
           failure = readFailure(failure),
+          network = previous.network.takeUnless { refused },
         )
         store.refreshingSince = 0
         if (refused) store.setShortcuts(null)

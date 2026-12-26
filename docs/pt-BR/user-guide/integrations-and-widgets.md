@@ -21,7 +21,62 @@ Na aba de widgets, escolha o tipo, a conexão e o cartão. Widgets de página s�
 
 As integrações incluem Proxmox, Jellyfin, Home Assistant e outras. Proxmox, Uptime Kuma, Coolify, Cloudflare, Tailscale e Omada foram validadas com serviços reais; a cobertura e a validação ao vivo das demais variam, então consulte a [referência de integrações em inglês](/integrations) antes de depender de uma integração específica.
 
-A integração **TP-Link Omada** mostra, para um site, os clientes (Wi-Fi e cabo), pontos de acesso, switches e gateways e os alertas não resolvidos das últimas 24 horas. Use uma credencial de Cliente com a função Viewer, o ID do Omada e o ID do site (informados manualmente). O endereço HTTPS do Controller deve ser um nome que resolva dentro do contêiner do Homora e conste no SAN do certificado; não há exceção para a verificação do nome. Para certificado autoassinado ou de CA privada, anexe o certificado da CA (PEM) à conexão; sem ela, ou com a errada, a conexão falha com um erro de certificado explícito. Se o nome só resolve na sua rede local, mapeie-o no contêiner com `compose.extra-hosts.yml` (`HOMORA_EXTRA_HOST=nome:endereço`), conforme o [guia de implantação em inglês](/user-guide/deployment). Se o histórico de clientes estiver desativado no Controller, os clientes aparecem como `—` em vez de zero. O histórico de métricas não está implementado. A integração foi validada com um Controller 6.3 em um site com um único gateway, sem pontos de acesso ou switches (2026-12-03); caminhos de falha e sites com mais dispositivos seguem pendentes. Veja a [referência em inglês](/integrations#tp-link-omada-controller).
+A integração **TP-Link Omada** mostra, para um site, os clientes (Wi-Fi e cabo), pontos de acesso, switches e gateways e os alertas não resolvidos das últimas 24 horas. Use uma credencial de Cliente com a função Viewer, o ID do Omada e o ID do site (informados manualmente). O endereço HTTPS do Controller deve ser um nome que resolva dentro do contêiner do Homora e conste no SAN do certificado; não há exceção para a verificação do nome. O certificado que o Controller de software gera para si não é aceito como CA: instale no Controller um certificado emitido pela sua CA ou por uma pública. Com CA privada, anexe o certificado da CA (PEM) à conexão; sem ela, ou com a errada, a conexão falha com um erro de certificado explícito. Se o nome só resolve na sua rede local, mapeie-o no contêiner com `compose.extra-hosts.yml` (`HOMORA_EXTRA_HOST=nome:endereço`), conforme o [guia de implantação em inglês](/user-guide/deployment). Se o histórico de clientes estiver desativado no Controller, os clientes aparecem como `—` em vez de zero; no Controller 6.4, uma instalação nova vem com ele desativado. O histórico de métricas não está implementado. A integração foi validada com um Controller 6.3 em um site com um único gateway, sem pontos de acesso ou switches (2026-12-03); em 2026-12-25 um Controller 6.4.0.53 virtual, sem dispositivos nem clientes, exercitou a credencial Viewer e as falhas de credencial, permissão e reinício (software, sem hardware). Sites com mais dispositivos seguem pendentes. Opcionalmente, e desligada por padrão, a mesma conexão pode listar [clientes individuais e o ponto de acesso de cada um](inventory.md#dispositivos-de-rede); as linhas de clientes foram testadas apenas com dados sintéticos. Veja a [referência em inglês](/integrations#tp-link-omada-controller).
+
+A integração **OpenWrt** (validada com um roteador 25.12.7 virtual, com Wi-Fi simulado, em 2026-12-25; **não testada em hardware**) lê um roteador ou ponto de acesso por ubus, em HTTPS (`POST /ubus`), sem SSH, sem varredura e sem alterar nada. O resumo mostra versão, tempo ligado, interfaces e os bytes recebidos e enviados em cada uma — totais desde o início, nunca uma velocidade. Com a coleta individual consentida, desligada por padrão, lista os clientes Wi-Fi e as concessões DHCP. **Uma concessão DHCP não confirma presença**, e as leituras não dizem quais aparelhos com cabo estão conectados, então essa contagem é desconhecida, nunca zero. Use o OpenWrt **25.12.7 ou posterior**: nas versões 25.12 anteriores, `/ubus` responde ao método `list` sem login ([GHSA-788h-w5m4-j5xv](https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv)); o 24.10 não foi verificado.
+
+Para preparar o roteador (passos seus, como administrador; a matriz de versões e os limites estão na [referência em inglês](/integrations#openwrt)):
+
+1. Tenha `uhttpd-mod-ubus`, `rpcd-mod-iwinfo` e `rpcd-mod-luci`, que uma imagem com LuCI normalmente traz. Sem HTTPS no roteador, instale `luci-ssl`.
+2. Crie `/usr/share/rpcd/acl.d/homora.json`, só com leituras, e inclua o arquivo em `/etc/sysupgrade.conf` para ele não se perder na atualização do firmware. Para nunca compartilhar dados de clientes, deixe `"iwinfo": ["devices"]` e `"luci-rpc": ["getBoardJSON"]`; o `info` de `system` fica:
+
+   ```json
+   {
+     "homora": {
+       "description": "Read-only access for Homora",
+       "read": {
+         "ubus": {
+           "system": ["board", "info"],
+           "network.interface": ["dump"],
+           "network.device": ["status"],
+           "iwinfo": ["devices", "info", "assoclist"],
+           "luci-rpc": ["getDHCPLeases", "getBoardJSON"]
+         }
+       }
+     }
+   }
+   ```
+
+   `getBoardJSON` é nova, **opcional**, e só alimenta a lista de [portas do roteador](inventory.md#dispositivos-de-rede): o Homora guarda apenas os nomes das portas. Ela devolve o `/etc/board.json` inteiro, que em alguns equipamentos também contém a senha de Wi-Fi de fábrica: o Homora a descarta, mas o login que você criar consegue lê-la. Deixe `getBoardJSON` de fora para que ela não fique legível; o resto funciona sem a permissão. A lista de portas foi lida de um roteador x86 virtual com a 25.12.7 (2026-12-26); switches DSA, nomes iguais aos da caixa, SFP e hardware continuam não verificados. Uma lista de acesso escrita para uma versão anterior continua lendo o que lia, e o cartão das portas diz o que falta; para incluir, acrescente `"getBoardJSON"` à lista `luci-rpc` e rode `/etc/init.d/rpcd restart`.
+
+3. Crie um login que só tenha essa lista. `uhttpd -m` mostra o hash da senha. **Nunca deixe a opção de senha vazia: o rpcd passa a aceitar qualquer senha.**
+
+   ```sh
+   uhttpd -m 'uma-senha-longa-e-aleatoria'
+   uci add rpcd login
+   uci set rpcd.@login[-1].username='homora'
+   uci set rpcd.@login[-1].password='<o hash mostrado acima>'
+   uci add_list rpcd.@login[-1].read='homora'
+   uci commit rpcd
+   /etc/init.d/rpcd restart
+   ```
+
+4. Dê ao roteador um certificado com o nome que você vai digitar. O certificado que o OpenWrt gera sozinho não é marcado como autoridade, e o Homora não o aceita como CA. Use um da sua CA ou gere um autoassinado no seu computador (`IP:` no lugar de `DNS:` se conectar pelo endereço), instale como `/etc/uhttpd.crt` e `/etc/uhttpd.key` e rode `/etc/init.d/uhttpd restart`. Não exponha `/ubus` na WAN.
+
+   ```sh
+   openssl req -x509 -newkey rsa:2048 -nodes -days 397 -subj '/CN=router.lan' \
+     -addext 'subjectAltName=DNS:router.lan' -keyout uhttpd.key -out uhttpd.crt
+   ```
+
+5. No Homora, adicione uma conexão **OpenWrt** com o endereço HTTPS sem caminho, o usuário e a senha, anexe `uhttpd.crt` (ou a sua CA) em _Avançado_ e permita a rede privada. Com um certificado anexado, essa conexão confia somente nele, não nas autoridades públicas: anexe a raiz da sua CA, e nada se uma autoridade pública emitiu o certificado do roteador. Quando nada pode ser lido, a conexão falha; o log do servidor diz se a lista de acesso recusou as leituras ou se o roteador não as tem (confira `rpcd-mod-iwinfo` e `rpcd-mod-luci`), e, com a coleta individual ligada, as telas de Rede também. Se a lista recusava tudo e você a corrigiu e reiniciou o `rpcd`, o Homora pode levar até cinco minutos para voltar a ler.
+
+Para retirar o acesso, apague o login ou troque a senha e rode `/etc/init.d/rpcd restart`; sem o reinício, o Homora para em até cinco minutos.
+
+A integração **MikroTik** foi validada em 2026-12-26 num Cloud Hosted Router virtual, RouterOS 7.25.3 estável, em QEMU, sem hardware e sem rádio. A imagem long-term 7.24.8 foi conferida com o checksum publicado pela MikroTik e não foi iniciada. As fixtures escritas à mão a partir do manual 7.26 continuam; o manual estava à frente da versão estável. Ela lê um roteador por HTTPS (`GET /rest`), com HTTP Basic, sem varredura e sem alterar nada. O resumo mostra a versão do RouterOS, o tempo ligado, as interfaces e os bytes recebidos e enviados em cada uma — totais desde o início, do ponto de vista do roteador, nunca uma velocidade. Esses contadores alimentam o histórico de tráfego que o Homora já guarda. Crie um grupo só com `read`, `api` e `rest-api`; não use o grupo embutido `read`, que também pode reiniciar o roteador e ver segredos. A política `sensitive` não é necessária e não é concedida. Anexe a CA do roteador no campo de CA que a conexão já tem. Nesse roteador virtual o `www-ssl` ficou só em TLS 1.2, que foi a versão negociada. Com a coleta individual consentida, desligada por padrão, lista os clientes Wi-Fi dos menus `wifi` e `wireless`. Se a tabela `wifi` vem vazia, a `wireless` ainda é lida; se as duas têm estações, as duas entram, sem repetir o mesmo endereço. Nesse CHR, só com o pacote `routeros`, a tabela `wifi` veio vazia e o menu `wireless` não existe, então a lista ficou em zero. **Uma concessão DHCP não prova presença e não cria um cliente**, e os aparelhos com fio não são observados, então essa contagem é desconhecida, nunca zero. Um menu de rádio ausente nas duas tabelas é "não suportado", não zero clientes. Os clientes de um CAPsMAN do pacote Wi-Fi aparecem na tabela do controlador; o CAPsMAN antigo do pacote `wireless` (`/caps-man`) fica de fora. Campos de uma estação (`bytes`, banda, `authorized`) não foram vistos, porque não havia cliente de rádio. Interfaces com tipo terminado em `-in` ou nome no formato `<...>` são omitidas do resumo e do histórico de tráfego para proteger identidades de sessões; outras interfaces que correspondam a essas regras também são omitidas, mas `pppoe-out` permanece. Nomes aceitam Unicode e espaços, até 64 caracteres sem controles. Sinal fora de -127 a 0 dBm fica desconhecido. Os pontos de acesso são inferidos das estações: quando o último cliente sai de um rádio, ele deixa de ser listado e a saída pode não ser registrada. A [referência de interfaces](https://manual.mikrotik.com/docs/cli-reference/interface/) não enumera os valores de tipo dos rádios, inclusive virtuais. Os detalhes estão na [referência em inglês](/integrations#mikrotik).
+
+A integração **UniFi Network** (lida em 2026-12-26 num UniFi OS Server 6.0.24 virtual, Network 10.6.109, sem aparelhos adotados e sem hardware) lê a API local oficial (OpenAPI 11.1.65) em HTTPS, em `/proxy/network/integration`, e não usa o conector na nuvem. O resumo mostra a versão do aplicativo, o estado dos dispositivos e o total de clientes conectados. Nesse software a versão lida foi 10.6.109; 11.1.65 é a especificação, não essa compilação. Com a coleta individual consentida, desligada por padrão, lista os clientes e o ponto de acesso de cada cliente Wi-Fi. Clientes VPN e Teleport não são tratados como cabo nem como Wi-Fi. A API oficial não traz sinal, banda, bytes por cliente nem contadores de interface neste resumo. Informe o UUID do site à mão; o Homora confere o id na lista e não há seletor. Um administrador local criou a chave sem conta da Ubiquiti. A UniFi não documenta uma chave somente leitura para esta API, e nesse console a chave copiou as permissões do dono; o Homora só envia GET. Para um certificado privado ou autoassinado, anexe o certificado da conexão, mesmo sem a marca de CA, e permita a rede privada. **Leituras não documentadas**, desligadas por padrão, foram aceitas com a mesma chave em listas vazias de estações e dispositivos. Elas podem parar numa atualização. Os bytes por cliente continuam desconhecidos. Com o campo desligado, esses caminhos não são pedidos. Veja a [referência em inglês](/integrations#unifi-network).
+
+A integração **OPNsense** foi **validada num firewall virtual 26.7 em 2026-12-26, sem hardware**. O resumo traz versão, tempo ligado, estados e os bytes de cada interface. Com a coleta individual consentida, lista vizinhos ARP e NDP. **Um vizinho não confirma presença**, não há Wi-Fi, banda nem sinal, e as contagens de cabo e Wi-Fi ficam desconhecidas, nunca zero. **Ler concessões DHCP** fica desligado por padrão. Os privilégios Services: DHCP: Kea(v4) e Kea(v6) também permitem alterar o DHCP, apagar concessões e controlar o serviço. O Homora só lê concessões, e só enquanto isto está ligado. Desligado, nenhum pedido ao Kea sai. A recusa ou a falta do plugin não derruba o resto. A chave de API vai como usuário do HTTP Basic, o segredo como senha, sempre em HTTPS, e uma CA privada é aceita na conexão. **All pages** não é necessário. Os privilégios e os caminhos estão na [referência em inglês](/integrations#opnsense).
 
 Para criar uma integração, siga o [guia do SDK em inglês](/adapters). Para contêineres, veja [descoberta Docker](docker-discovery.md).
 
@@ -76,6 +131,18 @@ Quando a medição estiver desatualizada ou o serviço não puder ser medido, o 
 O widget de página **Validade dos certificados** lista cartões de serviço configurados com verificação TLS, começando pela expiração mais próxima. Ele mostra até cinco e informa quando há mais resultados. O aviso de 7, 14, 30 ou 60 dias afeta apenas a apresentação, sem alterar o monitoramento ou os alertas. Um certificado não expirado ainda pode ser inválido. Após uma falha, uma observação anterior pode aparecer com seu horário; uma expiração desconhecida não é considerada expirada. As observações são mantidas por até 30 dias e correspondem à configuração atual da verificação. O widget não executa novas verificações.
 
 Os filtros opcionais de páginas e grupos usam nomes para portabilidade. Se um nome selecionado for removido ou renomeado, edite o widget: a seleção não é ampliada automaticamente. Se a atualização falhar, o último resultado fica marcado como desatualizado. Selecione uma linha para abrir os detalhes do serviço.
+
+## Referências de conectividade
+
+As sondas marcadas como referências de conectividade, cada uma com destino local ou externo, estado,
+tempo de resposta e última verificação. Uma leitura antiga mantém o último estado e avisa que é
+antiga. Uma referência falhando não prova que o seu provedor caiu. São listadas até 20.
+
+## Clientes da rede
+
+Quantidade de clientes com e sem fio de uma conexão Omada. Zero aparece como zero; um valor que o
+controlador não informa não aparece como zero. A conexão é local a cada instalação e precisa ser
+selecionada novamente após a importação.
 
 ## Entidades do Home Assistant
 

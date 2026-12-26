@@ -1,4 +1,5 @@
 import type { DeviceCapacity } from './capacity.js';
+import type { DeviceNetwork } from './network.js';
 import { DEVICE_HOSTS_PATH } from './hosts.js';
 import { DEVICE_INCIDENTS_PATH } from './incidents.js';
 import { DEVICE_SERVICE_PATH } from './service-detail.js';
@@ -29,6 +30,7 @@ export type Availability = (typeof AVAILABILITIES)[number];
  * does not know. `cards`: groups, favorites, degraded state, icons and addresses. `service-detail`:
  * availability, latency and incidents of one service. `incidents`: outages and maintenance of all.
  * `hosts`: load of hosts and containers in trouble, offered only when a source of them exists.
+ * `network`: the summary of the connectivity references.
  */
 export const DEVICE_FEATURES = [
   'cards',
@@ -37,6 +39,7 @@ export const DEVICE_FEATURES = [
   'hosts',
   'capacity',
   'heartbeats',
+  'network',
 ] as const;
 export type DeviceFeature = (typeof DEVICE_FEATURES)[number];
 
@@ -105,6 +108,8 @@ export type DeviceStatus = {
   servicesTruncated?: boolean;
   /** Omitted by older servers and when capacity is not configured. */
   capacity?: DeviceCapacity;
+  /** Absent on older servers. Sent with no links when no reference was marked. */
+  network?: DeviceNetwork;
   /** Absent on older servers. */
   heartbeats?: DeviceHeartbeat[];
   heartbeatsTruncated?: boolean;

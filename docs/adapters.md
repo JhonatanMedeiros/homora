@@ -66,6 +66,21 @@ never discovered or loaded dynamically at runtime.
 not grant network permissions: reads still use the injected transport and host destination policy.
 An inventory declares its `inventoryDomain` (`hosts` or `resources`) in its definition, so host
 workflows select the correct capability without checking an integration's identifier.
+The optional `prepareNetworkClients` hook returns `collectClients(config)`, a normalized reading of
+individual clients and access points with the gaps in its coverage (`NetworkClientsReading`). The
+host calls it only for a connection with individual collection turned on; see
+[ADR 0075](decisions/0075-network-client-collection.md). A reading names the kinds of connection
+it cannot observe in `notObserved`, so their counts stay unknown instead of zero.
+`prepareNetworkCounters` returns one sample of interface byte counters; `compareNetworkCounters`
+turns two samples into bytes per network device or a reason there are none. A client in a
+`NetworkClientsReading` may carry `traffic`: its byte totals and connected time, from the client's
+side.
+The optional `prepareSpeedtestHistory` hook returns `readSpeedtestHistory(query)`, one page of past
+tests read on demand and never stored by the host; see
+[ADR 0077](decisions/0077-network-traffic-history.md).
+A code registration for OpenWrt's ubus declares `ubusSession` and receives `context.ubus`, a
+transport that can send only the reads of `UbusReadCall`; see
+[ADR 0076](decisions/0076-ubus-read-transport.md). It is not a general POST capability.
 A built-in code registration may declare a `sessionAuth` profile. Declare the fixed login path,
 flat JSON body fields sourced from `secret`, `tokenId` or named public config, where the token
 comes from (`tokenFrom`: a JSON body path, or one named cookie, fixed or read from an optional
@@ -75,7 +90,9 @@ header, an enumerated authorization format (`AccessToken=<token>`) or, for a coo
 cookie. Only the named cookie is read, only from the login response, and the session is kept in
 memory; see [ADR 0071](decisions/0071-integration-session-cookie.md). A login may also declare fixed
 query parameters (`loginQuery`, bounded, never credentials) and an exact success code in the
-response (`successCode`, for services that answer HTTP 200 with an error code); see
+response (`successCode`, for services that answer HTTP 200 with an error code) and, at that same
+path, the codes of a revoked token and of a rate-limited login (`replyCodes`): the host signs in
+again and repeats a revoked read once, and reports a limited login as such; see
 [ADR 0028](decisions/0028-session-auth-client-credentials.md).
 Provide a bounded fallback lifetime if the response has no lifetime. These are reviewed source definitions, not user-provided rules. Mark
 identity fields in the definition so a change requires a new secret. Configure bounded retry
@@ -95,6 +112,23 @@ The `hosts` inventory domain is a specific node/VM/container contract, including
 domain only if it implements that entire contract. These domains are not arbitrary inventories.
 The generic routes, forms, resource workflows and widgets consume these contracts; new integrations
 should not add type-specific branches to either application.
+
+### Boolean fields
+
+A definition may declare `kind: 'boolean'` (see `booleanField` in
+`packages/integrations/src/integrations/fields.ts`). The field is off when the stored value is
+missing or anything other than JSON `true`. It cannot be required, and it cannot have a default
+that turns it on. The form shows the field's help text all the time. An optional `warning` is
+shown only while the field is on, in a status region, and both texts are tied to the checkbox for
+keyboard and screen-reader users. English is the default; `help` is translated as
+`integration.<type>.<key>.help`, and `warningKey` translates the warning.
+
+The value is public config, not a secret and not a path placeholder. The manifest interpreter
+checks it and then leaves it out of request paths and out of `config` extraction. A code adapter
+reads it from public config with `connectionFlagOn`. Older stored connections, connection
+proposals and portable card files stay valid: card files still omit connections, and a config that
+does not contain the key parses as off. Do not reuse a key that another integration already uses
+for text.
 
 ## Maintenance and agent workflow
 

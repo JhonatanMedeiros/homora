@@ -1,0 +1,148 @@
+{
+  "source": {
+    "kind": "recorded from Speedtest Tracker 1.15.3 (lscr.io/linuxserver/speedtest-tracker:v1.15.3-ls189) on 2026-12-25, with APP_TIMEZONE=America/Sao_Paulo",
+    "docs": "https://github.com/alexjustesen/speedtest-tracker/tree/v1.15.3",
+    "note": "GET /api/v1/results?filter[status]=completed&sort=-created_at&page[size]=1. The results were inserted by a script, with invented values; no speed test was run. Only the host name in the links was replaced."
+  },
+  "body": {
+    "data": [
+      {
+        "id": 85,
+        "service": "ookla",
+        "ping": 11.25,
+        "download": 13000000,
+        "upload": 2600000,
+        "download_bits": 104000000,
+        "upload_bits": 20800000,
+        "download_bits_human": "104.00 Mbps",
+        "upload_bits_human": "20.80 Mbps",
+        "download_bytes": 230789788,
+        "upload_bytes": 124297377,
+        "download_bytes_human": "220 MB",
+        "upload_bytes_human": "119 MB",
+        "benchmarks": null,
+        "healthy": true,
+        "status": "completed",
+        "scheduled": true,
+        "dispatched_by": null,
+        "comments": null,
+        "data": {
+          "type": "result",
+          "timestamp": "2026-12-24T13:52:58Z",
+          "ping": {
+            "jitter": 1.878,
+            "latency": 11.25,
+            "low": 17.841,
+            "high": 24.077
+          },
+          "download": {
+            "bandwidth": 13000000,
+            "bytes": 230789788,
+            "elapsed": 14301,
+            "latency": {
+              "iqm": 104.125,
+              "low": 23.72,
+              "high": 269.563,
+              "jitter": 13.447
+            }
+          },
+          "upload": {
+            "bandwidth": 2600000,
+            "bytes": 124297377,
+            "elapsed": 9628,
+            "latency": {
+              "iqm": 341.111,
+              "low": 16.663,
+              "high": 529.86,
+              "jitter": 37.587
+            }
+          },
+          "packetLoss": 0,
+          "isp": "Example ISP",
+          "interface": {
+            "name": "eth0",
+            "isVpn": false,
+            "macAddr": "00:00:5E:00:53:01",
+            "externalIp": "203.0.113.7",
+            "internalIp": "192.0.2.10"
+          },
+          "server": {
+            "id": 1,
+            "ip": "198.51.100.4",
+            "host": "speed.example.test",
+            "name": "Example server",
+            "port": 8080,
+            "country": "Nowhere",
+            "location": "Example City"
+          },
+          "result": {
+            "id": "00000000-0000-4000-8000-000000000000",
+            "url": "https://speed.example.test/result/1",
+            "persisted": true
+          }
+        },
+        "created_at": "2026-12-24 10:52:58",
+        "updated_at": "2026-12-24 10:52:58"
+      }
+    ],
+    "links": {
+      "first": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=1",
+      "last": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=5",
+      "prev": null,
+      "next": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=2"
+    },
+    "meta": {
+      "current_page": 1,
+      "from": 1,
+      "last_page": 5,
+      "links": [
+        {
+          "url": null,
+          "label": "&laquo; Previous",
+          "page": null,
+          "active": false
+        },
+        {
+          "url": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=1",
+          "label": "1",
+          "page": 1,
+          "active": true
+        },
+        {
+          "url": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=2",
+          "label": "2",
+          "page": 2,
+          "active": false
+        },
+        {
+          "url": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=3",
+          "label": "3",
+          "page": 3,
+          "active": false
+        },
+        {
+          "url": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=4",
+          "label": "4",
+          "page": 4,
+          "active": false
+        },
+        {
+          "url": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=5",
+          "label": "5",
+          "page": 5,
+          "active": false
+        },
+        {
+          "url": "https://speed.example.test/api/v1/results?filter%5Bstatus%5D=completed&sort=-created_at&page%5Bsize%5D=1&page%5Bnumber%5D=2",
+          "label": "Next &raquo;",
+          "page": 2,
+          "active": false
+        }
+      ],
+      "path": "https://speed.example.test/api/v1/results",
+      "per_page": 1,
+      "to": 1,
+      "total": 5
+    }
+  }
+}
