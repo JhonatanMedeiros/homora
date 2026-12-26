@@ -106,6 +106,23 @@ const phone = client('phone');
 const laptop = client('laptop');
 const tv = client('tv');
 
+it('counts the current unknown band without creating events from the retained band', async () => {
+  await at(0, [phone]);
+  await at(1, [client('phone', 'ap1', { band: null, signalDbm: null })]);
+  const row = db
+    .prepare('SELECT band, signal_dbm FROM inventory_device_sightings WHERE ended_at IS NULL')
+    .get();
+  expect(row).toEqual({ band: '5', signal_dbm: null });
+  const storedReport = db
+    .prepare('SELECT collection FROM inventory_device_sources WHERE connection_id = ?')
+    .get(id);
+  const report = JSON.parse(String(storedReport!.collection));
+  expect(report.reading.accessPoints[0].clients).toEqual({ '2.4': 0, '5': 0, '6': 0, unknown: 1 });
+  expect(summary()).toEqual([]);
+  await at(2, [client('phone', 'ap1', { band: '2.4' })]);
+  expect(summary()).toEqual([]);
+});
+
 it('takes the first reading as the starting point, not as arrivals', async () => {
   await at(0, [phone, laptop]);
   await at(1, [phone, laptop]);

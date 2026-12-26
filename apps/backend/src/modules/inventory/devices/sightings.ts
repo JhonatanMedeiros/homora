@@ -107,7 +107,11 @@ type Facts = Omit<ReturnType<typeof facts>, 'accessPointName'>;
 type Held = typeof sightings.$inferSelect;
 
 const unchanged = (held: Held, next: Facts) =>
-  (Object.keys(next) as (keyof Facts)[]).every((key) => held[key] === next[key]);
+  (Object.keys(next) as (keyof Facts)[]).every((key) =>
+    key === 'band'
+      ? held.band === null || next.band === null || held.band === next.band
+      : held[key] === next[key],
+  );
 
 export function recordSightings(db: DatabaseSync, input: SightingBatch, now = Date.now()) {
   const parsed = batchSchema.safeParse(input);
@@ -171,7 +175,7 @@ export function recordSightings(db: DatabaseSync, input: SightingBatch, now = Da
       if (held && unchanged(held, next)) {
         store
           .update(sightings)
-          .set({ ...latest, lastSeenAt: observedAt, validUntil })
+          .set({ ...latest, band: next.band ?? held.band, lastSeenAt: observedAt, validUntil })
           .where(eq(sightings.id, held.id))
           .run();
       } else {

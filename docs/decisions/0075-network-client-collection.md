@@ -27,8 +27,10 @@ widgets and notifications.
 - **Bounds.** Omada reads at most 10 pages of 100 clients, one after another. At most 1,000 clients
   are recorded per reading and 500 unlinked items are kept per connection. Passing a bound is
   reported as a gap, never silently.
-- **Band and access point are facts; signal is a measurement.** A change of access point or band
-  ends the sighting interval and starts another, like a change of address. An access point is
+- **Band and access point are facts; signal is a measurement.** A change of access point or between two known bands
+  ends the sighting interval and starts another, like a change of address. An unknown band does not
+  split an interval: the last known band is retained, and a later known band fills an unknown one.
+  When another fact changes, the new interval uses the current band, even when unknown. An access point is
   identified by its key, so renaming it starts no interval. Signal and the access point's name are
   updated in place with the latest value, so they have no history.
 - **The last reading is stored beside the consent.** It holds the time, the gaps, totals and, per

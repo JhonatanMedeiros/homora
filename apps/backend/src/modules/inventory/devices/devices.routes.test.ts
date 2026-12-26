@@ -124,6 +124,47 @@ const restore = async (uid: string) => {
   });
 };
 
+const bandRows = (id: string) =>
+  lab.sqlite
+    .prepare(
+      'SELECT band, signal_dbm, ended_at FROM inventory_device_sightings WHERE external_id = ? ORDER BY first_seen_at',
+    )
+    .all(id);
+
+it('keeps missing band measurements within an interval and splits known changes', async () => {
+  const source = connection();
+  await consent(source);
+  const now = Date.now();
+  const read = (id: string, band: Item['band'], offset: number, more: Partial<Item> = {}) =>
+    collect(
+      source,
+      [item(id, { band, signalDbm: offset === 1 ? null : -50, ...more })],
+      {},
+      now + offset * 1000,
+    );
+  read('same', '5', 0);
+  read('same', null, 1);
+  expect(bandRows('same')).toEqual([{ band: '5', signal_dbm: null, ended_at: null }]);
+  read('same', '5', 2);
+  expect(bandRows('same')).toHaveLength(1);
+  read('change', '5', 0);
+  read('change', null, 1);
+  read('change', '2.4', 2);
+  expect(bandRows('change')).toEqual([
+    { band: '5', signal_dbm: null, ended_at: now + 2000 },
+    { band: '2.4', signal_dbm: -50, ended_at: null },
+  ]);
+  read('fill', null, 0);
+  read('fill', '5', 1);
+  expect(bandRows('fill')).toEqual([{ band: '5', signal_dbm: null, ended_at: null }]);
+  read('move', '5', 0, { accessPointKey: 'ap1' });
+  read('move', null, 1, { accessPointKey: 'ap2' });
+  expect(bandRows('move')).toEqual([
+    { band: '5', signal_dbm: -50, ended_at: now + 1000 },
+    { band: null, signal_dbm: null, ended_at: null },
+  ]);
+});
+
 describe('quick filters and attention', () => {
   it('counts what each filter lists, by the typed or reported connection, and says why', async () => {
     const source = connection();
