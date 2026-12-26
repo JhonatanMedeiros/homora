@@ -146,7 +146,7 @@ source is read on its own, so one that fails does not hide the others. A speed t
 A MikroTik connection adds the RouterOS version, how long the router has been up, and the bytes each interface has received and sent since it started; those counters feed the traffic history, and wired clients stay unknown.
 
 **Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
-**Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada or OpenWrt connection
+**Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada, OpenWrt or MikroTik connection
 where you turned individual collection on. **Events** shows
 [what changed and when](inventory.md#events-and-incidents), beside Homora's incidents. **Topology** shows
 [how things are joined](inventory.md#topology). **Traffic** shows

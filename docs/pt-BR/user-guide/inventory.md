@@ -151,7 +151,9 @@ Uma conexão MikroTik também pode, com o mesmo consentimento. Ela lista as esta
 cria um cliente: só completa o nome e o endereço de uma estação já vista. Os clientes com fio não
 são observados, então essa contagem fica desconhecida. Os contadores das interfaces são o que o
 roteador recebeu e enviou, e alimentam o histórico de tráfego que o Homora já guarda, porque qualquer
-integração que informa contadores é uma fonte de tráfego.
+integração que informa contadores é uma fonte de tráfego. Num CHR 7.25.3 virtual, sem rádio, a tabela
+Wi-Fi estava vazia, o cliente DHCP não apareceu como dispositivo, e os contadores das interfaces
+bateram com o roteador.
 
 **Portas do roteador.** **Rede → Visão geral** lista, para uma conexão OpenWrt, as portas que o sistema dela declara:
 o nome de cada uma e **Com link** (com a velocidade, quando o driver informa), **Sem link**, **Porta desativada; cabo
@@ -175,8 +177,8 @@ falhou, a tela informa: contagens que podem estar abaixo do real são marcadas c
 deu uma resposta utilizável, o que não é zero.
 
 Os campos dependem da versão do Controller e do que a credencial pode ver. Consulte a
-[referência do Omada em inglês](/integrations#tp-link-omada-controller) e a
-[do OpenWrt](/integrations#openwrt), que também listam o que não foi verificado em equipamento real.
+[referência do Omada em inglês](/integrations#tp-link-omada-controller), a
+[do OpenWrt](/integrations#openwrt) e a [do MikroTik](/integrations#mikrotik), que também listam o que não foi verificado em equipamento real.
 
 O consentimento individual cobre também quanto cada cliente trafegou, quando a fonte conta isso
 (veja [Tráfego](#trafego)). Uma conexão que já estava com a coleta ligada antes disso existir não é
@@ -240,7 +242,7 @@ viram mudar e o que o monitoramento do Homora registrou. Cada entrada diz de ond
 nenhuma integração e, nesse caso, lista apenas os incidentes.
 
 - **Presença**: um cliente se conectou ou não aparece mais na lista de conectados. Exige uma conexão
-  Omada ou OpenWrt com a coleta individual ligada.
+  Omada, OpenWrt ou MikroTik com a coleta individual ligada.
 - **Trocas de Wi-Fi**: um cliente passou de um ponto de acesso para outro.
 - **Falhas**: um ponto de acesso que o controlador informa como fora do ar,
   incidentes dos seus serviços e verificações, períodos em que o Homora não conseguiu medir e períodos

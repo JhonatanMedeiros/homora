@@ -147,7 +147,8 @@ menu and, when that menu is absent, from `wireless`. A DHCP lease does not prove
 not create a client: it only fills the name and address of a station already seen. Wired clients are
 not observed, so that count stays unknown. Interface counters are what the router received and sent,
 and they feed the traffic history Homora already keeps, because any integration that reports counters
-is a traffic source.
+is a traffic source. On a virtual CHR 7.25.3 with no radio, the Wi-Fi table was empty, the DHCP
+client was not listed as a device, and the interface counters matched the router.
 
 **Router ports.** **Network → Overview** lists, for an OpenWrt connection, the ports its system declares: each one's
 name, **Link up** (with the speed, when the driver reports it), **No link**, **Port disabled; cable unknown** or **No
@@ -170,8 +171,8 @@ whether it moved, left or disconnected. When a reading is incomplete, old or fai
 be low are marked with `≥`, and `—` means the source gave no usable answer, which is not zero.
 
 The fields depend on the Controller version and on what the credential may see. See the
-[Omada reference](../integrations.md#tp-link-omada-controller) and the [OpenWrt reference](../integrations.md#openwrt),
-which also list what has not been verified on real equipment.
+[Omada reference](../integrations.md#tp-link-omada-controller), the [OpenWrt reference](../integrations.md#openwrt)
+and the [MikroTik reference](../integrations.md#mikrotik), which also list what has not been verified on real equipment.
 
 The individual consent also covers how much data each client moved, when the source counts it
 (see [Traffic](#traffic)). A connection whose collection was already on before this was added is not
@@ -235,8 +236,8 @@ values.
 Homora's monitoring recorded. Each entry says where it came from. It works with no integration, and
 then lists incidents only.
 
-- **Presence**: a client connected, or is no longer listed as connected. These need an Omada or
-  OpenWrt connection with individual collection on.
+- **Presence**: a client connected, or is no longer listed as connected. These need an Omada,
+  OpenWrt or MikroTik connection with individual collection on.
 - **Wi-Fi moves**: a client moved from one access point to another.
 - **Failures**: an access point a controller reports offline, incidents of your services
   and probes, times Homora could not measure, and times a source could not be read.

@@ -58,16 +58,19 @@ OpenWrt has **not been run on router hardware**: it was validated with a virtual
 also lists Wi-Fi clients and DHCP leases; a lease is not presence. It can list the router's
 [ports](inventory.md#network-devices), which needs one more, optional, read permission.
 
-MikroTik is **implemented, unvalidated**. The fixtures were written by hand from the RouterOS 7.26
-manual, and no router was contacted. Use a dedicated group with only `read`, `api` and `rest-api`;
-do not use the built-in `read` group. Attach the router's CA on the connection. With consent, off by
-default, it lists Wi-Fi clients; a DHCP lease is not presence, and wired clients stay unknown.
-Follow the [MikroTik reference](../integrations.md#mikrotik).
+MikroTik was validated on 2026-12-26 with a virtual RouterOS 7.25.3 Cloud Hosted Router (QEMU, no
+hardware). The long-term 7.24.8 image matched MikroTik's published checksum and was not started. Use
+a dedicated group with only `read`, `api` and `rest-api`; do not use the built-in `read` group.
+Attach the router's CA on the connection. `www-ssl` on that router was limited to TLS 1.2, which is
+what Homora negotiated. With consent, off by default, it lists Wi-Fi clients. On this virtual router
+the `wifi` menu answered with an empty table and no radio was present, so client fields were not
+seen; a DHCP lease did not create a client, and wired clients stay unknown. Follow the
+[MikroTik reference](../integrations.md#mikrotik).
 
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
 2026-12-03. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7 ran as real software in a virtual setup on 2026-12-25,
-without hardware; the other integrations were validated with mocks and sample responses, and Pi-hole has a user report
-only. Verify each connection in your environment. Exact limits and status are in the
+and MikroTik RouterOS 7.25.3 on 2026-12-26, without hardware; the other integrations were validated with mocks
+and sample responses, and Pi-hole has a user report only. Verify each connection in your environment. Exact limits and status are in the
 [integration reference](../integrations.md#integration-status).
 :::
 

@@ -557,7 +557,7 @@ Notes / deviations: contract tests and hand-written fixtures only.
 | Beszel            | code     | Implemented, unvalidated                                                                            | Readonly user, HTTPS                  |
 | Frigate           | code     | Implemented, unvalidated                                                                            | Viewer user, HTTPS                    |
 | OpenWrt           | code     | Validated with a virtual 25.12.7 router (2026-12-25); not on hardware                               | Read-only rpcd login, HTTPS           |
-| MikroTik          | code     | Implemented, unvalidated; fixtures from the 7.26 manual, no router contacted                        | Group `read,api,rest-api`, HTTPS      |
+| MikroTik          | code     | Validated on virtual CHR 7.25.3, no hardware (2026-12-26); 7.24.8 image not booted                  | Group `read,api,rest-api`, HTTPS      |
 | TrueNAS           | —        | Skipped (see above)                                                                                 | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
@@ -1011,8 +1011,11 @@ multi-link (MLO) interfaces, large routers and the load of one collection per mi
 
 ### MikroTik
 
-**Implemented, unvalidated.** No RouterOS router was contacted. The fixtures are hand-written from the
-RouterOS 7.26 manual, read on 2026-12-26, and are not recordings.
+**Validated on virtual software, not on hardware.** On 2026-12-26 Homora read an official Cloud Hosted
+Router image, stable 7.25.3, running under QEMU with KVM. No RouterBOARD and no radio were used. The
+long-term 7.24.8 image was downloaded from MikroTik and its published SHA-256 matched; it was not
+booted. The hand-written fixtures remain those written from the RouterOS 7.26 manual, which was ahead
+of stable that day. A sanitized recording of the 7.25.3 answers sits beside them.
 
 A read-only source for one RouterOS router. Homora speaks HTTPS to `www-ssl`, authenticates with HTTP
 Basic, and sends only `GET`. The address is the origin with no path. Every request carries a short
@@ -1020,12 +1023,14 @@ Basic, and sends only `GET`. The address is the origin with no path. Every reque
 connection's existing CA field; there is no MikroTik-specific certificate field. The name in the URL
 must appear in the certificate.
 
-**Version matrix.** Empty. Nothing below was run.
+**Version matrix.**
 
-| RouterOS              | State                                                              |
-| --------------------- | ------------------------------------------------------------------ |
-| 7.26 manual           | Parser and fixtures written from this manual. No router contacted. |
-| Any installed version | Not checked.                                                       |
+| RouterOS                    | State                                                                 |
+| --------------------------- | --------------------------------------------------------------------- |
+| 7.25.3 CHR, stable, virtual | Read on 2026-12-26. QEMU, no hardware. Only the `routeros` package.   |
+| 7.24.8 CHR, long-term       | Official image. Published checksum matched. Not booted.               |
+| 7.26 manual                 | Hand-written fixtures. The manual site was ahead of the stable image. |
+| Other boards and versions   | Not checked.                                                          |
 
 **Least privilege.** Create a dedicated group. Do not use the built-in `read` group: it also includes
 `reboot`, `sensitive`, WinBox and SSH
@@ -1115,13 +1120,39 @@ clients."
 | No answer in time, or a body over 2 MB                             | The observation fails closed. Both are unavailable, and Homora still tells a timeout from an oversized body.                                                                  |
 | Router text                                                        | Never shown.                                                                                                                                                                  |
 
+**What the virtual CHR showed (7.25.3, 2026-12-26).** The group command above was used unchanged.
+The user had `read`, `api` and `rest-api`, and not the other policies. A private CA signed the
+`www-ssl` certificate, and `www-ssl` was set to `tls-version=only-1.2`. Homora connected with that
+CA attached. TLS 1.2 was negotiated and the CA verified the certificate. The router refused TLS 1.3.
+The lab host could not offer TLS 1.0 or 1.1, so those were not tried. A wrong password was HTTP 401.
+A group without `rest-api` was HTTP 401. A group without `read`, and a group without `api`, were
+each HTTP 500. A CA that did not sign the certificate, and a name that was not on it, failed as
+certificate errors. Writes with the read user were refused: an address change, the identity and a
+reboot each returned HTTP 500, and the configuration did not change. `GET /rest/system/resource` and
+`GET /rest/interface` returned strings for numbers, booleans and uptime (`4m25s`, `16m`, `16s`).
+`.proplist` with a field the menu does not have returned HTTP 200 and omitted that field. Interface
+byte counters matched the console at the same moment. After `/system/reboot`, the next traffic
+sample was skipped as a restart and the stored bytes did not jump. After an interface was removed
+and added again under the same name, the new `.id` was skipped as a different device and its bytes
+were not added to the old series. With only the `routeros` package,
+`GET /rest/interface/wifi/registration-table` returned HTTP 200 and `[]`. Homora showed zero Wi-Fi
+clients and did not call `wireless`. Asked on its own,
+`GET /rest/interface/wireless/registration-table` returned HTTP 400. The `wifi` and `wireless`
+packages were not installed. No radio client was present, so `bytes`, `band` and `authorized` were
+not seen. A synthetic DHCP client on an isolated network was `bound`. Its address and name did not
+appear as a client. Wired clients stayed unknown. Homora's own screens were used: the connection
+test, the router summary, individual collection after consent, Wi-Fi, devices and traffic recording.
+Homora refuses `127.0.0.0/8` even when private networks are allowed, so the lab address was not a
+loopback address.
+
 **Not confirmed, so left unknown or out of scope.** How REST encodes a composite `bytes` value
 (named forms `tx:N,rx:N` and an object with exactly `tx` and `rx` are accepted; a bare pair is
 unknown). Whether `band` arrives as anything other than the documented comma-separated print (an
 array of strings is also accepted). The JSON name of `authorized` (requested as `authorized`).
-HTTP 400 on a registration menu cannot be split from `Session closed`. The manual says `www-ssl`
-accepts TLS 1.0, 1.1 and 1.2, not 1.3; Homora does not lower its TLS floor, and this was not tried
-on a router. Wireless-package CAPsMAN. DHCPv6. A numeric uptime with no unit. No live hardware.
+HTTP 400 on a registration menu cannot be split from `Session closed`, and on this CHR the `wifi`
+menu answered 200, so Homora did not take the `wireless` path. Wireless-package CAPsMAN. DHCPv6. A
+numeric uptime with no unit. TLS 1.0 and 1.1. Real radios, other boards, and RouterOS other than
+7.25.3.
 
 ## Home page widgets
 
