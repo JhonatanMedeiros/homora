@@ -224,8 +224,10 @@ columns under `md` instead of scrolling sideways.
 
 The topology is a left-to-right tree of bordered nodes (dashed line: added by a person; dotted: worked out; red: needs
 review), an indented outline on a narrow screen, with the chosen node's record under the drawing. Traffic is two bands
-offset from a link's line, so that width never replaces the stroke that says who vouches for it. A round button at a
-node's right edge collapses it. Context menus (right click, long press, menu key) only repeat actions found elsewhere.
+offset from a link's line, so that width never replaces the stroke that says who vouches for it. With traffic on it the
+drawing puts its columns further apart and scrolls sideways inside its frame, and a band covers only the straight end of
+a line, on the child's row, so that bands never merge where lines start together. A round button at a node's lower right
+corner collapses it. Context menus (right click, long press, menu key) only repeat actions found elsewhere.
 
 The day of events is one row per hour with a shape per kind of entry, beside the list from `lg` up; an hour nobody read
 says so in words and has a dashed rule. An absent value is "—" or words, never zero. Traffic, Internet and Wi-Fi follow

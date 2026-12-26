@@ -256,7 +256,11 @@ export function visibleItems(
 /** Five columns, the depth of a house with a switch and access points, fit a 1280 px screen. */
 export const NODE = { width: 172, height: 44 } as const;
 const GAP = { x: 28, y: 8 } as const;
-export const column = (depth: number) => depth * (NODE.width + GAP.x);
+/**
+ * A drawing with traffic on it: the columns stand apart, so it scrolls sideways, and the last
+ * `STUB` of each line runs straight into the child, on a row no other link uses.
+ */
+export const RATED = { gap: 72, stub: 48 } as const;
 export type Point = { x: number; y: number };
 
 /** How far below its first child a parent may sit, so that a long list does not hide its start. */
@@ -266,7 +270,13 @@ const DROP = 6;
  * Leaves take a row each in reading order, and a parent sits halfway between its first and last
  * child, or near the first one when the list is long.
  */
-export function layout(items: readonly Item[], shift = 0, height: number = NODE.height) {
+export function layout(
+  items: readonly Item[],
+  shift = 0,
+  height: number = NODE.height,
+  gap: number = GAP.x,
+) {
+  const column = (depth: number) => depth * (NODE.width + gap);
   const row = (index: number) => index * (height + GAP.y);
   const children = new Map<string, string[]>();
   for (const item of items) {

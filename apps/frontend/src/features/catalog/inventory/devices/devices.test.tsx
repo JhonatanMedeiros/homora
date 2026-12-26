@@ -10,6 +10,7 @@ import type {
 } from '@homora/contracts';
 import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
+import { DeviceRate } from './device-figures';
 import { DevicesView } from './devices-view';
 
 const seenAt = Date.parse('2026-01-01T10:00:00.000Z');
@@ -508,3 +509,16 @@ it.each([
     expect(await screen.findByText(sentence)).toBeTruthy();
   },
 );
+
+it('does not write a slow rate as the zero of no traffic', () => {
+  const usage = {
+    source: controller,
+    rate: { at: seenAt, downloadBps: 200, uploadBps: 0 },
+    hour: [],
+    dayDownloadBytes: 1500,
+    dayUploadBytes: 0,
+    dayCoveredMs: 300_000,
+  };
+  const { container } = render(<DeviceRate usage={usage} />);
+  expect(container.textContent).toBe('↓ Download: <0.01↑ Upload: 0');
+});

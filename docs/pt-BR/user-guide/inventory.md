@@ -105,7 +105,8 @@ pior.
 A tabela mostra onde cada dispositivo está conectado, o sinal, a taxa média, a última hora e o volume das últimas 24
 horas. A última hora são doze blocos de cinco minutos, recebido acima da linha e enviado abaixo; um bloco que ninguém
 mediu fica vazio, o que não é zero. No celular ficam o dispositivo, a taxa e o volume de 24 horas. **—** significa que
-nenhuma fonte informa o valor, o que não é zero. As taxas são médias de um bloco de cinco minutos, não são ao vivo.
+nenhuma fonte informa o valor, o que não é zero. As taxas são médias de um bloco de cinco minutos, não são ao vivo;
+uma taxa pequena demais para duas casas aparece como **<0,01**, e **0** é só o zero medido.
 Quando dois clientes vinculados a um dispositivo são medidos no mesmo bloco, como um notebook no cabo e no Wi-Fi, as
 taxas são somadas; por isso um bloco em que ele só passou de um para o outro pode marcar mais do que foi. Taxa e volume
 exigem a coleta individual e uma fonte que conte por cliente, e incluem o tráfego local.
@@ -296,8 +297,9 @@ ser lidas, ele continua no mapa como desconhecido. Itens sem vínculo são lista
 grande, os muitos itens de um mesmo nó são recolhidos em um grupo como **40 itens**; selecione-o para mostrá-los. Os
 que não respondem ou precisam de revisão ficam fora do grupo.
 
-**Tráfego no mapa.** Onde o Homora consegue dizer o que um vínculo carregou, duas faixas correm ao lado da linha,
-recebido acima e enviado abaixo, mais grossas quanto maior o tráfego, e o nó mostra os dois números. A linha mantém o
+**Tráfego no mapa.** Onde o Homora consegue dizer o que um vínculo carregou, duas faixas correm ao lado do trecho final
+da linha, recebido acima e enviado abaixo, mais grossas quanto maior o tráfego, e o nó mostra os dois números. O mapa
+então afasta as colunas e rola para os lados dentro da moldura. A linha mantém o
 próprio traço, então quem responde pelo vínculo continua se lendo igual. Só dois tipos de vínculo as recebem:
 
 - o único vínculo físico de um dispositivo cuja fonte conta o tráfego, como média do último bloco de cinco minutos. O

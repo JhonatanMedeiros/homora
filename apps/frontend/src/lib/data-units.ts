@@ -13,9 +13,18 @@ export function formatBytes(bytes: number) {
   });
 }
 
-export function formatMbps(bitsPerSecond: number) {
-  const value = bitsPerSecond / 1_000_000;
-  // Something moved: rounding must not turn it into the zero that means nothing did.
-  if (value > 0 && value < 0.01) return `< ${formatNumber(0.01)} Mbps`;
-  return `${formatNumber(value, { maximumFractionDigits: 2 })} Mbps`;
+/**
+ * A number with at most `digits` decimals. Something measured below the smallest of them is said to
+ * be under it: rounding must not turn it into the zero that means nothing moved.
+ */
+export function formatMeasured(value: number, digits: number) {
+  const least = 10 ** -digits;
+  const options = { maximumFractionDigits: digits };
+  if (value > 0 && value < least) return `<${formatNumber(least, options)}`;
+  return formatNumber(value, options);
 }
+
+/** A rate without its unit, for a column that names it in its heading. */
+export const mbpsValue = (bitsPerSecond: number) => formatMeasured(bitsPerSecond / 1_000_000, 2);
+
+export const formatMbps = (bitsPerSecond: number) => `${mbpsValue(bitsPerSecond)} Mbps`;

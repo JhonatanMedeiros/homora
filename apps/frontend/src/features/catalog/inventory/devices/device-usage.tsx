@@ -1,7 +1,7 @@
 /** What the connection and the counters of a source say about one device. */
 import type { NetworkDeviceDetail } from '@homora/contracts';
-import { formatBytes } from '@/lib/data-units';
-import { formatNumber, t } from '@/i18n';
+import { formatBytes, formatMeasured } from '@/lib/data-units';
+import { t } from '@/i18n';
 import { Details, Section } from '../section';
 import { Absent, DeviceRate, SignalBars, Sparkline } from './device-figures';
 import { bandName } from './device-text';
@@ -49,7 +49,7 @@ export function DeviceUsageSection({ device }: { device: NetworkDeviceDetail }) 
         <p className="text-xs text-muted-foreground">
           {t('netdev.usageSource', {
             source: usage.source.name,
-            hours: formatNumber(usage.dayCoveredMs / 3_600_000, { maximumFractionDigits: 1 }),
+            hours: formatMeasured(usage.dayCoveredMs / 3_600_000, 1),
           })}
         </p>
       ) : null}

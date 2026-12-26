@@ -3,8 +3,8 @@ import { cn } from '@homora/ui/lib/utils';
 import type { DeviceUsage, NetworkDevice } from '@homora/contracts';
 import { WEAK_SIGNAL_DBM } from '@homora/shared';
 import { StatusLight } from '@/components/status-light';
-import { formatMbps } from '@/lib/data-units';
-import { formatNumber, t } from '@/i18n';
+import { formatMbps, mbpsValue } from '@/lib/data-units';
+import { t } from '@/i18n';
 import { signalText, stateName } from './device-text';
 
 const LIGHT = {
@@ -74,9 +74,6 @@ export function SignalBars({ connection }: { connection: NetworkDevice['connecti
   );
 }
 
-const mbps = (bitsPerSecond: number) =>
-  formatNumber(bitsPerSecond / 1_000_000, { maximumFractionDigits: 2 });
-
 export function DeviceRate({ usage }: { usage: DeviceUsage | null }) {
   const rate = usage?.rate;
   if (!rate) return <Absent label={t('netdev.notMeasured')} />;
@@ -85,12 +82,12 @@ export function DeviceRate({ usage }: { usage: DeviceUsage | null }) {
       <span className="text-accent-text">
         <span aria-hidden="true">↓ </span>
         <span className="sr-only">{t('netdev.download')}: </span>
-        {mbps(rate.downloadBps)}
+        {mbpsValue(rate.downloadBps)}
       </span>
       <span className="text-info">
         <span aria-hidden="true">↑ </span>
         <span className="sr-only">{t('netdev.upload')}: </span>
-        {mbps(rate.uploadBps)}
+        {mbpsValue(rate.uploadBps)}
       </span>
     </span>
   );

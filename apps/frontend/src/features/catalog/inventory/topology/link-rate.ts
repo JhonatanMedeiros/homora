@@ -1,7 +1,7 @@
 /** The traffic drawn on a link and written on the node whose counters it is. */
 import type { Topology } from '@homora/contracts';
-import { formatNumber, t } from '@/i18n';
-import { formatMbps } from '@/lib/data-units';
+import { t } from '@/i18n';
+import { formatMbps, formatMeasured } from '@/lib/data-units';
 
 export type LinkRate = {
   /** The node whose counters these are; received and sent read from its side. */
@@ -42,13 +42,8 @@ export function rateText({ downloadBps, uploadBps, minutes }: LinkRate) {
   });
 }
 
-/** For the width of a box of the drawing; a trickle must not read as the zero of no traffic. */
-function short(bps: number | null) {
-  if (bps === null) return '–';
-  const value = bps / 1_000_000;
-  if (value > 0 && value < 0.1) return `<${formatNumber(0.1)}`;
-  return formatNumber(value, { maximumFractionDigits: 1 });
-}
+/** For the width of a box of the drawing: one decimal. */
+const short = (bps: number | null) => (bps === null ? '–' : formatMeasured(bps / 1_000_000, 1));
 
 export const shortRate = ({ downloadBps, uploadBps }: LinkRate) =>
   `↓${short(downloadBps)} ↑${short(uploadBps)} Mbps`;

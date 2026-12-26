@@ -7,7 +7,7 @@ import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
 import { searchTopology } from './topology-search';
 import { TopologyView } from './topology-view';
-import { buildForest, layout, NODE, visibleItems, type Item } from './tree';
+import { buildForest, layout, NODE, RATED, visibleItems, type Item } from './tree';
 
 const now = Date.parse('2026-01-01T10:00:00.000Z');
 
@@ -157,6 +157,8 @@ const trafficked = (carried: TopologyLink['traffic']): Topology => ({
     item.from === 'desk' ? { ...item, traffic: carried } : item,
   ),
 });
+const measuredChild = (id: string) =>
+  link(id, 'hub', { traffic: { ...measuredRate(9_000_000, 1_000_000)!, node: id } });
 const bands = (map: HTMLElement) =>
   [...map.querySelectorAll('[data-band]')].map((path) => [
     (path as SVGElement).dataset.band,
@@ -648,6 +650,28 @@ describe('tree', () => {
       /↓100 ↑1 Mbps5-minute average: 100 Mbps received, 1 Mbps sent/u,
     );
     expect(screen.getByText(/averages of the last 5 minutes/u)).toBeTruthy();
+  });
+
+  it('runs each band on a row of its own, however many lines start at the same node', async () => {
+    serve({
+      physical: {
+        ...physical,
+        nodes: ['hub', 'one', 'two'].map((id) => node(id, id)),
+        links: [measuredChild('one'), measuredChild('two')],
+      },
+    });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    const stretches = [...map.querySelectorAll('[data-band="down"]')].map((path) => {
+      // A straight horizontal run: the same height at both ends.
+      const [, from, y, to] = /^M([\d.]+) ([\d.]+)L([\d.]+) \2$/u.exec(path.getAttribute('d')!)!;
+      return { y: Number(y), length: Number(to) - Number(from) };
+    });
+    expect(stretches.map((stretch) => stretch.length)).toEqual([RATED.stub, RATED.stub]);
+    expect(new Set(stretches.map((stretch) => stretch.y)).size).toBe(2);
+    const left = (name: RegExp) =>
+      Number.parseFloat(within(map).getByRole('button', { name }).style.left);
+    expect(left(/^one/u) - left(/^hub/u)).toBe(NODE.width + RATED.gap);
   });
 
   it('writes a measured zero and draws no band for it', async () => {

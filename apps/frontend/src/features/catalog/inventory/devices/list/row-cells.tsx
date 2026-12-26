@@ -2,8 +2,8 @@
 import { TriangleAlert } from 'lucide-react';
 import type { ListedDevice } from '@homora/contracts';
 import { Badge } from '@homora/ui/badge';
-import { formatBytes } from '@/lib/data-units';
-import { formatNumber, t } from '@/i18n';
+import { formatBytes, formatMeasured } from '@/lib/data-units';
+import { t } from '@/i18n';
 import { Absent } from '../device-figures';
 
 /** Where it hangs: what a source reports, else what a person recorded. */
@@ -34,7 +34,7 @@ export function Where({ device }: { device: ListedDevice }) {
 export function DayVolume({ device }: { device: ListedDevice }) {
   const { usage } = device;
   if (!usage) return <Absent label={t('netdev.notMeasured')} />;
-  const hours = formatNumber(usage.dayCoveredMs / 3_600_000, { maximumFractionDigits: 1 });
+  const hours = formatMeasured(usage.dayCoveredMs / 3_600_000, 1);
   return (
     <span
       className="font-mono text-xs tabular-nums"

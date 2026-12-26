@@ -102,7 +102,8 @@ Search by name, tag, address, MAC or host. The quick filters **All**, **Online**
 The table shows where each device is connected, its signal, its average rate, the last hour and the volume of the last
 24 hours. The last hour is twelve five-minute blocks, received above the line and sent below it; a block nobody measured
 is left empty, which is not zero. On a phone the table keeps the device, its rate and the 24-hour volume. **—** means no
-source reports the value, which is not zero. Rates are averages of a five-minute block, not live. When two clients linked
+source reports the value, which is not zero. Rates are averages of a five-minute block, not live; a rate too small for two decimals is written **<0.01**, and **0**
+is only a measured zero. When two clients linked
 to one device are measured in the same block, such as a laptop on its cable and on Wi-Fi, their rates are added; a block
 where it only switched from one to the other can therefore read higher than it was. Rate and volume need individual
 collection and a source that counts per client, and include local traffic.
@@ -284,8 +285,9 @@ others. Nothing detects or checks it, and you can record more than one, for two 
 node shows still comes from the connectivity references; if they cannot be read, it stays on the map as unknown. Items without a link are listed under the drawing. In a large network, the many items under one node fold into a
 group such as **40 items**; select it to show them. Items that do not answer or need review stay outside the group.
 
-**Traffic on the map.** Where Homora can tell what one link carried, two bands run beside its line, received above and
-sent below, thicker for more traffic, and the node shows both figures. The line keeps its own stroke, so who vouches for
+**Traffic on the map.** Where Homora can tell what one link carried, two bands run beside the last stretch of its line,
+received above and sent below, thicker for more traffic, and the node shows both figures. The map then spreads its
+columns apart and scrolls sideways inside its frame. The line keeps its own stroke, so who vouches for
 the link still reads the same. Only two kinds of link get them:
 
 - the one physical link of a device whose source counts its traffic, as the average of the latest five-minute block.
