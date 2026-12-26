@@ -1,9 +1,16 @@
-import { isValidCaPem } from '@homora/utils/node';
 import { integrationInstances } from '@homora/db';
+import { connectionFlagOn } from '@homora/integrations';
+import { isValidCaPem } from '@homora/utils/node';
 import { z } from 'zod';
 import { InputError } from '../../../core/http/errors.js';
 import { integrationRegistry } from '../integration-registry.js';
-import { hasField, publicFieldShape, publicFieldsOf } from '../integration-fields.js';
+import {
+  definitionOf,
+  hasField,
+  publicBooleanShape,
+  publicFieldShape,
+  publicFieldsOf,
+} from '../integration-fields.js';
 
 type Row = typeof integrationInstances.$inferSelect;
 export type ConnectionInput = {
@@ -31,6 +38,7 @@ const storedConfigSchema = z
     url: z.string().max(2048),
     allowPrivate: z.boolean().default(false),
     ...publicFieldShape(255),
+    ...publicBooleanShape(),
   })
   .strict();
 const credentialsSchema = z
@@ -43,6 +51,38 @@ const credentialsSchema = z
 
 function validateCa(ca: string) {
   if (!isValidCaPem(ca)) throw new InputError('invalid-ca');
+}
+
+type PublicField = { key: string; kind: string; required: boolean };
+
+/**
+ * Copies declared public fields onto a stored config. Text keeps the previous rules.
+ * A boolean is stored only when on, so a missing key and `false` both mean off.
+ */
+export function mergePublicFields(
+  fields: readonly PublicField[],
+  input: Record<string, unknown>,
+  previous: Record<string, unknown> | undefined,
+): Record<string, string | boolean> {
+  const out: Record<string, string | boolean> = {};
+  for (const field of fields) {
+    if (field.kind === 'boolean') {
+      const raw = input[field.key];
+      const given = typeof raw === 'boolean' ? raw : undefined;
+      const kept = connectionFlagOn(previous?.[field.key]);
+      if ((given ?? kept) === true) out[field.key] = true;
+      continue;
+    }
+    if (field.kind !== 'text') continue;
+    const raw = input[field.key];
+    const saved = previous?.[field.key];
+    const given = typeof raw === 'string' ? raw : undefined;
+    const kept = typeof saved === 'string' ? saved : '';
+    const value = field.required ? given || kept : (given ?? kept);
+    if (value === '' && !field.required) continue;
+    out[field.key] = value;
+  }
+  return out;
 }
 
 export function parseConnectionData(row: Row): ConnectionData {
@@ -117,15 +157,7 @@ export function prepareConnection(
   const data: ConnectionData = {
     url: input.url || old?.url || '',
     allowPrivate: input.allowPrivate ?? old?.allowPrivate ?? false,
-    ...Object.fromEntries(
-      publicFieldsOf(type).flatMap(({ key, required }) => {
-        const given = typeof input[key] === 'string' ? (input[key] as string) : undefined;
-        const kept = (old?.[key] as string | undefined) ?? '';
-        // A required field keeps its saved value when empty; an optional one can be cleared.
-        const value = required ? given || kept : (given ?? kept);
-        return value === '' && !required ? [] : [[key, value]];
-      }),
-    ),
+    ...mergePublicFields(definitionOf(type)?.fields ?? [], input, old),
   };
   const identityFields = publicFieldsOf(type).filter(({ identity }) => identity);
   const tokenField = hasField(type, 'token-id');

@@ -307,3 +307,79 @@ it('projects independently named fields and joins keyed states for a different d
     sensors: [{ serial: 'sensor-a', room: 'Kitchen', battery: 80, condition: 'normal' }],
   });
 });
+
+describe('boolean connection fields', () => {
+  const readExtra = {
+    key: 'readExtra',
+    kind: 'boolean' as const,
+    label: 'Read extra',
+    required: false,
+    help: 'Reads one more list.',
+    warning: 'The permission can also change settings. Homora only reads.',
+  };
+  const withFlag = () => {
+    const manifest = clone(uptimeKumaManifest);
+    manifest.fields.push({ ...readExtra });
+    return manifest;
+  };
+
+  it('accepts a boolean field and refuses to put it in a path or a reading', () => {
+    const manifest = withFlag();
+    expect(() => assertValidDefinition(manifest)).not.toThrow();
+    expect(() =>
+      assertValidDefinition(broken((item) => void (item.requests[0]!.path = '/x/{readExtra}'))),
+    ).toThrow(/cannot be a boolean field|is not a text field/);
+    const flagged = withFlag();
+    flagged.requests[0]!.path = '/x/{readExtra}';
+    expect(() => assertValidDefinition(flagged)).toThrow(/cannot be a boolean field/);
+    const copied = withFlag();
+    copied.extract.push({ op: 'config', out: 'flagged', key: 'readExtra' });
+    expect(() => assertValidDefinition(copied)).toThrow(/is a boolean field/);
+  });
+
+  it('rejects a boolean that is required, defaulted, or shaped like text', () => {
+    const required = withFlag();
+    required.fields.at(-1)!.required = true;
+    expect(() => assertValidDefinition(required)).toThrow(/cannot be required/);
+    const preset = withFlag();
+    preset.fields.at(-1)!.defaultValue = 'true';
+    expect(() => assertValidDefinition(preset)).toThrow(/cannot have a default/);
+    const reserved = withFlag();
+    reserved.fields.at(-1)!.key = 'name';
+    expect(() => assertValidDefinition(reserved)).toThrow(/reserved key/);
+    expect(() =>
+      assertValidDefinition(
+        broken((item) => void (item.fields[1]!.warning = 'Shown for a text field.')),
+      ),
+    ).toThrow(/only a boolean field can warn/);
+  });
+
+  it('does not send the flag, and refuses a value that is not a boolean', async () => {
+    const manifest = withFlag();
+    const registration = createManifestRegistration(manifest);
+    const paths: string[] = [];
+    const transport = vi.fn<IntegrationTransport>(async (request) => {
+      paths.push(request.path);
+      return { status: 200, body: { heartbeatList: {}, publicGroupList: [] } };
+    });
+    const context = {
+      publicConfig: { url: 'https://kuma.example', slug: 'home', readExtra: true },
+      credentials: {},
+      transport,
+    };
+    await registration.prepare!(context)().catch((error: unknown) => error);
+    expect(paths).toEqual(['/api/status-page/heartbeat/home', '/api/status-page/home']);
+    expect(JSON.stringify(paths)).not.toContain('true');
+    expect(JSON.stringify(transport.mock.calls)).not.toContain('permission');
+
+    const refused = vi.fn<IntegrationTransport>();
+    expect(() =>
+      registration.prepare!({
+        publicConfig: { url: 'https://kuma.example', slug: 'home', readExtra: 'yes' },
+        credentials: {},
+        transport: refused,
+      }),
+    ).toThrow('Provide valid values for this integration.');
+    expect(refused).not.toHaveBeenCalled();
+  });
+});

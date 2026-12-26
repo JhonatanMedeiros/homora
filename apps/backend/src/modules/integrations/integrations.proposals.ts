@@ -9,7 +9,12 @@ import {
 import { defineProposalHandler } from '../../core/proposals-engine.js';
 import { checkPageWidget, createPageWidgetStore } from '../pages/index.js';
 import { deleteConnectionRow } from './connections/index.js';
-import { definitionOf, integrationTypeSchema, publicFieldShape } from './integration-fields.js';
+import {
+  definitionOf,
+  integrationTypeSchema,
+  publicBooleanShape,
+  publicFieldShape,
+} from './integration-fields.js';
 import { resolveLegacyConnection } from './legacy-integrations.js';
 
 const id = z.number().int().safe().positive();
@@ -77,6 +82,7 @@ export const connectionSetupSchema = z
     /** Whether the suggested form starts with "Allow private network" checked; the person still decides. */
     allowPrivate: z.boolean().optional(),
     ...publicFieldShape(255, true),
+    ...publicBooleanShape(),
   })
   .strict()
   .refine((value) => {

@@ -16,7 +16,11 @@ import {
   type ManifestData,
 } from './backend-manifest-response.js';
 
-/** Flat configuration: `url`, public text fields, and the credentials (`secret`, `tokenId`). */
+/**
+ * Flat configuration the interpreter may substitute: `url`, public text fields and the
+ * credentials (`secret`, `tokenId`). Boolean fields are checked and then left out, so a flag
+ * cannot be written into a path.
+ */
 export type { ManifestConfig, ManifestData } from './backend-manifest-response.js';
 
 const invalidResponse = (label: string) => new Error(`Invalid response from ${label}.`);
@@ -28,10 +32,20 @@ function validateUrl(field: ManifestField, input: unknown, inputError: ManifestH
     allowPath: Boolean(field.allowPath),
     allowQuery: false,
     allowHash: false,
-    maxLength: field.maxLength,
+    maxLength: field.maxLength ?? 2048,
   });
   if (!url) throw inputError(code);
   return field.allowPath ? url.toString().replace(/\/+$/, '') : url.origin;
+}
+
+/** Missing or `false` is off. Anything else is rejected, and the flag is never stored for paths. */
+function assertBooleanInput(
+  field: ManifestField,
+  input: unknown,
+  inputError: ManifestHost['inputError'],
+) {
+  if (input === undefined || input === null || typeof input === 'boolean') return;
+  throw inputError(field.errorCode ?? 'invalid-config');
 }
 
 function validateField(
@@ -41,13 +55,15 @@ function validateField(
 ): string {
   if (field.kind === 'url') return validateUrl(field, input, inputError);
   const code = field.errorCode ?? 'invalid-config';
+  const maxLength = field.maxLength;
+  if (maxLength === undefined) throw inputError(code);
   if (input === undefined || input === null || input === '') {
     if (field.required) throw inputError(code);
     return '';
   }
   if (
     typeof input !== 'string' ||
-    input.length > field.maxLength ||
+    input.length > maxLength ||
     hasControlChars(input) ||
     (field.pattern !== undefined && !new RegExp(`^(?:${field.pattern})$`).test(input))
   )
@@ -61,9 +77,14 @@ function validateConfig(
   inputError: ManifestHost['inputError'],
 ): ManifestConfig {
   if (!input || typeof input !== 'object') throw inputError('invalid-config');
+  const source = input as Record<string, unknown>;
   const config: ManifestConfig = {};
   for (const field of manifest.fields) {
-    const value = validateField(field, (input as Record<string, unknown>)[field.key], inputError);
+    if (field.kind === 'boolean') {
+      assertBooleanInput(field, source[field.key], inputError);
+      continue;
+    }
+    const value = validateField(field, source[field.key], inputError);
     if (value !== '') config[field.key] = value;
   }
   return config;
@@ -193,6 +214,11 @@ export function prepareManifest(
           : field.key === 'tokenId'
             ? context.credentials.tokenId
             : context.publicConfig[field.key];
+      // A boolean is public config, not a path value. Reject a non-boolean and leave it out.
+      if (field.kind === 'boolean') {
+        assertBooleanInput(field, raw, inputError);
+        continue;
+      }
       if (typeof raw === 'string') values[field.key] = raw;
     }
     const config = adapter.validate(values);

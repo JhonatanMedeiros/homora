@@ -101,6 +101,11 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
           .filter(({ kind }) => kind === 'text')
           .map(({ key }) => [key, typeof item[key] === 'string' ? item[key] : '']),
       ),
+      flags: Object.fromEntries(
+        extraFields(item.type)
+          .filter(({ kind }) => kind === 'boolean')
+          .map(({ key }) => [key, item[key] === true]),
+      ),
     });
     setMessage('');
   }
@@ -153,9 +158,16 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
         // Only the fields this integration declares; empty optional values are not sent.
         ...Object.fromEntries(
           extraFields(form.type)
+            .filter(({ kind }) => kind !== 'boolean')
             .map(({ key }) => [key, form.values[key] ?? ''] as const)
             // Saved optional fields are sent even when empty, so they can be cleared.
             .filter(([key, value]) => value !== '' || (editing !== null && optional.has(key))),
+        ),
+        // Booleans are always sent, including false, so a stored flag can be turned off.
+        ...Object.fromEntries(
+          extraFields(form.type)
+            .filter(({ kind }) => kind === 'boolean')
+            .map(({ key }) => [key, form.flags[key] === true]),
         ),
       };
       const saved = await connectionCall(

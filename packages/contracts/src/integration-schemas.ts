@@ -25,6 +25,26 @@ export const publicFieldShape = (max: number, trim = false) =>
     ]),
   ) as Record<string, z.ZodOptional<z.ZodString>>;
 
+/**
+ * Optional boolean keys. Missing means off, so a stored config or proposal from before the field
+ * existed still parses. A string is rejected: the value is JSON `true` or `false`, never text.
+ */
+export const booleanConfigShape = (keys: readonly string[]) =>
+  Object.fromEntries(keys.map((key) => [key, z.boolean().optional()])) as Record<
+    string,
+    z.ZodOptional<z.ZodBoolean>
+  >;
+
+/** Boolean keys declared by built-in definitions. Empty until a definition uses the kind. */
+export const publicBooleanKeys = [
+  ...new Set(
+    integrationDefinitions.flatMap(({ fields }) =>
+      fields.filter(({ kind }) => kind === 'boolean').map(({ key }) => key),
+    ),
+  ),
+];
+export const publicBooleanShape = () => booleanConfigShape(publicBooleanKeys);
+
 const boundedText = (max: number) => z.string().max(max);
 
 const connectionFields = z
@@ -35,6 +55,7 @@ const connectionFields = z
     allowPrivate: z.boolean().optional(),
     openTarget: z.enum(OPEN_TARGETS).optional(),
     ...publicFieldShape(255),
+    ...publicBooleanShape(),
     tokenId: boundedText(255).optional(),
     secret: boundedText(65536).optional(),
     ca: boundedText(65536).optional(),

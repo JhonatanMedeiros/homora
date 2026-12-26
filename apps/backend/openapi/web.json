@@ -26805,7 +26805,7 @@
                             },
                             "kind": {
                               "type": "string",
-                              "enum": ["url", "text", "secret", "token-id"]
+                              "enum": ["url", "text", "secret", "token-id", "boolean"]
                             },
                             "label": {
                               "type": "string"
@@ -26820,6 +26820,12 @@
                               "type": "string"
                             },
                             "help": {
+                              "type": "string"
+                            },
+                            "warning": {
+                              "type": "string"
+                            },
+                            "warningKey": {
                               "type": "string"
                             },
                             "required": {
@@ -26851,7 +26857,7 @@
                               "type": "string"
                             }
                           },
-                          "required": ["key", "kind", "label", "required", "maxLength"],
+                          "required": ["key", "kind", "label", "required"],
                           "additionalProperties": false
                         }
                       },

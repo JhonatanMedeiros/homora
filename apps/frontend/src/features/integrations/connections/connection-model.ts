@@ -8,6 +8,8 @@ import {
   integrationDefinitions,
   type ManifestField,
 } from '@homora/integrations';
+
+export type { ManifestField };
 const widgets = createWidgetRenderer(tOr, { number: formatNumber, bytes: formatBytes });
 export type Kind = string;
 import type { Connection, IntegrationWidget, LastTest } from '@homora/contracts';
@@ -30,6 +32,8 @@ export type ConnectionFormState = {
   removeCa: boolean;
   /** Public text fields and the token id, by key, as declared by the definition. */
   values: Record<string, string>;
+  /** Boolean fields. Missing and `false` are off. */
+  flags: Record<string, boolean>;
 };
 export const labels: Record<Kind, string> = Object.fromEntries(
   integrationDefinitions.map(({ type, label }) => [type, label]),
@@ -48,12 +52,22 @@ export const emptyForm: ConnectionFormState = {
   caName: '',
   removeCa: false,
   values: {},
+  flags: {},
 };
 /** Form fields beyond the address and the secret, in definition order. */
 export const extraFields = (type: Kind): readonly ManifestField[] =>
   integrationDefinition(type)?.fields.filter(
-    ({ kind }) => kind === 'text' || kind === 'token-id',
+    ({ kind }) => kind === 'text' || kind === 'token-id' || kind === 'boolean',
   ) ?? [];
+/** Boolean flags from a definition and an untrusted document. Only an exact `true` is on. */
+export function flagsFrom(
+  fields: readonly Pick<ManifestField, 'key' | 'kind'>[],
+  input: Record<string, unknown>,
+): Record<string, boolean> {
+  return Object.fromEntries(
+    fields.filter(({ kind }) => kind === 'boolean').map(({ key }) => [key, input[key] === true]),
+  );
+}
 /** A new form for a type, with the definition's default values filled in. */
 export function newForm(type: Kind): ConnectionFormState {
   const fields = integrationDefinition(type)?.fields ?? [];
@@ -64,9 +78,13 @@ export function newForm(type: Kind): ConnectionFormState {
     url,
     values: Object.fromEntries(
       fields
-        .filter(({ kind, defaultValue }) => kind !== 'url' && defaultValue !== undefined)
+        .filter(
+          ({ kind, defaultValue }) =>
+            (kind === 'text' || kind === 'token-id') && defaultValue !== undefined,
+        )
         .map(({ key, defaultValue }) => [key, defaultValue!]),
     ),
+    flags: {},
   };
 }
 export const urlField = (type: Kind) =>
@@ -108,6 +126,7 @@ export function connectionDraft(value: unknown): ConnectionFormState | null {
         .filter(({ kind }) => kind === 'text')
         .map(({ key }) => [key, typeof input[key] === 'string' ? input[key].slice(0, 255) : '']),
     ),
+    flags: flagsFrom(extraFields(input.type), input),
   };
 }
 /** Runs a connection call; a failure carries the translated reason the server gave. */

@@ -263,6 +263,54 @@ it('classifies test failures without keeping the service message', async () => {
   expect(testFailureReason('x')).toBe('failed');
 });
 
+it('reads a stored connection from before boolean fields existed', async () => {
+  const { parseConnectionData } = await import('./integration-connection-config.js');
+  expect(
+    parseConnectionData({
+      publicConfig: JSON.stringify({
+        url: 'https://ha.example',
+        allowPrivate: true,
+        entityId: 'sensor.a',
+      }),
+    } as never),
+  ).toMatchObject({
+    url: 'https://ha.example',
+    allowPrivate: true,
+    entityId: 'sensor.a',
+  });
+});
+
+it('stores a boolean field only when it is on and keeps text fields', async () => {
+  const { mergePublicFields } = await import('./integration-connection-config.js');
+  const fields = [
+    { key: 'username', kind: 'text', required: true },
+    { key: 'slug', kind: 'text', required: false },
+    { key: 'readExtra', kind: 'boolean', required: false },
+  ];
+  expect(mergePublicFields(fields, { username: 'ada' }, undefined)).toEqual({ username: 'ada' });
+  expect(mergePublicFields(fields, {}, { username: 'ada', slug: 'home' })).toEqual({
+    username: 'ada',
+    slug: 'home',
+  });
+  expect(mergePublicFields(fields, { slug: '' }, { username: 'ada', slug: 'home' })).toEqual({
+    username: 'ada',
+  });
+  expect(mergePublicFields(fields, { readExtra: true }, { username: 'ada' })).toEqual({
+    username: 'ada',
+    readExtra: true,
+  });
+  expect(
+    mergePublicFields(fields, { readExtra: false }, { username: 'ada', readExtra: true }),
+  ).toEqual({ username: 'ada' });
+  expect(mergePublicFields(fields, {}, { username: 'ada', readExtra: true })).toEqual({
+    username: 'ada',
+    readExtra: true,
+  });
+  expect(mergePublicFields(fields, { readExtra: 'yes' }, { username: 'ada' })).toEqual({
+    username: 'ada',
+  });
+});
+
 it('keeps the stored allowPrivate when an update does not submit it', async () => {
   const { prepareConnection } = await import('./integration-connection-config.js');
   const row = {

@@ -113,6 +113,23 @@ domain only if it implements that entire contract. These domains are not arbitra
 The generic routes, forms, resource workflows and widgets consume these contracts; new integrations
 should not add type-specific branches to either application.
 
+### Boolean fields
+
+A definition may declare `kind: 'boolean'` (see `booleanField` in
+`packages/integrations/src/integrations/fields.ts`). The field is off when the stored value is
+missing or anything other than JSON `true`. It cannot be required, and it cannot have a default
+that turns it on. The form shows the field's help text all the time. An optional `warning` is
+shown only while the field is on, in a status region, and both texts are tied to the checkbox for
+keyboard and screen-reader users. English is the default; `help` is translated as
+`integration.<type>.<key>.help`, and `warningKey` translates the warning.
+
+The value is public config, not a secret and not a path placeholder. The manifest interpreter
+checks it and then leaves it out of request paths and out of `config` extraction. A code adapter
+reads it from public config with `connectionFlagOn`. Older stored connections, connection
+proposals and portable card files stay valid: card files still omit connections, and a config that
+does not contain the key parses as off. Do not reuse a key that another integration already uses
+for text.
+
 ## Maintenance and agent workflow
 
 Follow this workflow when adding or changing an integration or its widgets:

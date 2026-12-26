@@ -6,7 +6,7 @@ import { integrationDefinitions } from './generated/definitions.js';
  * schema at startup and runs it with one reviewed interpreter; the frontend generates the
  * connection form and the widget text from the same definitions. See docs/decisions/0009.
  */
-export type FieldKind = 'url' | 'text' | 'secret' | 'token-id';
+export type FieldKind = 'url' | 'text' | 'secret' | 'token-id' | 'boolean';
 export type ManifestField = {
   /** Stored key. `url` for the address, `secret` for the credential, `tokenId` for a token id. */
   key: string;
@@ -17,8 +17,15 @@ export type ManifestField = {
   placeholder?: string;
   placeholderKey?: string;
   help?: string;
+  /**
+   * Boolean fields only. English text shown while the field is on; `warningKey` translates it.
+   * It is not shown while the field is off.
+   */
+  warning?: string;
+  warningKey?: string;
   required: boolean;
-  maxLength: number;
+  /** Required for every kind except `boolean`, which has no length. */
+  maxLength?: number;
   /** Anchored regular expression the whole value must match. */
   pattern?: string;
   /** Prefilled when a connection of this type is created (a cloud API address, a default tailnet). */
@@ -213,3 +220,9 @@ export const hasInventoryDomain = (type: string, domain: 'hosts' | 'resources'):
 
 export const hasSystemTelemetry = (type: string): boolean =>
   integrationDefinition(type)?.systemTelemetry === true;
+
+/**
+ * A boolean connection field is on only when the stored value is exactly `true`.
+ * Missing, `false` and any other value stay off, so older configs keep the default.
+ */
+export const connectionFlagOn = (value: unknown): boolean => value === true;
