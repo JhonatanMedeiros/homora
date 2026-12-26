@@ -124,7 +124,7 @@ export function testFailureReason(error: unknown): string {
   if (recorded?.networkFailure === 'auth') return 'rejected';
   if (recorded?.networkFailure === 'refused') return 'http-error';
   if (recorded?.networkFailure === 'certificate') return 'certificate';
-  if (recorded?.kind === 'timeout' || /time(d)? ?out|exceeded/i.test(message)) return 'timeout';
+  if (recorded?.kind === 'timeout' || /time(d)? ?out/i.test(message)) return 'timeout';
   if (/HTTP response (401|403)\b/.test(message)) return 'rejected';
   if (/HTTP response/.test(message)) return 'http-error';
   if (/temporarily unavailable/i.test(message)) return 'unavailable';

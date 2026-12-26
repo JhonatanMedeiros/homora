@@ -233,6 +233,7 @@ it('classifies test failures without keeping the service message', async () => {
   expect(testFailureReason(new Error('HTTP response 403.'))).toBe('rejected');
   expect(testFailureReason(new Error('HTTP response 500.'))).toBe('http-error');
   expect(testFailureReason(new Error('Timeout exceeded.'))).toBe('timeout');
+  expect(testFailureReason(new Error('Response exceeded limit.'))).toBe('failed');
   expect(testFailureReason(new Error('Integration temporarily unavailable.'))).toBe('unavailable');
   expect(testFailureReason(new Error('Invalid JSON response.'))).toBe('invalid-response');
   expect(testFailureReason(new Error('connect ECONNREFUSED 10.0.0.5:8123'))).toBe('failed');
