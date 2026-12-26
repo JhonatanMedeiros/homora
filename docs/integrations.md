@@ -560,6 +560,7 @@ Notes / deviations: contract tests and hand-written fixtures only.
 | OpenWrt           | code     | Validated with a virtual 25.12.7 router (2026-12-25); not on hardware                               | Read-only rpcd login, HTTPS           |
 | MikroTik          | code     | Validated on virtual CHR 7.25.3, no hardware (2026-12-26); 7.24.8 image not booted                  | Group `read,api,rest-api`, HTTPS      |
 | UniFi Network     | code     | Virtual OS Server 6.0.24, Network 10.6.109, no devices (2026-12-26); not on hardware                | Local API key, HTTPS                  |
+| OPNsense          | code     | Validated with a virtual 26.7 firewall (2026-12-26); not on hardware                                | API key and secret, HTTPS             |
 | TrueNAS           | —        | Skipped (see above)                                                                                 | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
@@ -1285,6 +1286,122 @@ classic paths. A device or client path for a site id that does not exist is HTTP
 Teleport row was seen. No other UniFi OS or Network version. The standalone Network Application
 was not installed. A key that is actually read-only was not available on this console.
 [ADR 0084](decisions/0084-unifi-internal-read.md) is accepted.
+
+### OPNsense
+
+**Validated with virtual software, not on hardware.** A read-only source for one OPNsense firewall
+over HTTPS. On 2026-12-26 Homora was run against the official OPNsense 26.7 nano image in QEMU. The
+firewall reported `OPNsense 26.7-amd64`, core 26.7, core hash `821598263`, FreeBSD 15.1-RELEASE-p1
+and Kea 3.0.3. No hardware was used. The field names were first read from the OPNsense core tag
+**26.7.11** and from FreeBSD 14.3.0 `netstat`; that image used the same names. Homora sends the API
+key as the user name of HTTP Basic and the secret as the password. It never scans the network and
+it never writes. A private CA is accepted on the connection, the same way as other integrations.
+
+**What is read**
+
+| Read               | Method and path                                           | When                                                                                                                        |
+| ------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Product version    | `GET /api/diagnostics/system/system_information`          | Summary. The hostname in `name` is dropped.                                                                                 |
+| Uptime             | `GET /api/diagnostics/system/system_time`                 | Summary and interface counters. Only the English `formatUptime` string is parsed. A translated string is unknown, not zero. |
+| State table size   | `GET /api/diagnostics/firewall/pf_states`                 | Summary. `result: failed` is unknown, not zero. `pf_statistics` is not called.                                              |
+| Interface counters | `GET /api/diagnostics/interface/get_interface_statistics` | Summary and counters.                                                                                                       |
+| ARP neighbors      | `GET /api/diagnostics/interface/get_arp`                  | Individual collection only. No `resolve`.                                                                                   |
+| NDP neighbors      | `GET /api/diagnostics/interface/get_ndp`                  | Individual collection only.                                                                                                 |
+| Kea DHCPv4 leases  | `GET /api/kea/leases4/search`                             | Only with consent and **Read DHCP leases** on.                                                                              |
+| Kea DHCPv6 leases  | `GET /api/kea/leases6/search`                             | Only with consent and **Read DHCP leases** on.                                                                              |
+
+`get_interface_statistics` comes from `netstat -i -n -W -b -d --libxo json`. One interface is several
+keys (`[description] (device) / address`). The address in the key is not copied. The link row is the
+one whose `network` is `<Link#N>`, with or without a MAC, and it matches `netstat -ibn`. A tunnel
+such as PPPoE (`pppoe0`) or WireGuard (`wg0`) repeats the device name in that key instead of a MAC.
+On FreeBSD 15.1 the address rows are smaller per-address counters, not a second copy of the device
+total, so they must not be added. Devices named `lo*`, `enc*`, `pflog*` and `pfsync*` are skipped.
+A VLAN is kept, and so is a link that has no MAC. On the virtual firewall the VLAN link row matched
+the console (0 received, 42 sent). The physical interfaces were not compared with the console in the
+same second. That firewall had no PPPoE or WireGuard interface. A missing byte count leaves that
+interface unknown; a measured zero stays zero. There is no per-client byte count, no Wi-Fi, no band
+and no signal. The summary and the traffic history list each device on its own and do not add one
+interface to another.
+
+A neighbor is not presence. Clients are stored the way an OpenWrt lease with no station is stored:
+not online, and the wired and wireless counts stay unknown rather than zero. An expired ARP row is
+skipped. The vendor name is not kept.
+
+**Privileges on 26.7.11.** **All pages** (`page-all`, pattern `*`, in
+`src/opnsense/mvc/app/models/OPNsense/Core/ACL/ACL.xml`) is not required for any read below.
+
+| Part                    | Privilege                           | ACL id                                 | Homora calls                 | The privilege also allows                                                 |
+| ----------------------- | ----------------------------------- | -------------------------------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| Version, uptime, states | Lobby: Dashboard                    | `page-system-login-logout`             | The three summary GETs above | The dashboard, disk, resources, temperature, mbuf, swap and CPU usage     |
+| Interface counters      | Diagnostics: Netstat                | `page-diagnostics-netstat`             | `get_interface_statistics`   | Protocol, socket, BPF, memory and netisr statistics, and the netstat page |
+| ARP                     | Diagnostics: ARP Table              | `page-diagnostics-arptable`            | `get_arp`                    | `search_arp` and the ARP page                                             |
+| NDP                     | Diagnostics: NDP Table              | `page-diagnostics-ndptable`            | `get_ndp`                    | `search_ndp` and the NDP page                                             |
+| Optional leases         | Services: DHCP: Kea(v4) and Kea(v6) | `page-dhcp-kea-v4`, `page-dhcp-kea-v6` | The two lease searches       | Changing Kea, `POST .../delLease`, and controlling the service            |
+
+The first four privileges are in
+`src/opnsense/mvc/app/models/OPNsense/Diagnostics/ACL/ACL.xml`, except Lobby: Dashboard, which is in
+the core ACL file above. The Kea privileges are in
+`src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml` (core, not the plugins repository). There is
+no read-only lease privilege in this tag. See
+[ADR 0085](decisions/0085-opnsense-dhcp-lease-privilege.md).
+
+Confirmed on that virtual firewall with a user that did not have **All pages**. Each privilege covers
+only its own read: HTTP 200 with it, and HTTP 403 without it. Lobby is not required for the other
+reads. The 403 body is `{"status":403,"message":"Forbidden"}`. Either Kea privilege can start and
+stop both the DHCPv4 and the DHCPv6 servers. The v4 privilege cannot read or change v6, and the
+reverse. With both Kea privileges, that user was allowed to delete a lease and to stop and start the
+Kea service. Deleting a lease that was not there returned an error from Kea, not 403. Adding a
+firewall rule stayed 403. Without the Kea privileges, delete, service status, service stop and
+adding a rule were all 403. The warning on the form matches this.
+
+**Read DHCP leases** is off by default. While it is on, the form shows this warning: the OPNsense
+privileges Services: DHCP: Kea(v4) and Kea(v6) can also change DHCP, delete leases and control the
+service. Homora only reads leases, and only while this is on. With the field off, no Kea request is
+sent. On the virtual firewall the access log had no `/api/kea/` line while the field was off, and
+both searches returned 200 while it was on and individual collection was consented. Without the Kea
+privileges those searches returned 403 and Homora recorded the gap `leases-unavailable`; the summary
+still succeeded. While Kea is stopped, both searches return HTTP 200 with empty rows, so that gap is
+not recorded and the lease address is simply absent. A refusal, a missing plugin, or a failed lease
+read does not drop the summary, the counters, or neighbors that were read. Only `state === 0` is
+kept, and it is still not presence. A Kea v6 host name on this image had a trailing dot. Homora keeps
+that text. When the same client also has a v4 lease, the stored host name is the v4 one.
+
+Create a user under **System: Access: Users**, give it an API key, and assign only the privileges
+for the parts you want. Attach the CA that signed the web certificate, and allow the private network
+when the firewall is on your LAN. The default OPNsense web certificate is self-signed: attach that
+certificate itself. The name you type must be on the certificate. A wrong CA, or a
+name that is not on the certificate, fails the connection test as a certificate error. A wrong API
+key fails it as rejected, and the firewall answers 401. Homora refuses an address in `127.0.0.0/8`
+even when private networks are allowed.
+
+**Not confirmed:** any hardware, a running firewall on tag 26.7.11 or on 27.1, uptime strings in a
+language other than the English `day` / `days` plus clock, and a same-second console comparison of
+the physical interface totals. After a reboot of this image, dnsmasq bound UDP 67 and 547 while the
+Kea processes were already running, so Kea was not the listener until dnsmasq was stopped.
+
+```text
+Integration: OPNsense    Service version: 26.7 (virtual nano image)    Date: 2026-12-26
+Validated by: virtual run    Homora commit: a2c3046b
+- [x] Connection saved with an API key that has the privileges above and not All pages
+- [x] Summary shows version, uptime, states and one row per interface link
+- [x] Address keys in interface statistics do not appear and are not added
+- [x] Neighbors are listed and are not shown as present
+- [x] With Read DHCP leases off, no request reaches Kea
+- [x] With it on, and only with individual collection, v4 and v6 leases are read
+- [x] A refused Kea read leaves the rest of the connection working
+- [x] Wrong key is recorded as rejected
+- [x] A private CA is accepted and a wrong CA is refused
+- [x] A restart inside 150 seconds is recorded as restarted; a slower return is a gap
+- [ ] No key, secret, MAC, address or client name in the UI log, MCP or the summary
+Notes / deviations: virtual software only, no hardware. Core hash 821598263. A stopped Kea
+search is HTTP 200 with no rows, not the leases-unavailable gap. The v6 host name kept its
+trailing dot. Counters on em0 and em1 were not paired with the console in the same second.
+The connection screen and the Network overview show the version, uptime, states and the
+three interfaces, and no key or secret. MCP was not exercised. Consented sightings still
+store a neighbor MAC and, when leases are read, its address and host name. A link row is
+`network` `<Link#N>`, with or without a MAC. PPPoE and WireGuard were not on this firewall.
+The screen and the traffic history do not add one device to another.
+```
 
 ## Home page widgets
 

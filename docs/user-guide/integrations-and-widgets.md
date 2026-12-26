@@ -23,27 +23,28 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 
 ## Supported integrations
 
-| Integration           | What it reads                                                                                            | What it needs                                 |
-| --------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Proxmox VE**        | VMs and containers (running and total), CPU, memory and disk; optionally one node                        | Read-only API token, HTTPS                    |
-| **Jellyfin**          | Server name and version                                                                                  | The public info endpoint, no credentials      |
-| **Home Assistant**    | The state and last update of one entity, such as `sensor.temperature`                                    | Long-lived access token and entity ID, HTTPS  |
-| **Uptime Kuma**       | The latest heartbeat of each monitor on a published status page                                          | A published status page                       |
-| **AdGuard Home**      | Whether it is running and protection is on, and its version                                              | Basic-auth user, HTTPS                        |
-| **Pi-hole (v6)**      | DNS queries, blocked queries and percentage, domains on the blocklist, protection state                  | Application password, HTTPS                   |
-| **Speedtest Tracker** | Download, upload and ping of the last completed test                                                     | Token with _Read Results_, HTTPS              |
-| **Portainer**         | How many environments exist and how many are up or down                                                  | Access token, HTTPS                           |
-| **NetBird**           | How many peers exist and how many are connected                                                          | Personal access token, HTTPS                  |
-| **Tailscale**         | Devices, how many are connected and how many have an update available                                    | API access token, HTTPS                       |
-| **Cloudflare**        | The number of zones and of active zones                                                                  | Token with _Zone Read_, HTTPS                 |
-| **Healthchecks**      | How many scheduled-job checks exist and how many are up, late, down, paused or new                       | Read-only project API key, HTTPS              |
-| **Beszel**            | How many systems are up, down, paused, pending or stale, and which ones need attention                   | Readonly user and password, HTTPS             |
-| **Frigate**           | Cameras online, offline or disabled and event counts for 24 hours; no images or video                    | A `viewer` user and password, HTTPS           |
-| **Coolify**           | Applications and services; links them to cards and proposes cards for review                             | Token with `read` only, HTTPS                 |
-| **TP-Link Omada**     | One site: clients (Wi-Fi and wired), access points, switches and gateways, unresolved alerts in 24 hours | Client credential with the Viewer role, HTTPS |
-| **OpenWrt**           | One router: version, uptime, interfaces and the bytes counted on each                                    | A read-only rpcd login, HTTPS                 |
-| **MikroTik**          | One router: RouterOS version, uptime, interfaces and the bytes counted on each                           | Group `read`, `api`, `rest-api` only, HTTPS   |
-| **UniFi Network**     | One site: version, device state and client total. With consent, clients and their access point.          | An API key, HTTPS                             |
+| Integration           | What it reads                                                                                                                                             | What it needs                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Proxmox VE**        | VMs and containers (running and total), CPU, memory and disk; optionally one node                                                                         | Read-only API token, HTTPS                    |
+| **Jellyfin**          | Server name and version                                                                                                                                   | The public info endpoint, no credentials      |
+| **Home Assistant**    | The state and last update of one entity, such as `sensor.temperature`                                                                                     | Long-lived access token and entity ID, HTTPS  |
+| **Uptime Kuma**       | The latest heartbeat of each monitor on a published status page                                                                                           | A published status page                       |
+| **AdGuard Home**      | Whether it is running and protection is on, and its version                                                                                               | Basic-auth user, HTTPS                        |
+| **Pi-hole (v6)**      | DNS queries, blocked queries and percentage, domains on the blocklist, protection state                                                                   | Application password, HTTPS                   |
+| **Speedtest Tracker** | Download, upload and ping of the last completed test                                                                                                      | Token with _Read Results_, HTTPS              |
+| **Portainer**         | How many environments exist and how many are up or down                                                                                                   | Access token, HTTPS                           |
+| **NetBird**           | How many peers exist and how many are connected                                                                                                           | Personal access token, HTTPS                  |
+| **Tailscale**         | Devices, how many are connected and how many have an update available                                                                                     | API access token, HTTPS                       |
+| **Cloudflare**        | The number of zones and of active zones                                                                                                                   | Token with _Zone Read_, HTTPS                 |
+| **Healthchecks**      | How many scheduled-job checks exist and how many are up, late, down, paused or new                                                                        | Read-only project API key, HTTPS              |
+| **Beszel**            | How many systems are up, down, paused, pending or stale, and which ones need attention                                                                    | Readonly user and password, HTTPS             |
+| **Frigate**           | Cameras online, offline or disabled and event counts for 24 hours; no images or video                                                                     | A `viewer` user and password, HTTPS           |
+| **Coolify**           | Applications and services; links them to cards and proposes cards for review                                                                              | Token with `read` only, HTTPS                 |
+| **TP-Link Omada**     | One site: clients (Wi-Fi and wired), access points, switches and gateways, unresolved alerts in 24 hours                                                  | Client credential with the Viewer role, HTTPS |
+| **OpenWrt**           | One router: version, uptime, interfaces and the bytes counted on each                                                                                     | A read-only rpcd login, HTTPS                 |
+| **MikroTik**          | One router: RouterOS version, uptime, interfaces and the bytes counted on each                                                                            | Group `read`, `api`, `rest-api` only, HTTPS   |
+| **UniFi Network**     | One site: version, device state and client total. With consent, clients and their access point.                                                           | An API key, HTTPS                             |
+| **OPNsense**          | One firewall: version, uptime, states and interface byte counters. Neighbors, and optional Kea leases, are not presence and have no Wi-Fi, band or signal | API key and secret, HTTPS                     |
 
 ::: warning Check each one in your environment
 TP-Link Omada was validated through Homora on a 6.3 Controller with a single gateway and no access points or
@@ -79,9 +80,15 @@ VPN and Teleport clients are not counted as wired or Wi-Fi. **Undocumented readi
 default, were accepted on the same key for empty station and device lists. They can stop after an
 update. Client bytes stay unknown. With the switch off, Homora does not request those paths.
 
+OPNsense was **validated on a virtual 26.7 firewall on 2026-12-26, not on hardware**. Follow the
+[firewall setup](../integrations.md#opnsense). With consent it lists ARP and NDP neighbors, which are
+not presence and have no Wi-Fi, band or signal. **Read DHCP leases** is off by default. The OPNsense
+privileges Services: DHCP: Kea(v4) and Kea(v6) can also change DHCP, delete leases and control the
+service. Homora only reads leases, and only while this is on. With it off, no Kea request is sent.
+
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
 2026-12-03. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7 ran as real software in a virtual setup on 2026-12-25,
-and MikroTik RouterOS 7.25.3 and UniFi OS Server 6.0.24 (Network 10.6.109) on 2026-12-26, without hardware; the other integrations
+and MikroTik RouterOS 7.25.3, UniFi OS Server 6.0.24 (Network 10.6.109) and OPNsense 26.7 on 2026-12-26, without hardware; the other integrations
 were validated with mocks and sample responses, and Pi-hole has a user report only. Verify each connection
 in your environment. Exact limits and status are in the
 [integration reference](../integrations.md#integration-status).

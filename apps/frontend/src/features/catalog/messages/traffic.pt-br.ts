@@ -7,7 +7,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'nettraffic.loadError': 'Não foi possível ler as fontes de tráfego.',
   'nettraffic.noSourceTitle': 'Sem fonte para esta visão',
   'nettraffic.noSource':
-    'Nenhuma conexão aqui informa contadores de interface. Uma conexão OpenWrt informa. Uma conexão UniFi informa depois que as leituras não documentadas são ligadas. Testes de velocidade medem o que o seu link consegue, não o que o está usando agora.',
+    'Nenhuma conexão aqui informa contadores de interface. Uma conexão OpenWrt, MikroTik ou OPNsense informa. Uma conexão UniFi informa depois que as leituras não documentadas são ligadas. Testes de velocidade medem o que o seu link consegue, não o que o está usando agora.',
   'nettraffic.addConnection': 'Gerenciar integrações',
   'nettraffic.speedTests': 'Histórico de testes de velocidade',
   'nettraffic.off':

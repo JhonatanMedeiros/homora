@@ -1,0 +1,35 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/controllers/OPNsense/Kea/Api/LeasesController.php",
+    "note": "Hand-written from LeasesController::searchAction and get_kea_leases.py at OPNsense 26.7.11. rows is the searchRecordsetBase page. state 0 is an active lease and is not presence. state 1 is inactive and is dropped. mac_info is not read."
+  },
+  "body": {
+    "total": 3,
+    "rowCount": 3,
+    "current": 1,
+    "rows": [
+      {
+        "address": "192.0.2.21",
+        "hwaddr": "00:00:5e:00:53:01",
+        "hostname": "",
+        "state": 0,
+        "mac_info": "must-not-be-kept"
+      },
+      {
+        "address": "192.0.2.23",
+        "hwaddr": "00:00:5e:00:53:03",
+        "hostname": "synthetic-desktop",
+        "state": 0,
+        "duid": ""
+      },
+      {
+        "address": "192.0.2.99",
+        "hwaddr": "00:00:5e:00:53:09",
+        "hostname": "synthetic-inactive",
+        "state": 1
+      }
+    ],
+    "stats": { "active": 2, "inactive": 1, "total": 3 }
+  }
+}

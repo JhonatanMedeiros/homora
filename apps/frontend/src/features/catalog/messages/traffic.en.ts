@@ -6,7 +6,7 @@ export const en = {
   'nettraffic.loadError': 'Traffic sources could not be read.',
   'nettraffic.noSourceTitle': 'No source for this view',
   'nettraffic.noSource':
-    'No connection here reports interface counters. An OpenWrt connection can. A UniFi connection can after its undocumented readings are turned on. Speed tests measure what your link can do, not what is using it now.',
+    'No connection here reports interface counters. An OpenWrt, MikroTik or OPNsense connection can. A UniFi connection can after its undocumented readings are turned on. Speed tests measure what your link can do, not what is using it now.',
   'nettraffic.addConnection': 'Manage integrations',
   'nettraffic.speedTests': 'Speed test history',
   'nettraffic.off':

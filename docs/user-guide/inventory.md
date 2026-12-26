@@ -160,6 +160,14 @@ WAN counters. Client bytes stay unknown. On virtual UniFi OS Server 6.0.24 with 
 and no adopted devices (2026-12-26), the official lists and the optional paths were empty. Signal,
 band and counters were not present. No hardware was used.
 
+An OPNsense connection can list ARP and NDP neighbors under the same consent. This was checked on a
+virtual OPNsense 26.7 firewall on 2026-12-26, not on hardware. A neighbor is not
+presence: Homora cannot tell cable from Wi-Fi, so those counts stay unknown rather than zero. There
+is no band or signal. **Read DHCP leases** is off unless you turn it on. The OPNsense privileges
+Services: DHCP: Kea(v4) and Kea(v6) can also change DHCP, delete leases and control the service.
+Homora only reads leases, and only while that is on and collection is consented. A lease is not
+presence either. See the [OPNsense reference](../integrations.md#opnsense).
+
 **Router ports.** **Network → Overview** lists, for an OpenWrt connection, the ports its system declares: each one's
 name, **Link up** (with the speed, when the driver reports it), **No link**, **Port disabled; cable unknown** or **No
 reading**. **No link** does not mean the port is free: the cable may lead to a device that is off. **WAN** and **LAN**
@@ -182,7 +190,8 @@ be low are marked with `≥`, and `—` means the source gave no usable answer, 
 
 The fields depend on the Controller version and on what the credential may see. See the
 [Omada reference](../integrations.md#tp-link-omada-controller), the [OpenWrt reference](../integrations.md#openwrt),
-the [MikroTik reference](../integrations.md#mikrotik) and the [UniFi reference](../integrations.md#unifi-network), which also list what has not been verified on real equipment.
+the [MikroTik reference](../integrations.md#mikrotik), the [UniFi reference](../integrations.md#unifi-network)
+and the [OPNsense reference](../integrations.md#opnsense), which also list what has not been verified on real equipment.
 
 The individual consent also covers how much data each client moved, when the source counts it
 (see [Traffic](#traffic)). A connection whose collection was already on before this was added is not

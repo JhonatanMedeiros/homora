@@ -245,7 +245,7 @@ it('says undocumented counters are off without calling the attempt a failure', a
 it('explains what traffic needs when no source can report it', async () => {
   serve({ sources: [] });
   show();
-  expect(await screen.findByText(/An OpenWrt connection can/)).toBeTruthy();
+  expect(await screen.findByText(/An OpenWrt, MikroTik or OPNsense connection can/)).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Manage integrations' })).toBeTruthy();
 });
 

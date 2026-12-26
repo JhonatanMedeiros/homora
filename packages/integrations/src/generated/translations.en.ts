@@ -12,7 +12,8 @@ import { en as en9 } from '../integrations/beszel/messages.en.js';
 import { en as en10 } from '../integrations/frigate/messages.en.js';
 import { en as en11 } from '../integrations/openwrt/messages.en.js';
 import { en as en12 } from '../integrations/mikrotik/messages.en.js';
-import { en as en13 } from '../integrations/unifi/messages.en.js';
+import { en as en13 } from '../integrations/opnsense/messages.en.js';
+import { en as en14 } from '../integrations/unifi/messages.en.js';
 export const integrationEnglish = {
   ...en0,
   ...en1,
@@ -28,4 +29,5 @@ export const integrationEnglish = {
   ...en11,
   ...en12,
   ...en13,
+  ...en14,
 } as const;

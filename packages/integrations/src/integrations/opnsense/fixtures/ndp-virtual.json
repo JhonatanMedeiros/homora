@@ -1,0 +1,51 @@
+{
+  "source": {
+    "kind": "captured",
+    "docs": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/scripts/interfaces/list_ndp.py",
+    "note": "Recorded from a virtual OPNsense 26.7 nano image (product line OPNsense 26.7-amd64, core hash 821598263, FreeBSD 15.1-RELEASE-p1, Kea 3.0.3) on 2026-12-26. No hardware. MAC addresses, IP addresses and the host name were replaced with documentation values. No key, secret or certificate is included."
+  },
+  "body": [
+    {
+      "mac": "02:00:5e:00:53:02",
+      "ip": "2001:db8:1::1",
+      "intf": "em0",
+      "manufacturer": "",
+      "intf_description": "LAN"
+    },
+    {
+      "mac": "02:00:5e:00:53:21",
+      "ip": "fe80::5eff:fe00:5321%em0",
+      "intf": "em0",
+      "manufacturer": "",
+      "intf_description": "LAN"
+    },
+    {
+      "mac": "02:00:5e:00:53:02",
+      "ip": "fe80::5eff:fe00:5302%em0",
+      "intf": "em0",
+      "manufacturer": "",
+      "intf_description": "LAN"
+    },
+    {
+      "mac": "02:00:5e:00:53:31",
+      "ip": "fe80::5eff:fe00:5331%em1",
+      "intf": "em1",
+      "manufacturer": "",
+      "intf_description": "WAN"
+    },
+    {
+      "mac": "02:00:5e:00:53:01",
+      "ip": "2001:db8:2::1",
+      "intf": "em1",
+      "manufacturer": "",
+      "intf_description": "WAN"
+    },
+    {
+      "mac": "02:00:5e:00:53:01",
+      "ip": "fe80::5eff:fe00:5301%em1",
+      "intf": "em1",
+      "manufacturer": "",
+      "intf_description": "WAN"
+    }
+  ]
+}

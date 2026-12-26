@@ -166,6 +166,15 @@ continuam desconhecidos. Num UniFi OS Server 6.0.24 virtual com Network 10.6.109
 adotados (2026-12-26), as listas oficiais e os caminhos opcionais vieram vazios. Sinal, banda e
 contadores não apareceram. Não houve hardware.
 
+Uma conexão OPNsense pode listar vizinhos ARP e NDP com o mesmo consentimento. Isso foi conferido
+num firewall OPNsense 26.7 virtual em 2026-12-26, sem hardware. Um vizinho não é
+presença: o Homora não distingue cabo de Wi-Fi, então essas contagens ficam desconhecidas, e não
+zero. Não há banda nem sinal. **Ler concessões DHCP** fica desligado até você ligar. Os privilégios
+Services: DHCP: Kea(v4) e Kea(v6) do OPNsense também permitem alterar o DHCP, apagar concessões e
+controlar o serviço. O Homora só lê concessões, e só enquanto isso está ligado e a coleta foi
+consentida. Uma concessão também não é presença. Veja a
+[referência do OPNsense](/integrations#opnsense).
+
 **Portas do roteador.** **Rede → Visão geral** lista, para uma conexão OpenWrt, as portas que o sistema dela declara:
 o nome de cada uma e **Com link** (com a velocidade, quando o driver informa), **Sem link**, **Porta desativada; cabo
 desconhecido** ou **Sem leitura**. **Sem link** não quer dizer porta livre: o cabo pode estar ligado a um aparelho
@@ -189,7 +198,8 @@ deu uma resposta utilizável, o que não é zero.
 
 Os campos dependem da versão do Controller e do que a credencial pode ver. Consulte a
 [referência do Omada em inglês](/integrations#tp-link-omada-controller), a
-[do OpenWrt](/integrations#openwrt), a [do MikroTik](/integrations#mikrotik) e a [da UniFi](/integrations#unifi-network), que também listam o que não foi verificado em equipamento real.
+[do OpenWrt](/integrations#openwrt), a [do MikroTik](/integrations#mikrotik), a [da UniFi](/integrations#unifi-network)
+e a [do OPNsense](/integrations#opnsense), que também listam o que não foi verificado em equipamento real.
 
 O consentimento individual cobre também quanto cada cliente trafegou, quando a fonte conta isso
 (veja [Tráfego](#trafego)). Uma conexão que já estava com a coleta ligada antes disso existir não é

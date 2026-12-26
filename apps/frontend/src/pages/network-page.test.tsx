@@ -74,7 +74,9 @@ it('works with no integration and says how to add a reference', async () => {
   expect(screen.getByRole('link', { name: 'Open probes' }).getAttribute('href')).toBe(
     '/manage/probes',
   );
-  expect(await screen.findByText(/No Omada, OpenWrt, MikroTik or UniFi connection/)).toBeTruthy();
+  expect(
+    await screen.findByText(/No Omada, OpenWrt, MikroTik, UniFi or OPNsense connection/),
+  ).toBeTruthy();
   expect(screen.getByText('No Speedtest Tracker connection.')).toBeTruthy();
   expect(await screen.findByText('Nothing is failing right now.')).toBeTruthy();
 });

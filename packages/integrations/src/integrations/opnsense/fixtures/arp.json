@@ -1,0 +1,25 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/scripts/interfaces/list_arp.py",
+    "note": "Hand-written from list_arp.py at OPNsense 26.7.11, plus intf_description added by getArpAction. No DNS resolve. The expired row is skipped. Documentation addresses only."
+  },
+  "body": [
+    {
+      "mac": "00:00:5e:00:53:01",
+      "ip": "192.0.2.21",
+      "intf": "igc1",
+      "expired": false,
+      "hostname": "synthetic-phone",
+      "manufacturer": "must-not-be-kept",
+      "intf_description": "LAN"
+    },
+    {
+      "mac": "00:00:5e:00:53:04",
+      "ip": "192.0.2.24",
+      "intf": "igc1",
+      "expired": true,
+      "hostname": "synthetic-expired"
+    }
+  ]
+}
