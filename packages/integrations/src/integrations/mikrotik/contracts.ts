@@ -38,7 +38,11 @@ const MAC =
   /^([0-9a-f]{2})([:-])([0-9a-f]{2})\2([0-9a-f]{2})\2([0-9a-f]{2})\2([0-9a-f]{2})\2([0-9a-f]{2})$/i;
 const OCTET = '(?:0|[1-9]\\d?|1\\d\\d|2[0-4]\\d|25[0-5])';
 const IPV4 = new RegExp(`^${OCTET}(?:\\.${OCTET}){3}$`);
-const INTERFACE_NAME = /^[\u0021-\u007E]{1,64}$/;
+const INTERFACE_NAME = /^(?!.*\p{Cc})[\s\S]{1,64}$/u;
+const SESSION_TYPE = /-in$/i;
+const sessionInterface = (row: Record<string, unknown>) =>
+  (typeof row.type === 'string' && SESSION_TYPE.test(row.type)) ||
+  (typeof row.name === 'string' && /^<.*>$/u.test(row.name));
 const INTERFACE_ID = /^\*[0-9A-F]+$/i;
 
 const record = (value: unknown): Record<string, unknown> | null =>
@@ -135,7 +139,7 @@ export function parseBytes(value: unknown): { tx: number; rx: number } | null {
 }
 
 /**
- * Signal in dBm as the access point receives it, from -128 to 0. `0` is kept. A wireless
+ * Signal in dBm as the access point receives it, from -127 to 0. `0` is kept. A wireless
  * `signal-strength` may be `-52dBm@6Mbps` or `{ strength }`; the rate is ignored.
  */
 export function parseSignal(value: unknown): number | null {
@@ -146,7 +150,7 @@ export function parseSignal(value: unknown): number | null {
   const text = labeled?.[1] ?? (INTEGER.test(raw) ? raw : null);
   if (text === null) return null;
   const parsed = Number(text);
-  return Number.isSafeInteger(parsed) && parsed >= -128 && parsed <= 0 ? parsed : null;
+  return Number.isSafeInteger(parsed) && parsed >= -127 && parsed <= 0 ? parsed : null;
 }
 
 export function parseMac(value: unknown): string | null {
@@ -219,7 +223,7 @@ function interfaceUp(row: Record<string, unknown>): boolean | null {
 
 /** `/interface` for the summary. Counters stay on the router's side. */
 export function parseInterfaceSummary(body: unknown): NonNullable<MikroTikSummary['interfaces']> {
-  const rows = interfaceList(body);
+  const rows = interfaceList(body).filter((row) => !sessionInterface(row));
   const found = new Map<string, NonNullable<MikroTikSummary['interfaces']>[number]>();
   for (const row of rows) {
     const name = interfaceName(row.name);
@@ -242,7 +246,7 @@ export function parseInterfaceSummary(body: unknown): NonNullable<MikroTikSummar
  * one. How long the interface has been up is not in this print, so `upSeconds` stays null.
  */
 export function parseInterfaceCounters(body: unknown): NetworkInterfaceCounters[] {
-  const rows = interfaceList(body);
+  const rows = interfaceList(body).filter((row) => !sessionInterface(row));
   const found = new Map<string, NetworkInterfaceCounters>();
   for (const row of rows) {
     const device = interfaceId(row['.id']);

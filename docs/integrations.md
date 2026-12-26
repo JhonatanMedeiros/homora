@@ -1068,6 +1068,17 @@ existing interface traffic history, because any integration that implements `pre
 is a traffic source. Fast Path counters are not requested. How long an interface has been up is not
 in this print, so that duration stays unknown.
 
+Interfaces whose type ends in `-in`, and names enclosed in `<...>`, are omitted from the summary
+and traffic history to avoid exposing session identities. This also omits any unrelated interface
+matching those rules; `pppoe-out` remains. Interface names may contain Unicode and spaces (up to
+64 characters, without control characters). A signal outside -127 to 0 dBm is unknown.
+
+Access points are inferred from stations, so when the last client leaves a radio, that radio is
+absent from the list and its departure may not be recorded. The
+[interface reference](https://manual.mikrotik.com/docs/cli-reference/interface/) describes `type`
+as a string but does not enumerate the radio types, including virtual interfaces; Homora does not
+infer them from unconfirmed values.
+
 Wired clients are not observed, so the wired count stays unknown, never zero. An empty registration
 table is zero Wi-Fi clients only when `wireless` is absent or empty too. A missing menu (HTTP 400
 or 404 on both registration tables) is unsupported, not zero clients, and the lease menu is not

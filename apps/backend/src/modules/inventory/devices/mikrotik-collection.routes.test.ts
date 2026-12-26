@@ -166,6 +166,24 @@ it('collects only after consent, lists the station and does not store a lease on
   ]);
 });
 
+it('keeps the batch when a station reports -128 dBm', async () => {
+  lab.router.state.wireless = 'absent';
+  lab.router.state.wifiClients[0]!.signal = '-128';
+  lab.router.state.wifiClients.push({
+    ...lab.router.state.wifiClients[0]!,
+    'mac-address': '00:00:5E:00:53:12',
+    signal: '-127',
+  });
+  const found = await lab.collect();
+  expect(found.collection?.failure).toBeNull();
+  expect(found.clients).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ mac: '00:00:5e:00:53:10', signalDbm: null }),
+      expect.objectContaining({ mac: '00:00:5e:00:53:12', signalDbm: -127 }),
+    ]),
+  );
+});
+
 it('ranks the station by what the access point sent it, only with consent', async () => {
   lab.router.state.wireless = 'absent';
   vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });

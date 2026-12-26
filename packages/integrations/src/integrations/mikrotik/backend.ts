@@ -105,7 +105,7 @@ const LEASES = 'ip/dhcp-server/lease';
 const SUMMARY_RESOURCE = ['version', 'uptime'] as const;
 const SUMMARY_INTERFACE = ['name', 'type', 'running', 'disabled', 'rx-byte', 'tx-byte'] as const;
 const COUNTER_RESOURCE = ['uptime'] as const;
-const COUNTER_INTERFACE = ['.id', 'name', 'rx-byte', 'tx-byte'] as const;
+const COUNTER_INTERFACE = ['.id', 'name', 'type', 'rx-byte', 'tx-byte'] as const;
 const WIFI_FIELDS = [
   'interface',
   'mac-address',

@@ -142,7 +142,7 @@ describe('requests', () => {
     });
     expectReads(calls);
     expect(menus(calls)).toEqual(['system/resource', 'interface']);
-    expect(asked(calls[1]!.path)).toBe('.id,name,rx-byte,tx-byte');
+    expect(asked(calls[1]!.path)).toBe('.id,name,type,rx-byte,tx-byte');
   });
 
   it('reads wifi, then wireless, then leases', async () => {
@@ -165,6 +165,33 @@ describe('requests', () => {
 });
 
 describe('parsing', () => {
+  it('excludes session interfaces and retains Unicode names and outgoing PPPoE', () => {
+    // Hand-written rows: RouterOS interface fields, with synthetic names.
+    const rows = [
+      ...['pppoe-in', 'l2tp-in', 'sstp-in', 'ovpn-in', 'pptp-in', 'ppp-in'].map((type, i) => ({
+        '.id': `*${i + 1}`,
+        name: `session${i}`,
+        type,
+        'rx-byte': '5',
+        'tx-byte': '5',
+      })),
+      { '.id': '*A', name: '<person>', type: 'ether', 'rx-byte': '5', 'tx-byte': '5' },
+      { '.id': '*B', name: 'ether1 Rede', type: 'ether', 'rx-byte': '5', 'tx-byte': '5' },
+      { '.id': '*C', name: 'Conexão', type: 'pppoe-out', 'rx-byte': '5', 'tx-byte': '5' },
+      { '.id': '*D', name: 'bad\nname', type: 'ether', 'rx-byte': '5', 'tx-byte': '5' },
+    ];
+    expect(parseInterfaceSummary(rows).map((row) => row.name)).toEqual(['ether1 Rede', 'Conexão']);
+    expect(parseInterfaceCounters(rows).map((row) => row.name)).toEqual(['ether1 Rede', 'Conexão']);
+    expect(parseInterfaceSummary(rows.slice(0, 7))).toEqual([]);
+    expect(parseInterfaceCounters(rows.slice(0, 7))).toEqual([]);
+    expect(
+      parseStations(
+        [{ interface: 'wifi Á', 'mac-address': '00:00:5e:00:53:10', authorized: 'true' }],
+        'wifi',
+      ).stations[0]?.interfaceName,
+    ).toBe('wifi Á');
+  });
+
   it.each([
     ['1d7h44m20s', 114_260],
     ['1d2h', 93_600],
@@ -218,6 +245,8 @@ describe('parsing', () => {
     ['-47', -47],
     ['0', 0],
     ['-52dBm@6Mbps', -52],
+    ['-128', null],
+    ['-127', -127],
     ['-129', null],
     ['1', null],
     [{ strength: '-40', rate: '6Mbps' }, -40],
@@ -308,6 +337,13 @@ describe('parsing', () => {
 });
 
 describe('presence', () => {
+  it('does not infer an empty radio from unconfirmed interface types', async () => {
+    const { adapter } = setup((menu) =>
+      menu.endsWith('registration-table') ? { status: 200, body: [] } : undefined,
+    );
+    expect((await adapter.collectClients(validConfig)).accessPoints).toEqual([]);
+  });
+
   it('does not create a client from a lease, and does not infer a missing authorization', async () => {
     const { adapter } = setup();
     const reading = await adapter.collectClients(validConfig);
