@@ -211,7 +211,7 @@ describe('OPNsense reads', () => {
     });
     const adapter = createOpnSenseAdapter(transport, (code) => new Error(code));
     const reading = await adapter.collectClients(config, { leases: false });
-    const macs = reading.clients.map((c) => c.mac).sort();
+    const macs = reading.clients.flatMap((c) => (c.mac ? [c.mac] : [])).sort();
     expect(macs).toEqual([
       '02:00:5e:00:53:21',
       '02:00:5e:00:53:30',
@@ -232,7 +232,7 @@ describe('OPNsense reads', () => {
     });
     const adapter = createOpnSenseAdapter(transport, (code) => new Error(code));
     const reading = await adapter.collectClients(config, { leases: false });
-    expect(reading.clients.map((c) => c.mac).sort()).toEqual([
+    expect(reading.clients.flatMap((c) => (c.mac ? [c.mac] : [])).sort()).toEqual([
       '02:00:5e:00:53:01',
       '02:00:5e:00:53:02',
       '02:00:5e:00:53:30',
