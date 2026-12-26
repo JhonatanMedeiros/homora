@@ -4,9 +4,6 @@ import { join } from 'node:path';
 import { rootCertificates } from 'node:tls';
 import { expect, it } from 'vitest';
 import { createDatabase } from '@homora/db';
-import { MikroTikError } from '../../../../../../packages/integrations/src/integrations/mikrotik/backend.js';
-import { OmadaError } from '../../../../../../packages/integrations/src/integrations/omada/backend.js';
-import { OpenWrtError } from '../../../../../../packages/integrations/src/integrations/openwrt/backend.js';
 import { createTestSession } from '../../../test-support/test-auth.js';
 import { createVault } from '../../../core/vault.js';
 import { createApp } from '../../../app.js';
@@ -220,23 +217,18 @@ it('records the result of an explicit test as a short reason and clears it when 
 
 it('classifies test failures without keeping the service message', async () => {
   const { testFailureReason } = await import('./integration-connection-config.js');
-  expect(testFailureReason(new MikroTikError('auth'))).toBe('rejected');
-  expect(testFailureReason(new MikroTikError('refused'))).toBe('http-error');
-  expect(testFailureReason(new MikroTikError('certificate'))).toBe('certificate');
-  expect(testFailureReason(new MikroTikError('timeout'))).toBe('timeout');
-  expect(testFailureReason(new MikroTikError('oversized'))).toBe('failed');
-  expect(testFailureReason(new MikroTikError('unavailable'))).toBe('failed');
-  expect(testFailureReason(new OmadaError('auth'))).toBe('rejected');
-  expect(testFailureReason(new OmadaError('refused'))).toBe('http-error');
-  expect(testFailureReason(new OmadaError('certificate'))).toBe('certificate');
-  expect(testFailureReason(new OmadaError('rate-limited'))).toBe('failed');
-  expect(testFailureReason(new OmadaError('site'))).toBe('failed');
-  expect(testFailureReason(new OmadaError('unavailable'))).toBe('failed');
-  expect(testFailureReason(new OpenWrtError('auth'))).toBe('rejected');
-  expect(testFailureReason(new OpenWrtError('refused'))).toBe('http-error');
-  expect(testFailureReason(new OpenWrtError('certificate'))).toBe('certificate');
-  expect(testFailureReason(new OpenWrtError('unsupported'))).toBe('failed');
-  expect(testFailureReason(new OpenWrtError('unavailable'))).toBe('failed');
+  // Every adapter names its cause the same way, whatever its own error class is.
+  const failed = (networkFailure: string, kind = networkFailure) =>
+    testFailureReason(Object.assign(new Error('Fixed words.'), { networkFailure, kind }));
+  expect(failed('auth')).toBe('rejected');
+  expect(failed('refused')).toBe('http-error');
+  expect(failed('certificate')).toBe('certificate');
+  expect(failed('unavailable', 'timeout')).toBe('timeout');
+  expect(failed('unavailable', 'oversized')).toBe('failed');
+  expect(failed('unavailable')).toBe('failed');
+  expect(failed('rate-limited')).toBe('failed');
+  expect(failed('site')).toBe('failed');
+  expect(failed('unsupported')).toBe('failed');
   expect(testFailureReason(new Error('HTTP response 401.'))).toBe('rejected');
   expect(testFailureReason(new Error('HTTP response 403.'))).toBe('rejected');
   expect(testFailureReason(new Error('HTTP response 500.'))).toBe('http-error');
