@@ -5,6 +5,8 @@ export const en = {
   'mikrotik.receivedSent': 'received / sent since start',
   'mikrotik.moreInterfaces': 'Other interfaces',
   'mikrotik.notRead': 'Not read',
+  'mikrotik.notRead.systemResource': 'system resource',
+  'mikrotik.notRead.interface': 'interfaces',
   'integration.mikrotik.url.help':
     'The HTTPS address of the router’s REST service, without a path. The name must appear in its certificate; attach that certificate or its CA below.',
   'integration.mikrotik.username.help':

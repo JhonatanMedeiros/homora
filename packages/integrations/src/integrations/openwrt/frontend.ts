@@ -4,6 +4,13 @@ import { parseSummary } from './contracts.js';
 const dash = () => '—';
 /** Interfaces shown with their counters; a router with more keeps the summary readable. */
 const SHOWN = 6;
+const NOT_READ_KEYS: Record<string, string> = {
+  'system board': 'openwrt.notRead.systemBoard',
+  'system info': 'openwrt.notRead.systemInfo',
+  'network.interface dump': 'openwrt.notRead.interfaces',
+  'network.device status': 'openwrt.notRead.deviceStatus',
+  'iwinfo devices': 'openwrt.notRead.wireless',
+};
 function uptime(seconds: number | null) {
   if (seconds === null) return dash();
   const days = Math.floor(seconds / 86_400);
@@ -48,7 +55,12 @@ export function createOpenWrtPresentation(t: (key: string) => string, format: Nu
           value: String(interfaces.length - SHOWN),
         });
       if (data.notRead.length > 0)
-        stats.push({ label: t('openwrt.notRead'), value: data.notRead.join(', ') });
+        stats.push({
+          label: t('openwrt.notRead'),
+          value: data.notRead
+            .map((item) => (NOT_READ_KEYS[item] ? t(NOT_READ_KEYS[item]) : item))
+            .join(', '),
+        });
       return stats;
     },
   });

@@ -4,6 +4,10 @@ import { parseSummary } from './contracts.js';
 const dash = () => '—';
 /** Interfaces shown with their counters; a router with more keeps the summary readable. */
 const SHOWN = 6;
+const NOT_READ_KEYS: Record<string, string> = {
+  'system resource': 'mikrotik.notRead.systemResource',
+  interface: 'mikrotik.notRead.interface',
+};
 
 function uptime(seconds: number | null) {
   if (seconds === null) return dash();
@@ -44,7 +48,12 @@ export function createMikroTikPresentation(t: (key: string) => string, format: N
           value: String(interfaces.length - SHOWN),
         });
       if (data.notRead.length > 0)
-        stats.push({ label: t('mikrotik.notRead'), value: data.notRead.join(', ') });
+        stats.push({
+          label: t('mikrotik.notRead'),
+          value: data.notRead
+            .map((item) => (NOT_READ_KEYS[item] ? t(NOT_READ_KEYS[item]) : item))
+            .join(', '),
+        });
       return stats;
     },
   });

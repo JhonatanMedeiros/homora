@@ -9,6 +9,8 @@ import type { UbusReadCall, UbusResult, UbusTransport } from '../../ubus.js';
 import { OpenWrtError, createOpenWrtAdapter, type OpenWrtConfig } from './backend.js';
 import { parseSummary } from './contracts.js';
 import { createOpenWrtPresentation } from './frontend.js';
+import { en } from './messages.en.js';
+import { ptBR } from './messages.pt-br.js';
 import { createOpenWrtRegistration } from './registration.js';
 
 // Synthetic values only: nothing here identifies a real router, network or client.
@@ -209,9 +211,35 @@ describe('openwrt adapter contract', () => {
         { label: 'openwrt.wirelessInterfaces', value: '0' },
         { label: 'openwrt.uptime', value: '—' },
         { label: 'wan · openwrt.receivedSent', value: '— / 0\u00A0B' },
-        { label: 'openwrt.notRead', value: 'system info' },
+        { label: 'openwrt.notRead', value: 'openwrt.notRead.systemInfo' },
       ]),
     );
+    const pt = createOpenWrtPresentation((key) => ptBR[key as keyof typeof ptBR] ?? key, {
+      number: String,
+      bytes: (value) => `${value} B`,
+    });
+    const english = createOpenWrtPresentation((key) => en[key as keyof typeof en] ?? key, {
+      number: String,
+      bytes: (value) => `${value} B`,
+    });
+    const allUnread = {
+      ...expected,
+      notRead: [
+        'system board',
+        'system info',
+        'network.interface dump',
+        'network.device status',
+        'iwinfo devices',
+      ],
+    };
+    expect(pt.stats(allUnread)).toContainEqual({
+      label: ptBR['openwrt.notRead'],
+      value: 'versão, tempo ligado, interfaces, contadores de interface, interfaces sem fio',
+    });
+    expect(english.stats(allUnread)).toContainEqual({
+      label: en['openwrt.notRead'],
+      value: 'version, uptime, interfaces, interface counters, wireless interfaces',
+    });
     expect(parseSummary({ ...expected, interfaces: [{ name: '' }] })).toBeNull();
     expect(presentation.stats({ version: 1 })).toBeNull();
   });

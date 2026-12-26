@@ -23,6 +23,8 @@ import {
   parseSummary,
 } from './contracts.js';
 import { createMikroTikPresentation } from './frontend.js';
+import { en } from './messages.en.js';
+import { ptBR } from './messages.pt-br.js';
 import { createMikroTikRegistration } from './registration.js';
 
 const validConfig: MikroTikConfig = {
@@ -746,5 +748,30 @@ describe('leakage', () => {
         ],
       }),
     ).toBeNull();
+  });
+
+  it('translates unread sections in English and Brazilian Portuguese', () => {
+    const partial = {
+      version: null,
+      uptimeSeconds: null,
+      interfaces: null,
+      notRead: ['system resource', 'interface'],
+    };
+    const pt = createMikroTikPresentation((key) => ptBR[key as keyof typeof ptBR] ?? key, {
+      number: String,
+      bytes: (value) => `${value} B`,
+    });
+    const english = createMikroTikPresentation((key) => en[key as keyof typeof en] ?? key, {
+      number: String,
+      bytes: (value) => `${value} B`,
+    });
+    expect(pt.stats(partial)).toContainEqual({
+      label: ptBR['mikrotik.notRead'],
+      value: 'recursos do sistema, interfaces',
+    });
+    expect(english.stats(partial)).toContainEqual({
+      label: en['mikrotik.notRead'],
+      value: 'system resource, interfaces',
+    });
   });
 });

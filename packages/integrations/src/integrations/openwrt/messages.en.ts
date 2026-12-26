@@ -6,6 +6,11 @@ export const en = {
   'openwrt.receivedSent': 'received / sent since start',
   'openwrt.moreInterfaces': 'Other interfaces',
   'openwrt.notRead': 'Not read (refused or missing)',
+  'openwrt.notRead.systemBoard': 'version',
+  'openwrt.notRead.systemInfo': 'uptime',
+  'openwrt.notRead.interfaces': 'interfaces',
+  'openwrt.notRead.deviceStatus': 'interface counters',
+  'openwrt.notRead.wireless': 'wireless interfaces',
   'openwrt.ports.swconfig':
     'This router uses a swconfig switch; the state of each port is not available.',
   'openwrt.ports.denied':

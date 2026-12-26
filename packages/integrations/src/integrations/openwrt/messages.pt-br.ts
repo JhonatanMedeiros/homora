@@ -8,6 +8,11 @@ export const ptBR: Record<keyof typeof en, string> = {
   'openwrt.receivedSent': 'recebido / enviado desde o início',
   'openwrt.moreInterfaces': 'Outras interfaces',
   'openwrt.notRead': 'Não lido (recusado ou ausente)',
+  'openwrt.notRead.systemBoard': 'versão',
+  'openwrt.notRead.systemInfo': 'tempo ligado',
+  'openwrt.notRead.interfaces': 'interfaces',
+  'openwrt.notRead.deviceStatus': 'contadores de interface',
+  'openwrt.notRead.wireless': 'interfaces sem fio',
   'openwrt.ports.swconfig':
     'Este roteador usa um switch swconfig; o estado por porta não está disponível.',
   'openwrt.ports.denied':

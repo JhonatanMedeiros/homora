@@ -7,6 +7,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'mikrotik.receivedSent': 'recebido / enviado desde o início',
   'mikrotik.moreInterfaces': 'Outras interfaces',
   'mikrotik.notRead': 'Não lido',
+  'mikrotik.notRead.systemResource': 'recursos do sistema',
+  'mikrotik.notRead.interface': 'interfaces',
   'integration.mikrotik.url.help':
     'O endereço HTTPS do serviço REST do roteador, sem caminho. O nome precisa constar no certificado; anexe abaixo esse certificado ou a CA dele.',
   'integration.mikrotik.username.help':
