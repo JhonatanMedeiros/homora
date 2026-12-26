@@ -256,3 +256,49 @@ it('keeps the stored allowPrivate when an update does not submit it', async () =
     prepareConnection({ allowPrivate: false } as never, row, {}, () => ({})).data.allowPrivate,
   ).toBe(false);
 });
+
+it('keeps the saved CA when the address changes and the form does not remove it', async () => {
+  const { prepareConnection } = await import('./integration-connection-config.js');
+  const ca = [
+    '-----BEGIN CERTIFICATE-----',
+    'MIIBjDCCATOgAwIBAgIUOKUh4MdGCp22nU0xahiK//EOzLUwCgYIKoZIzj0EAwIw',
+    'HDEaMBgGA1UEAwwRc3ludGhldGljLXRlc3QtY2EwHhcNMjYxMjI2MTkzODI4WhcN',
+    'MzYxMjIzMTkzODI4WjAcMRowGAYDVQQDDBFzeW50aGV0aWMtdGVzdC1jYTBZMBMG',
+    'ByqGSM49AgEGCCqGSM49AwEHA0IABMmYOp9/rsl/t+FZY1thWMJ+lMDgPhrQcw8W',
+    'sEiBcMF+p5YCK8bVbldGNS+04CItMctglP0CQ+ujzF6p7ebavlejUzBRMB0GA1Ud',
+    'DgQWBBSquS3yt8B5ZQxQypG9OORqzTdVIzAfBgNVHSMEGDAWgBSquS3yt8B5ZQxQ',
+    'ypG9OORqzTdVIzAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMCA0cAMEQCIHp2',
+    'SKZmQSaB/DQ9nD148PavxPb1Zmw1nk2oGtsCUkyaAiAn5nvHYT9W0nJcdGLl239g',
+    'GETSZkG1+p7ObCEMW5GfWA==',
+    '-----END CERTIFICATE-----',
+  ].join('\n');
+  const row = {
+    type: 'mikrotik',
+    name: 'Router',
+    publicConfig: JSON.stringify({
+      url: 'https://router.example',
+      allowPrivate: true,
+      username: 'monitoring',
+    }),
+  } as never;
+  const result = prepareConnection(
+    {
+      url: 'https://other.example',
+      secret: 'new-secret',
+      username: 'monitoring',
+    } as never,
+    row,
+    { secret: 'old-secret', ca },
+    () => ({}),
+  );
+  expect(result.keys.ca).toBe(ca);
+  expect(result.keys.secret).toBe('new-secret');
+  expect(
+    prepareConnection(
+      { url: 'https://other.example', secret: 'new-secret', removeCa: true } as never,
+      row,
+      { secret: 'old-secret', ca },
+      () => ({}),
+    ).keys.ca,
+  ).toBeUndefined();
+});

@@ -138,7 +138,8 @@ export function prepareConnection(
   const keys: Credentials = {
     secret: input.secret || (identityChanged ? undefined : saved.secret),
     tokenId: tokenField ? input.tokenId || (originChanged ? undefined : saved.tokenId) : undefined,
-    ca: input.removeCa ? undefined : input.ca || (identityChanged ? undefined : saved.ca),
+    // The form still shows a saved CA after the address changes, and only Remove clears it.
+    ca: input.removeCa ? undefined : input.ca || saved.ca,
   };
   if (keys.ca) validateCa(keys.ca);
   validateAdapter(type, data, keys);
