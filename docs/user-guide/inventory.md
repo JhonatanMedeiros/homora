@@ -143,7 +143,8 @@ leases. A lease with no station is kept as **Listed, not seen connected**, and s
 devices are connected, that count is unknown rather than zero.
 
 A MikroTik connection can too, under the same consent. It lists the Wi-Fi stations from the `wifi`
-menu and, when that menu is absent, from `wireless`. A DHCP lease does not prove presence and does
+menu and from `wireless`, including when the `wifi` table is empty. A station seen in both is
+listed once. A DHCP lease does not prove presence and does
 not create a client: it only fills the name and address of a station already seen. Wired clients are
 not observed, so that count stays unknown. Interface counters are what the router received and sent,
 and they feed the traffic history Homora already keeps, because any integration that reports counters

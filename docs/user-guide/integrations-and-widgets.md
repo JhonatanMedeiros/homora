@@ -62,9 +62,10 @@ MikroTik was validated on 2026-12-26 with a virtual RouterOS 7.25.3 Cloud Hosted
 hardware). The long-term 7.24.8 image matched MikroTik's published checksum and was not started. Use
 a dedicated group with only `read`, `api` and `rest-api`; do not use the built-in `read` group.
 Attach the router's CA on the connection. `www-ssl` on that router was limited to TLS 1.2, which is
-what Homora negotiated. With consent, off by default, it lists Wi-Fi clients. On this virtual router
-the `wifi` menu answered with an empty table and no radio was present, so client fields were not
-seen; a DHCP lease did not create a client, and wired clients stay unknown. Follow the
+what Homora negotiated. With consent, off by default, it lists Wi-Fi clients from `wifi` and from
+`wireless`, including when the `wifi` table is empty. On this virtual router that table was empty
+and `wireless` was not installed, so no radio client was seen; a DHCP lease did not create a
+client, and wired clients stay unknown. Follow the
 [MikroTik reference](../integrations.md#mikrotik).
 
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on

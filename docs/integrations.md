@@ -1057,7 +1057,7 @@ than ask for the policy.
 | `/rest/system/resource`                       | Version and uptime.                                                     |
 | `/rest/interface`                             | Whether each interface is up, and `rx-byte` / `tx-byte`.                |
 | `/rest/interface/wifi/registration-table`     | Wi-Fi stations: band, signal, bytes, authorization.                     |
-| `/rest/interface/wireless/registration-table` | Connected clients when `wifi` is absent. `ap` true is skipped.          |
+| `/rest/interface/wireless/registration-table` | Legacy stations, also when `wifi` is empty. One row per MAC.            |
 | `/rest/ip/dhcp-server/lease`                  | Hostname and IPv4 address for a station already listed. Never presence. |
 
 Interface `rx-byte` and `tx-byte` stay the router's received and sent counts. They feed Homora's
@@ -1066,9 +1066,19 @@ is a traffic source. Fast Path counters are not requested. How long an interface
 in this print, so that duration stays unknown.
 
 Wired clients are not observed, so the wired count stays unknown, never zero. An empty registration
-table is zero Wi-Fi clients. A missing menu (HTTP 400 or 404 on both registration tables) is
-unsupported, not zero clients, and the lease menu is not requested. When the `wifi` menu answers,
-`wireless` is not read.
+table is zero Wi-Fi clients only when `wireless` is absent or empty too. A missing menu (HTTP 400
+or 404 on both registration tables) is unsupported, not zero clients, and the lease menu is not
+requested. The `routeros` package still answers the `wifi` table with HTTP 200 and `[]` when no
+wifi driver is installed, so Homora reads `wireless` whenever `wifi` answers, including when that
+list is empty. HTTP 400 or 404 from `wireless` leaves the `wifi` list as it is: an empty one is
+zero clients, with no gap. Any other `wireless` result fails the observation instead of reporting
+that zero as complete.
+
+The [Wireless](https://manual.mikrotik.com/docs/wireless/) manual (RouterOS 7.26) says the new and
+the old CAPsMAN can run at the same time on `routeros` + `wireless`, and that the built-in radios
+then use only the legacy driver. New CAPsMAN stations stay on the `wifi` table and local legacy
+stations stay on the `wireless` table, so both can list clients. Homora keeps both. A MAC that
+appears in both is listed once, and the `wifi` row wins.
 
 **Client bytes, from the station's point of view.** The
 [Wi-Fi registration table](https://manual.mikrotik.com/docs/cli-reference/interface/wifi/registration-table/)
@@ -1135,11 +1145,11 @@ byte counters matched the console at the same moment. After `/system/reboot`, th
 sample was skipped as a restart and the stored bytes did not jump. After an interface was removed
 and added again under the same name, the new `.id` was skipped as a different device and its bytes
 were not added to the old series. With only the `routeros` package,
-`GET /rest/interface/wifi/registration-table` returned HTTP 200 and `[]`. Homora showed zero Wi-Fi
-clients and did not call `wireless`. Asked on its own,
-`GET /rest/interface/wireless/registration-table` returned HTTP 400. The `wifi` and `wireless`
-packages were not installed. No radio client was present, so `bytes`, `band` and `authorized` were
-not seen. A synthetic DHCP client on an isolated network was `bound`. Its address and name did not
+`GET /rest/interface/wifi/registration-table` returned HTTP 200 and `[]`. Asked on its own,
+`GET /rest/interface/wireless/registration-table` returned HTTP 400. Homora now reads `wireless`
+in that case too; a 400 leaves the empty `wifi` list as zero clients, with no gap. Neither the
+`wifi` nor the `wireless` package was installed. No radio client was present, so `bytes`, `band`
+and `authorized` were not seen. A synthetic DHCP client on an isolated network was `bound`. Its address and name did not
 appear as a client. Wired clients stayed unknown. Homora's own screens were used: the connection
 test, the router summary, individual collection after consent, Wi-Fi, devices and traffic recording.
 Homora refuses `127.0.0.0/8` even when private networks are allowed, so the lab address was not a
@@ -1149,8 +1159,9 @@ loopback address.
 (named forms `tx:N,rx:N` and an object with exactly `tx` and `rx` are accepted; a bare pair is
 unknown). Whether `band` arrives as anything other than the documented comma-separated print (an
 array of strings is also accepted). The JSON name of `authorized` (requested as `authorized`).
-HTTP 400 on a registration menu cannot be split from `Session closed`, and on this CHR the `wifi`
-menu answered 200, so Homora did not take the `wireless` path. Wireless-package CAPsMAN. DHCPv6. A
+HTTP 400 on a registration menu cannot be split from `Session closed`. On this CHR `wireless`
+answered 400, so the empty `wifi` list stayed zero; a router whose `wireless` table has stations
+was not seen. Wireless-package CAPsMAN. DHCPv6. A
 numeric uptime with no unit. TLS 1.0 and 1.1. Real radios, other boards, and RouterOS other than
 7.25.3.
 

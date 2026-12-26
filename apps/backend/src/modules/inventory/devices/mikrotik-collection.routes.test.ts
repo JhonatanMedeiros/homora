@@ -133,6 +133,7 @@ it('reads the summary with no client data and no consent', async () => {
 });
 
 it('collects only after consent, lists the station and does not store a lease on its own', async () => {
+  lab.router.state.wireless = 'absent';
   const found = await lab.collect();
   expect(found.collection).toMatchObject({
     failure: null,
@@ -154,7 +155,7 @@ it('collects only after consent, lists the station and does not store a lease on
     }),
   ]);
   expect(lab.paths().some((path) => path.includes('wifi/registration-table'))).toBe(true);
-  expect(lab.paths().some((path) => path.includes('wireless/registration-table'))).toBe(false);
+  expect(lab.paths().some((path) => path.includes('wireless/registration-table'))).toBe(true);
   const rows = getSqliteHandle(lab.database.db)
     .prepare(
       'SELECT hostname, mac, presence, link_type FROM inventory_device_sightings ORDER BY hostname',
@@ -166,6 +167,7 @@ it('collects only after consent, lists the station and does not store a lease on
 });
 
 it('ranks the station by what the access point sent it, only with consent', async () => {
+  lab.router.state.wireless = 'absent';
   vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
   try {
     await lab.collect();
@@ -244,6 +246,22 @@ it('uses the wireless table when wifi is absent, and does not call wifi again', 
     .all();
   expect(rows).toEqual([
     { mac: '00:00:5e:00:53:20', presence: 1, link_type: 'wifi', signal_dbm: -52, band: null },
+  ]);
+  const wifiCalls = lab.paths().filter((path) => path.includes('wifi/registration-table'));
+  const wirelessCalls = lab.paths().filter((path) => path.includes('wireless/registration-table'));
+  expect(wifiCalls).toHaveLength(1);
+  expect(wirelessCalls).toHaveLength(1);
+});
+
+it('lists wireless stations when the wifi table is empty', async () => {
+  lab.router.state.wifiClients = [];
+  const found = await lab.collect();
+  expect(found.collection).toMatchObject({
+    failure: null,
+    reading: { wired: null, wireless: 1, gaps: [] },
+  });
+  expect(found.clients).toEqual([
+    expect.objectContaining({ mac: '00:00:5e:00:53:20', signalDbm: -52, band: null }),
   ]);
   const wifiCalls = lab.paths().filter((path) => path.includes('wifi/registration-table'));
   const wirelessCalls = lab.paths().filter((path) => path.includes('wireless/registration-table'));

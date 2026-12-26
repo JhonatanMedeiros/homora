@@ -7,6 +7,7 @@ import type {
   NetworkReadingGap,
 } from '../../network-clients.js';
 import {
+  MAX_CLIENTS,
   MikroTikInvalid,
   parseInterfaceCounters,
   parseInterfaceSummary,
@@ -141,6 +142,26 @@ const GAPS = [
 
 type Reply = { status: number; body: unknown };
 type Section<T> = { value: T } | { failed: 'menu' | 'bad' };
+type StationList = ReturnType<typeof parseStations>;
+
+/** Wifi rows win on a shared MAC. A later wireless row past the cap is a gap, not a second client. */
+function mergeStations(wifi: StationList, wireless: StationList): StationList {
+  const byMac = new Map(wifi.stations.map((station) => [station.mac, station]));
+  let truncated = wifi.truncated || wireless.truncated;
+  for (const station of wireless.stations) {
+    if (byMac.has(station.mac)) continue;
+    if (byMac.size >= MAX_CLIENTS) {
+      truncated = true;
+      continue;
+    }
+    byMac.set(station.mac, station);
+  }
+  return {
+    stations: [...byMac.values()],
+    unreadable: wifi.unreadable + wireless.unreadable,
+    truncated,
+  };
+}
 
 export function createMikroTikAdapter(
   transport: IntegrationTransport,
@@ -251,22 +272,39 @@ export function createMikroTikAdapter(
   }
 
   /**
-   * The wifi registration table when that menu exists, otherwise wireless. A missing menu is not
-   * zero clients. HTTP 400 and 404 both mean the menu is absent: the host drops the error body,
-   * so a 400 cannot be told apart from a closed session.
+   * One registration menu. Null means it is absent (HTTP 400 or 404). The host drops the error
+   * body, so a 400 cannot be told apart from a closed session. Anything else that is not a list
+   * fails the observation: it must not look like a complete zero.
+   */
+  async function registrationTable(
+    config: MikroTikConfig,
+    menu: string,
+    fields: readonly string[],
+  ): Promise<unknown[] | null> {
+    const response = await request(config, menu, fields);
+    if (response.status === 400 || response.status === 404) return null;
+    if (response.status !== 200 || !Array.isArray(response.body))
+      throw new MikroTikError('unavailable');
+    return response.body;
+  }
+
+  /**
+   * Wifi, then wireless. The routeros package still answers the wifi table with an empty list, so
+   * an empty 200 is not "no wireless clients". Both tables can list clients at once when the new
+   * and the old CAPsMAN run together (RouterOS 7.26, Wireless): the same MAC is kept once, and the
+   * wifi row wins. A missing menu is not zero clients.
    */
   async function stations(config: MikroTikConfig) {
-    const wifi = await request(config, WIFI, WIFI_FIELDS);
-    if (wifi.status === 200) {
-      if (!Array.isArray(wifi.body)) throw new MikroTikError('unavailable');
-      return parseStations(wifi.body, 'wifi');
+    const wifi = await registrationTable(config, WIFI, WIFI_FIELDS);
+    if (wifi === null) {
+      const wireless = await registrationTable(config, WIRELESS, WIRELESS_FIELDS);
+      if (wireless === null) throw new MikroTikError('unsupported');
+      return parseStations(wireless, 'wireless');
     }
-    if (wifi.status !== 400 && wifi.status !== 404) throw new MikroTikError('unavailable');
-    const wireless = await request(config, WIRELESS, WIRELESS_FIELDS);
-    if (wireless.status === 400 || wireless.status === 404) throw new MikroTikError('unsupported');
-    if (wireless.status !== 200 || !Array.isArray(wireless.body))
-      throw new MikroTikError('unavailable');
-    return parseStations(wireless.body, 'wireless');
+    const parsed = parseStations(wifi, 'wifi');
+    const wireless = await registrationTable(config, WIRELESS, WIRELESS_FIELDS);
+    if (wireless === null) return parsed;
+    return mergeStations(parsed, parseStations(wireless, 'wireless'));
   }
 
   async function leases(config: MikroTikConfig): Promise<Map<string, MikroTikLease> | null> {

@@ -145,15 +145,20 @@ describe('requests', () => {
     expect(asked(calls[1]!.path)).toBe('.id,name,rx-byte,tx-byte');
   });
 
-  it('reads wifi clients and then leases, and does not read wireless', async () => {
+  it('reads wifi, then wireless, then leases', async () => {
     const { adapter, calls } = setup();
     await adapter.collectClients(validConfig);
     expectReads(calls);
-    expect(menus(calls)).toEqual(['interface/wifi/registration-table', 'ip/dhcp-server/lease']);
+    expect(menus(calls)).toEqual([
+      'interface/wifi/registration-table',
+      'interface/wireless/registration-table',
+      'ip/dhcp-server/lease',
+    ]);
     expect(asked(calls[0]!.path)).toBe(
       'interface,mac-address,uptime,last-activity,signal,band,bytes,authorized',
     );
-    expect(asked(calls[1]!.path)).toBe(
+    expect(asked(calls[1]!.path)).toBe('interface,mac-address,ap,uptime,signal-strength,bytes');
+    expect(asked(calls[2]!.path)).toBe(
       'mac-address,active-mac-address,address,active-address,status,host-name',
     );
   });
@@ -250,7 +255,14 @@ describe('parsing', () => {
       band: '5',
       traffic: { downloadBytes: 11, uploadBytes: 22 },
     });
-    expect(reading.clients).toHaveLength(6);
+    expect(byMac.get('00:00:5e:00:53:20')).toMatchObject({
+      online: true,
+      band: null,
+      signalDbm: -52,
+      traffic: { downloadBytes: 100, uploadBytes: 40, connectedSeconds: 300 },
+    });
+    expect(byMac.has('00:00:5e:00:53:21')).toBe(false);
+    expect(reading.clients).toHaveLength(7);
     expect(reading.notObserved).toEqual(['wired']);
   });
 
@@ -360,15 +372,94 @@ describe('gaps', () => {
     expect(calls.filter((call) => call.path.includes('wifi/registration-table'))).toHaveLength(1);
   });
 
-  it('does not fall through to wireless when wifi answers, even with nobody connected', async () => {
-    const { adapter, calls } = setup((menu) =>
+  it('reads wireless when wifi answers with an empty list', async () => {
+    const present = setup((menu) =>
       menu === 'interface/wifi/registration-table' ? { status: 200, body: [] } : undefined,
     );
-    expect(await adapter.collectClients(validConfig)).toMatchObject({
+    const reading = await present.adapter.collectClients(validConfig);
+    expect(reading.clients).toEqual([
+      expect.objectContaining({ mac: '00:00:5e:00:53:20', online: true, band: null }),
+    ]);
+    expect(reading.gaps).toEqual(['unreadable-items']);
+    expect(menus(present.calls)).toEqual([
+      'interface/wifi/registration-table',
+      'interface/wireless/registration-table',
+      'ip/dhcp-server/lease',
+    ]);
+
+    const absent = setup((menu) => {
+      if (menu === 'interface/wifi/registration-table') return { status: 200, body: [] };
+      if (menu === 'interface/wireless/registration-table') return { status: 404, body: null };
+      return undefined;
+    });
+    expect(await absent.adapter.collectClients(validConfig)).toMatchObject({
       clients: [],
+      gaps: [],
       notObserved: ['wired'],
     });
-    expect(menus(calls)).toEqual(['interface/wifi/registration-table', 'ip/dhcp-server/lease']);
+    expect(menus(absent.calls)).toEqual([
+      'interface/wifi/registration-table',
+      'interface/wireless/registration-table',
+      'ip/dhcp-server/lease',
+    ]);
+
+    const broken = setup((menu) => {
+      if (menu === 'interface/wifi/registration-table') return { status: 200, body: [] };
+      if (menu === 'interface/wireless/registration-table') return { status: 503, body: null };
+      return undefined;
+    });
+    await expect(broken.adapter.collectClients(validConfig)).rejects.toMatchObject({
+      kind: 'unavailable',
+      networkFailure: 'unavailable',
+    });
+    expect(menus(broken.calls)).toEqual([
+      'interface/wifi/registration-table',
+      'interface/wireless/registration-table',
+    ]);
+  });
+
+  it('keeps both tables and does not list the same MAC twice', async () => {
+    const shared = {
+      interface: 'wifi1',
+      'mac-address': '00:00:5E:00:53:30',
+      uptime: '1m',
+      bytes: 'tx:5,rx:6',
+    };
+    const { adapter, calls } = setup((menu) => {
+      if (menu === 'interface/wifi/registration-table')
+        return {
+          status: 200,
+          body: [{ ...shared, signal: '-40', band: '5ghz-ax', authorized: 'false' }],
+        };
+      if (menu === 'interface/wireless/registration-table')
+        return {
+          status: 200,
+          body: [
+            { ...shared, interface: 'wlan1', ap: 'false', 'signal-strength': '-52dBm@6Mbps' },
+            {
+              interface: 'wlan1',
+              'mac-address': '00:00:5E:00:53:31',
+              ap: 'false',
+              'signal-strength': '-60dBm',
+              uptime: '2m',
+              bytes: 'tx:7,rx:8',
+            },
+          ],
+        };
+      return undefined;
+    });
+    const reading = await adapter.collectClients(validConfig);
+    expect(reading.clients).toEqual([
+      expect.objectContaining({
+        mac: '00:00:5e:00:53:30',
+        online: false,
+        band: '5',
+        signalDbm: -40,
+      }),
+      expect.objectContaining({ mac: '00:00:5e:00:53:31', online: true, band: null }),
+    ]);
+    expect(reading.gaps).toEqual([]);
+    expect(menus(calls)).toContain('interface/wireless/registration-table');
   });
 
   it('keeps stations when the lease menu is absent, and fails closed when the lease read is refused', async () => {

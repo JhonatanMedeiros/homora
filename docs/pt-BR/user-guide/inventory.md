@@ -146,8 +146,9 @@ Uma conexão OpenWrt também pode, com o mesmo consentimento. Ela informa as est
 concessões DHCP. Uma concessão sem estação fica como **Listado, sem presença confirmada**, e como o OpenWrt não diz quais
 aparelhos com cabo estão conectados, essa contagem é desconhecida, e não zero.
 
-Uma conexão MikroTik também pode, com o mesmo consentimento. Ela lista as estações Wi-Fi do menu
-`wifi` e, se esse menu não existe, do menu `wireless`. Uma concessão DHCP não prova presença e não
+Uma conexão MikroTik também pode, com o mesmo consentimento. Ela lista as estações Wi-Fi dos menus
+`wifi` e `wireless`, inclusive quando a tabela `wifi` vem vazia. Uma estação vista nos dois entra
+uma vez só. Uma concessão DHCP não prova presença e não
 cria um cliente: só completa o nome e o endereço de uma estação já vista. Os clientes com fio não
 são observados, então essa contagem fica desconhecida. Os contadores das interfaces são o que o
 roteador recebeu e enviou, e alimentam o histórico de tráfego que o Homora já guarda, porque qualquer
