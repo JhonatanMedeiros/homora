@@ -1,6 +1,7 @@
 /**
- * MikroTik adapter contract over a mocked GET transport. Fixtures are hand-written from the
- * RouterOS 7.26 manual, not a recording. The same classes of answer as the other code adapters
+ * MikroTik adapter contract over a mocked GET transport. The default fixtures are hand-written
+ * from the RouterOS 7.26 manual. One case parses a sanitized CHR 7.25.3 recording. The same
+ * classes of answer as the other code adapters
  * are covered here: input, the calls made, secrets, refusals, shapes, size, transport errors
  * and bounded output.
  */
@@ -9,7 +10,18 @@ import { fixture, long, urlCases } from '../../../test-support/integration-test-
 import type { IntegrationTransport } from '../../backend.js';
 import { compareNetworkCounters } from '../../network-counters.js';
 import { MikroTikError, createMikroTikAdapter, type MikroTikConfig } from './backend.js';
-import { parseBand, parseBytes, parseDuration, parseSignal, parseSummary } from './contracts.js';
+import {
+  parseBand,
+  parseBytes,
+  parseDuration,
+  parseInterfaceCounters,
+  parseInterfaceSummary,
+  parseLeases,
+  parseResource,
+  parseSignal,
+  parseStations,
+  parseSummary,
+} from './contracts.js';
 import { createMikroTikPresentation } from './frontend.js';
 import { createMikroTikRegistration } from './registration.js';
 
@@ -369,6 +381,37 @@ describe('gaps', () => {
     );
     await expect(refused.adapter.collectClients(validConfig)).rejects.toMatchObject({
       kind: 'auth',
+    });
+  });
+});
+
+describe('CHR 7.25.3 recording', () => {
+  it('parses the sanitized virtual router answers', () => {
+    expect(parseResource(fixture('mikrotik/recorded-resource.json'))).toEqual({
+      version: '7.25.3',
+      uptimeSeconds: 265,
+    });
+    expect(parseResource(fixture('mikrotik/recorded-resource-proplist.json'))).toEqual({
+      version: '7.25.3',
+      uptimeSeconds: 265,
+    });
+    expect(parseInterfaceSummary(fixture('mikrotik/recorded-interfaces.json'))).toEqual([
+      { name: 'ether1', up: true, rxBytes: 28408, txBytes: 32997 },
+      { name: 'ether2', up: true, rxBytes: 420, txBytes: 7424 },
+      { name: 'lo', up: true, rxBytes: 0, txBytes: 0 },
+    ]);
+    expect(parseInterfaceCounters(fixture('mikrotik/recorded-interface-counters.json'))).toEqual([
+      { name: 'ether1', device: '*2', upSeconds: null, rxBytes: 28408, txBytes: 32997 },
+      { name: 'ether2', device: '*3', upSeconds: null, rxBytes: 420, txBytes: 7424 },
+      { name: 'lo', device: '*1', upSeconds: null, rxBytes: 0, txBytes: 0 },
+    ]);
+    expect(
+      parseLeases(fixture('mikrotik/recorded-dhcp-lease.json')).get('00:00:5e:00:53:21'),
+    ).toEqual({ hostname: 'synthetic-handset', address: '192.0.2.50' });
+    expect(parseStations(fixture('mikrotik/recorded-wifi-empty.json'), 'wifi')).toEqual({
+      stations: [],
+      unreadable: 0,
+      truncated: false,
     });
   });
 });
