@@ -143,6 +143,8 @@ export const en = {
     'This address is on a private network and Homora is not allowed to reach it. Edit the connection and tick "Allow private network access for this service".',
   'connections.reason.failed':
     'Could not reach the service. Check the address and that it is running.',
+  'connections.reason.certificate':
+    'The certificate could not be verified. Attach its CA and use a name that is on the certificate.',
   'connections.testedAt': 'tested {time}',
   'connections.neverTested': 'Not tested yet. Use Test connection to check it.',
   'connections.detailAddress': 'Address',

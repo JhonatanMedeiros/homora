@@ -128,6 +128,7 @@ const REASONS: Record<string, MessageKey> = {
   unavailable: 'connections.reason.unavailable',
   'invalid-response': 'connections.reason.invalid-response',
   'private-network': 'connections.reason.private-network',
+  certificate: 'connections.reason.certificate',
 };
 /** Message for the reason code of a failed test; unknown codes read as a generic failure. */
 export const reasonKey = (result: string): MessageKey =>

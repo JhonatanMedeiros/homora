@@ -215,8 +215,16 @@ it('records the result of an explicit test as a short reason and clears it when 
   }
 });
 
+const mikroTikFailure = (kind: string) =>
+  Object.assign(new Error('fixed message'), { name: 'MikroTikError', kind });
+
 it('classifies test failures without keeping the service message', async () => {
   const { testFailureReason } = await import('./integration-connection-config.js');
+  expect(testFailureReason(mikroTikFailure('auth'))).toBe('rejected');
+  expect(testFailureReason(mikroTikFailure('refused'))).toBe('http-error');
+  expect(testFailureReason(mikroTikFailure('certificate'))).toBe('certificate');
+  expect(testFailureReason(mikroTikFailure('timeout'))).toBe('timeout');
+  expect(testFailureReason(mikroTikFailure('unavailable'))).toBe('failed');
   expect(testFailureReason(new Error('HTTP response 401.'))).toBe('rejected');
   expect(testFailureReason(new Error('HTTP response 403.'))).toBe('rejected');
   expect(testFailureReason(new Error('HTTP response 500.'))).toBe('http-error');

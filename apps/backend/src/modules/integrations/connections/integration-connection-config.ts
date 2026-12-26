@@ -75,6 +75,14 @@ export function testFailureReason(error: unknown): string {
   const message = error instanceof Error ? error.message : '';
   if ((error as { privateNetwork?: unknown } | null)?.privateNetwork === true)
     return 'private-network';
+  if (error instanceof Error && error.name === 'MikroTikError') {
+    const kind = (error as { kind?: unknown }).kind;
+    if (kind === 'auth') return 'rejected';
+    if (kind === 'refused') return 'http-error';
+    if (kind === 'certificate') return 'certificate';
+    if (kind === 'timeout') return 'timeout';
+    return 'failed';
+  }
   if (/HTTP response (401|403)\b/.test(message)) return 'rejected';
   if (/HTTP response/.test(message)) return 'http-error';
   if (/time(d)? ?out|exceeded/i.test(message)) return 'timeout';

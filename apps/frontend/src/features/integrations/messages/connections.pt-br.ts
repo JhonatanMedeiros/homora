@@ -145,6 +145,8 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Este endereço está em uma rede privada e o Homora não tem autorização para acessá-lo. Edite a conexão e marque "Permitir acesso à rede privada para este serviço".',
   'connections.reason.failed':
     'Não foi possível acessar o serviço. Verifique o endereço e se ele está no ar.',
+  'connections.reason.certificate':
+    'Não foi possível verificar o certificado. Anexe a CA e use um nome que esteja no certificado.',
   'connections.testedAt': 'testada {time}',
   'connections.neverTested': 'Ainda não testada. Use Testar conexão para verificar.',
   'connections.detailAddress': 'Endereço',
