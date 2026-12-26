@@ -2,7 +2,7 @@
 import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@homora/ui/card';
 import { cn } from '@homora/ui/lib/utils';
-import { formatTime, t } from '@/i18n';
+import { hourText, t } from '@/i18n';
 import type { DayHour, Mark } from './day-hours';
 
 /** How many marks a row draws before it only counts the rest. */
@@ -37,13 +37,14 @@ function HourRow({
   selected: boolean;
   onSelect: (start: number) => void;
 }) {
-  const { start, marks, read } = hour;
-  const time = formatTime(start);
+  const { start, marks, read, offset } = hour;
+  const label = hourText(hour);
   const note = noteOf(read);
   const row = (
     <>
       <span className="w-14 shrink-0 text-left font-mono text-xs text-muted-foreground tabular-nums">
-        {time}
+        {hour.time}
+        {offset ? <span className="block text-[0.625rem]">{offset}</span> : null}
       </span>
       <span
         className={cn(
@@ -63,7 +64,7 @@ function HourRow({
   );
   const shape = 'flex h-auto w-full items-center justify-start gap-2 px-1 py-0 font-normal';
   return (
-    <li data-hour={time} data-read={read}>
+    <li data-hour={label} data-read={read}>
       {marks.length === 0 ? (
         <div className={shape}>{row}</div>
       ) : (
@@ -71,7 +72,7 @@ function HourRow({
           type="button"
           variant="ghost"
           aria-pressed={selected}
-          aria-label={[t('netevents.day.hour', { time, count: marks.length }), note]
+          aria-label={[t('netevents.day.hour', { time: label, count: marks.length }), note]
             .filter(Boolean)
             .join(', ')}
           onClick={() => onSelect(start)}

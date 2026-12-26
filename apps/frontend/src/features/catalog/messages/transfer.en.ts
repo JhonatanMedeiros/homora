@@ -346,8 +346,16 @@ export const en = {
     '“{name}” has a serial number that is already recorded.',
   'transfer.inventory.notice.network-profile-skipped':
     '“{name}” already exists, so the network data in the file is not applied to it. Add it by hand, or import a copy.',
+  'transfer.inventory.notice.house-point-skipped':
+    '“{name}” was added without the access point “{item}”: that record is on another floor already, is not equipment or could not be added.',
+  'transfer.inventory.notice.house-point-unknown':
+    '“{name}” was added without an access point whose record is not in the file.',
+  'transfer.inventory.notice.house-floor-limit':
+    '“{name}” was not added: the house plan cannot hold more than {floors} floors.',
   'transfer.inventoryDone': 'Inventory entries added: {count}',
   'transfer.issue.inventory-invalid': 'The inventory section is not valid and was left out.',
+  'transfer.issue.inventory-house-invalid':
+    'The floor plan of the house breaks a rule or limit of the plan, such as overlapping rooms or too many floors, and was left out. The rest of the inventory is not affected.',
   'transfer.stepper.label': 'Import steps',
   'transfer.stepper.select': '1. Select file',
   'transfer.stepper.review': '2. Review changes',

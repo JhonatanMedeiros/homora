@@ -55,7 +55,7 @@ point](inventory.md#network-devices); client rows have been tested with syntheti
 OpenWrt has **not been run on router hardware**: it was validated with a virtual 25.12.7 router with simulated Wi-Fi
 (2026-12-25). Use 25.12.7 or later and follow the [router setup](../integrations.md#openwrt). With consent, off by default, it
 also lists Wi-Fi clients and DHCP leases; a lease is not presence. It can list the router's
-[ports](inventory.md#network-devices), which needs one more read permission.
+[ports](inventory.md#network-devices), which needs one more, optional, read permission.
 
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
 2026-12-03. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7 ran as real software in a virtual setup on 2026-12-25,

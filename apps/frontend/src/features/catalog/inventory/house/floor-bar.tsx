@@ -1,5 +1,5 @@
 /** Which floor is shown and, while editing, the floors themselves. */
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import type { HouseFloor } from '@homora/contracts';
 import { HOUSE_LIMITS, INVENTORY_LIMITS } from '@homora/shared';
@@ -8,6 +8,7 @@ import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { t } from '@/i18n';
 import { ConfirmDialog } from '../confirm-dialog';
+import { useTypedValue } from './use-typed-value';
 
 export type FloorEditing = {
   add: () => void;
@@ -19,22 +20,20 @@ export type FloorEditing = {
 /** A name is taken when the field is left, and an empty one is not taken. */
 function FloorName({ floor, onRename }: { floor: HouseFloor; onRename: (name: string) => void }) {
   const id = useId();
-  const [typed, setTyped] = useState<string | null>(null);
-  const take = () => {
-    if (typed?.trim()) onRename(typed.trim());
-    setTyped(null);
-  };
+  const field = useTypedValue(floor.name, (text) => {
+    if (text.trim()) onRename(text.trim());
+  });
   return (
     <Field className="w-full sm:w-56">
       <FieldLabel htmlFor={id}>{t('house.floor.name')}</FieldLabel>
       <Input
         id={id}
-        value={typed ?? floor.name}
+        value={field.value}
         maxLength={INVENTORY_LIMITS.name}
-        onChange={(event) => setTyped(event.target.value)}
-        onBlur={take}
+        onChange={(event) => field.type(event.target.value)}
+        onBlur={field.commit}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') take();
+          if (event.key === 'Enter') field.commit();
         }}
       />
     </Field>

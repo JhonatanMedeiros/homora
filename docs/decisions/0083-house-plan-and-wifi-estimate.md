@@ -1,7 +1,7 @@
 # ADR 0083: House plan and estimated Wi-Fi signal
 
-**Status:** Proposed. Implemented and tested with synthetic data; nothing has been compared with
-measurements taken in a real building.
+**Status:** Accepted. Implemented and tested with synthetic data only; nothing has been compared
+with measurements taken in a real building.
 
 ## Context
 
@@ -27,16 +27,18 @@ sensitive thing to store.
   | What happens                      | On the plan                                                             |
   | --------------------------------- | ----------------------------------------------------------------------- |
   | The location is renamed           | The room takes the new name                                             |
-  | The location is removed           | The room stays, with the last name and no location                      |
+  | The location is removed           | The room stays, without a location, under the name it had at removal    |
   | The record is archived            | The access point stays, marked, and is not counted; restoring counts it |
   | The record is retired, in repair  | Same as archived                                                        |
   | The record is planned             | Counted, so a place can be tried before buying                          |
   | The record is not answering       | Stays, marked, and is not counted                                       |
   | The record is permanently deleted | The access point leaves the plan; the deletion preview names the floor  |
 
-  "Not answering" is what **Network → Devices** shows as offline. A save that names a location or
-  record removed in the meantime is not refused: the room is saved without a location and the access
-  point is left out.
+  "Not answering" is what **Network → Devices** shows as offline. Removing a location writes its
+  name into its rooms in the same transaction and does not move the plan's version. A save that
+  names a location or record removed in the meantime is not refused: the room is saved without a
+  location, under the name kept at removal rather than an earlier one the draft may hold, and the
+  access point is left out.
 
 - **No separate permission.** The plan is read and edited under the same signed-in session as the
   inventory. Homora has no read-only account, so there is no read-only editor: the signal view is
@@ -92,8 +94,11 @@ interference. A real house can differ by tens of dB.
 - The portable file carries it inside the inventory section, only when a person asks for the
   inventory and only when there is a floor. Such a file uses format version 17; without a plan the
   version is what it was, and older files import as before. Import adds floors the installation does
-  not have, leaves those it has, and reports an access point already placed elsewhere or a floor over
-  the limit.
+  not have and leaves those it has.
+- The import report names a floor over the limit as not added. A floor that comes in without an
+  access point (already on another floor, not equipment, or without a record) is named with what was
+  left out. A plan that breaks a rule of the plan is left out alone, with a warning, and the rest of
+  the inventory is imported.
 
 ## Privacy
 

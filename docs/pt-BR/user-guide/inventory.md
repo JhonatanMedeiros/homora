@@ -152,8 +152,10 @@ desconhecido** ou **Sem leitura**. **Sem link** não quer dizer porta livre: o c
 desligado. **WAN** e **LAN** vêm da configuração em uso, e uma porta cujo papel não se sabe com certeza fica sem os
 dois, como num roteador usado como ponto de acesso. A lista segue a ordem dos nomes e não mostra onde cada porta fica na
 caixa. Não exige consentimento, porque nada diz sobre quem está conectado, e não é guardada. Exige uma permissão que as
-listas de acesso escritas para versões anteriores não têm; veja a [referência do OpenWrt](/integrations#openwrt).
-Roteadores com switch swconfig e controladores Omada não mostram portas. Nada disso foi conferido em um roteador físico.
+listas de acesso escritas para versões anteriores não têm. A permissão é opcional: o que ela lê também pode conter a
+senha de Wi-Fi de fábrica do roteador, que o Homora descarta, mas o login consegue ler; veja a
+[referência do OpenWrt](/integrations#openwrt). Roteadores com switch swconfig e controladores Omada não mostram
+portas. A lista foi conferida num roteador x86 virtual, nunca em um roteador físico.
 
 **Wi-Fi.** **Rede → Wi-Fi** (`/network/wifi`) mostra, para cada conexão com a coleta ligada, os clientes Wi-Fi, os
 pontos de acesso, os sinais fracos e, no Omada, os alertas não resolvidos do controlador nas últimas 24 horas. Cada ponto
@@ -243,7 +245,8 @@ conectou, quadrado vazado desconectou, círculo trocou de ponto de acesso, losan
 medição. **sem leitura** significa que nenhuma fonte leu aquela hora, **leitura parcial** que alguma não a leu por
 inteiro, e **não carregada** que a hora é mais antiga que a lista mostrada, então nenhuma das três é uma hora
 tranquila. Selecione uma hora para ver só as entradas dela; **Dia inteiro** volta a todas. Em **Incidentes** e
-**Internet**, leitura parcial marca o tempo que o Homora não conseguiu medir.
+**Internet**, leitura parcial marca o tempo que o Homora não conseguiu medir. Quando o relógio volta e duas horas
+mostram o mesmo horário, cada uma mostra também a diferença para o UTC.
 
 Com 7 ou 30 dias, **Quando aconteceu** mostra como as entradas se distribuem no período: vermelho marca um incidente, e
 o sombreado marca o tempo que uma fonte não leu por completo. Com um filtro de categoria ou dispositivo, as barras
@@ -436,7 +439,9 @@ grande demais para o limite de 1 MB não pode ser exportado assim.
 Arquivos com inventário usam a versão 13 do formato, 14 quando há dispositivos de rede, 15 quando há vínculos
 manuais de [topologia](#topologia), 16 quando um dispositivo de rede tem um tipo escolhido por você ou 17 quando há uma
 [planta da casa](#planta-da-casa); versões anteriores recusam uma versão que não conhecem, e arquivos sem inventário não
-mudam. Os andares de um arquivo são acrescentados à instalação; um andar que ela já tem fica como está. O arquivo leva os períodos fora de uso de cada
+mudam. Os andares de um arquivo são acrescentados à instalação; um andar que ela já tem fica como está. A prévia da
+importação nomeia cada andar ou ponto de acesso que ficar de fora, e uma planta que desrespeite uma regra da planta fica
+de fora com um aviso, enquanto o resto do inventário é importado. O arquivo leva os períodos fora de uso de cada
 registro, então as estimativas continuam iguais após uma importação. Ele leva o que você digitou sobre os dispositivos
 de rede e nunca o que uma fonte coletou nem o seu consentimento para coletar. Um registro que já existe aqui não recebe
 os dados de rede do arquivo; a prévia da importação nomeia cada um cujos dados guardados são diferentes, para você

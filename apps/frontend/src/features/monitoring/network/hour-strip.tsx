@@ -5,7 +5,7 @@ import { Skeleton } from '@homora/ui/skeleton';
 import { cn } from '@homora/ui/lib/utils';
 import { LoadingRegion } from '@/components/skeletons';
 import { useApiQuery } from '@/lib/server-state';
-import { formatTime, t } from '@/i18n';
+import { formatHours, hourText, t } from '@/i18n';
 import { hoursOf, type Hour } from './hours';
 
 /** A shape as well as a color: solid answered, "!" in part, "×" did not, hollow was not measured. */
@@ -50,6 +50,7 @@ export function HourStrip() {
   if (ids.length === 0) return null;
   const summaries = ids.flatMap((found) => history.data?.[found] ?? []);
   const hours = hoursOf(summaries);
+  const times = formatHours(hours.map((hour) => Date.parse(hour.start)));
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
@@ -60,9 +61,9 @@ export function HourStrip() {
       </div>
       {history.data ? (
         <ol className="m-0 grid list-none grid-cols-24 gap-0.5 p-0">
-          {hours.map(({ start, status }) => {
+          {hours.map(({ start, status }, index) => {
             const [look, mark] = MARKS[status];
-            const label = t(`network.hours.at.${status}`, { time: formatTime(Date.parse(start)) });
+            const label = t(`network.hours.at.${status}`, { time: hourText(times[index]!) });
             return (
               <li
                 key={start}

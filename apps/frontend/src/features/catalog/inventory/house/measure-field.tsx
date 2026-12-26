@@ -1,6 +1,7 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
+import { useTypedValue } from './use-typed-value';
 
 /** A length typed in metres, taken when the field is left or Enter is pressed. */
 export function MeasureField({
@@ -17,12 +18,10 @@ export function MeasureField({
   onChange: (value: number) => void;
 }) {
   const own = useId();
-  const [typed, setTyped] = useState<string | null>(null);
-  const take = () => {
-    const number = Number(typed?.replace(',', '.'));
-    if (typed !== null && typed.trim() !== '' && Number.isFinite(number)) onChange(number);
-    setTyped(null);
-  };
+  const field = useTypedValue(String(value), (text) => {
+    const number = Number(text.replace(',', '.'));
+    if (text.trim() !== '' && Number.isFinite(number)) onChange(number);
+  });
   return (
     <Field>
       <FieldLabel htmlFor={id ?? own}>{label}</FieldLabel>
@@ -32,11 +31,11 @@ export function MeasureField({
         inputMode="decimal"
         step={step}
         min={0}
-        value={typed ?? String(value)}
-        onChange={(event) => setTyped(event.target.value)}
-        onBlur={take}
+        value={field.value}
+        onChange={(event) => field.type(event.target.value)}
+        onBlur={field.commit}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') take();
+          if (event.key === 'Enter') field.commit();
         }}
       />
     </Field>

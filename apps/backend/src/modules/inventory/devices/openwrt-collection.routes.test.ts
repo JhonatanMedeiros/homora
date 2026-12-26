@@ -16,6 +16,7 @@ import { compareNetworkCounters } from '@homora/integrations/backend';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import * as networkPolicy from '@homora/checks';
 import { createApp } from '../../../app.js';
+import { createLogger } from '../../../core/logger.js';
 import { createVault } from '../../../core/vault.js';
 import { createTestSession } from '../../../test-support/test-auth.js';
 import {
@@ -39,7 +40,12 @@ async function open() {
   const database = createDatabase(path);
   const vault = createVault(path);
   const { auth, cookie } = createTestSession();
-  const app = createApp(database.db, 5173, auth, vault);
+  const logged: string[] = [];
+  const logger = createLogger({
+    level: 'debug',
+    stream: { write: (line) => void logged.push(line) },
+  });
+  const app = createApp(database.db, 5173, auth, vault, undefined, undefined, { logger });
   const headers = { origin: 'http://localhost:5173', cookie };
   const send = async <T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, body?: object) => {
     const response = await app.inject({ method, url, headers, payload: body });
@@ -74,7 +80,8 @@ async function open() {
     rmSync(dir, { recursive: true, force: true });
     await router.close();
   };
-  return { router, database, vault, app, headers, send, id, source, collect, close };
+  const log = () => logged.join('');
+  return { router, database, vault, app, headers, send, id, source, collect, close, log };
 }
 
 let lab: Awaited<ReturnType<typeof open>>;
@@ -107,6 +114,19 @@ it('reads the summary with no client data and no consent', async () => {
   expect(called()).not.toContain('assoclist');
   expect(called()).not.toContain('getDHCPLeases');
   expect(JSON.stringify(reading)).not.toMatch(/00:00:5e|192\.0\.2|synthetic-phone|SYNTHETIC/i);
+});
+
+it('keeps the factory Wi-Fi that the port read also returns out of the summary and the log', async () => {
+  const reading = await lab.send<ResponseOf<typeof integrations.data>>(
+    'GET',
+    `/api/connections/${lab.id}/data`,
+  );
+  expect(called()).toContain('getBoardJSON');
+  expect(reading.data).toMatchObject({ routerPorts: { status: 'ok' } });
+  expect(JSON.stringify(reading)).not.toMatch(/SYNTHETIC-factory/);
+  // The log was on and heard the request, so what it lacks is meaningful.
+  expect(lab.log()).toContain('/api/connections/');
+  expect(lab.log()).not.toMatch(/SYNTHETIC-factory/);
 });
 
 it('keeps the summary for an access list written before ports, and says why there are none', async () => {

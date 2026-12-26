@@ -110,6 +110,36 @@ it('shows preview, reports skipped items, and only saves on confirmation', async
   expect(await screen.findByText('Importação concluída: 1 card adicionado.')).toBeTruthy();
 });
 
+it('names the floor, the record left out and why the floor plan stayed behind', async () => {
+  const report: Preview = {
+    ...preview,
+    plan: {
+      ...preview.plan,
+      issues: [{ path: 'inventory.house', code: 'inventory-house-invalid', severity: 'warning' }],
+      inventory: {
+        records: [],
+        notices: [
+          { code: 'house-point-skipped', name: 'Térreo', item: 'Ponto do teto' },
+          { code: 'house-point-unknown', name: 'Térreo' },
+          { code: 'house-floor-limit', name: 'Sótão' },
+        ],
+      },
+    },
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: true, status: 200, json: async () => report })),
+  );
+  render(<ConfigTransfer onImported={() => {}} />);
+  choose(screen.getByLabelText('Arquivo de configuração'), file('version: 17'));
+  expect(
+    await screen.findByText(/“Térreo” foi adicionado sem o ponto de acesso “Ponto do teto”/),
+  ).toBeTruthy();
+  expect(screen.getByText(/sem um ponto de acesso cujo registro não está/)).toBeTruthy();
+  expect(screen.getByText(/“Sótão” não foi adicionado: .* mais de 8 andares/)).toBeTruthy();
+  expect(screen.getByText(/A planta da casa desrespeita uma regra ou um limite/)).toBeTruthy();
+});
+
 it('sends keepPrivate only when user checks the option', async () => {
   const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => ({
     ok: true,

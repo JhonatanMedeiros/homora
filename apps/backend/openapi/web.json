@@ -15948,10 +15948,16 @@
                                       "monitor-missing",
                                       "source-reconnect",
                                       "possible-duplicate",
-                                      "network-profile-skipped"
+                                      "network-profile-skipped",
+                                      "house-point-skipped",
+                                      "house-point-unknown",
+                                      "house-floor-limit"
                                     ]
                                   },
                                   "name": {
+                                    "type": "string"
+                                  },
+                                  "item": {
                                     "type": "string"
                                   }
                                 },
@@ -16018,7 +16024,8 @@
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
                                   "runbook-reference-unresolved",
-                                  "inventory-invalid"
+                                  "inventory-invalid",
+                                  "inventory-house-invalid"
                                 ]
                               },
                               "severity": {
@@ -16341,10 +16348,16 @@
                                       "monitor-missing",
                                       "source-reconnect",
                                       "possible-duplicate",
-                                      "network-profile-skipped"
+                                      "network-profile-skipped",
+                                      "house-point-skipped",
+                                      "house-point-unknown",
+                                      "house-floor-limit"
                                     ]
                                   },
                                   "name": {
+                                    "type": "string"
+                                  },
+                                  "item": {
                                     "type": "string"
                                   }
                                 },
@@ -16411,7 +16424,8 @@
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
                                   "runbook-reference-unresolved",
-                                  "inventory-invalid"
+                                  "inventory-invalid",
+                                  "inventory-house-invalid"
                                 ]
                               },
                               "severity": {
@@ -18278,10 +18292,16 @@
                                       "monitor-missing",
                                       "source-reconnect",
                                       "possible-duplicate",
-                                      "network-profile-skipped"
+                                      "network-profile-skipped",
+                                      "house-point-skipped",
+                                      "house-point-unknown",
+                                      "house-floor-limit"
                                     ]
                                   },
                                   "name": {
+                                    "type": "string"
+                                  },
+                                  "item": {
                                     "type": "string"
                                   }
                                 },
@@ -18348,7 +18368,8 @@
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
                                   "runbook-reference-unresolved",
-                                  "inventory-invalid"
+                                  "inventory-invalid",
+                                  "inventory-house-invalid"
                                 ]
                               },
                               "severity": {
@@ -18725,10 +18746,16 @@
                                       "monitor-missing",
                                       "source-reconnect",
                                       "possible-duplicate",
-                                      "network-profile-skipped"
+                                      "network-profile-skipped",
+                                      "house-point-skipped",
+                                      "house-point-unknown",
+                                      "house-floor-limit"
                                     ]
                                   },
                                   "name": {
+                                    "type": "string"
+                                  },
+                                  "item": {
                                     "type": "string"
                                   }
                                 },
@@ -18795,7 +18822,8 @@
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
                                   "runbook-reference-unresolved",
-                                  "inventory-invalid"
+                                  "inventory-invalid",
+                                  "inventory-house-invalid"
                                 ]
                               },
                               "severity": {
@@ -19884,10 +19912,16 @@
                                       "monitor-missing",
                                       "source-reconnect",
                                       "possible-duplicate",
-                                      "network-profile-skipped"
+                                      "network-profile-skipped",
+                                      "house-point-skipped",
+                                      "house-point-unknown",
+                                      "house-floor-limit"
                                     ]
                                   },
                                   "name": {
+                                    "type": "string"
+                                  },
+                                  "item": {
                                     "type": "string"
                                   }
                                 },
@@ -19954,7 +19988,8 @@
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
                                   "runbook-reference-unresolved",
-                                  "inventory-invalid"
+                                  "inventory-invalid",
+                                  "inventory-house-invalid"
                                 ]
                               },
                               "severity": {
@@ -20615,10 +20650,16 @@
                                       "monitor-missing",
                                       "source-reconnect",
                                       "possible-duplicate",
-                                      "network-profile-skipped"
+                                      "network-profile-skipped",
+                                      "house-point-skipped",
+                                      "house-point-unknown",
+                                      "house-floor-limit"
                                     ]
                                   },
                                   "name": {
+                                    "type": "string"
+                                  },
+                                  "item": {
                                     "type": "string"
                                   }
                                 },
@@ -20685,7 +20726,8 @@
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
                                   "runbook-reference-unresolved",
-                                  "inventory-invalid"
+                                  "inventory-invalid",
+                                  "inventory-house-invalid"
                                 ]
                               },
                               "severity": {
@@ -69642,10 +69684,16 @@
                         "monitor-missing",
                         "source-reconnect",
                         "possible-duplicate",
-                        "network-profile-skipped"
+                        "network-profile-skipped",
+                        "house-point-skipped",
+                        "house-point-unknown",
+                        "house-floor-limit"
                       ]
                     },
                     "name": {
+                      "type": "string"
+                    },
+                    "item": {
                       "type": "string"
                     }
                   },
@@ -69712,7 +69760,8 @@
                     "runbook-conflict",
                     "runbook-monitor-unresolved",
                     "runbook-reference-unresolved",
-                    "inventory-invalid"
+                    "inventory-invalid",
+                    "inventory-house-invalid"
                   ]
                 },
                 "severity": {

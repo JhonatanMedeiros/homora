@@ -11,7 +11,7 @@
     },
     "network": {
       "lan": {
-        "ports": ["eth0"],
+        "device": "eth0",
         "protocol": "static"
       },
       "wan": {

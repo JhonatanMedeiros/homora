@@ -58,6 +58,8 @@ A second host-owned transport, narrower than the GET one.
    the list, names the missing step and is not counted among the reads that failed. `swconfig` switches need
    a LuCI method that runs a command and returns chip port numbers, so they get an explanation instead.
    `luci-rpc getNetworkDevices` was left out: it adds addresses and only unconfigured ports.
+   The permission is optional. `board.json` can also hold the factory Wi-Fi password
+   (`wlan.defaults.ssids`); Homora discards it, but the login with `getBoardJSON` can read it.
 
 ## Consequences
 
@@ -65,5 +67,6 @@ A service whose reads are POSTs still needs its own reviewed transport; this one
 cannot express anything else. The web API's collection counts became nullable; stored readings of
 earlier versions keep their numbers and no migration is needed. Someone with the Homora host and the
 stored password can do whatever the rpcd login allows, which is why the access list matters.
-Behavior on real routers, including the answer shapes read from the sources, remains unverified; the port
-read in particular has never been made against a running router, physical or virtual.
+Behavior on real routers, including the answer shapes read from the sources, remains unverified. The port
+read was made against a virtual x86 router with OpenWrt 25.12.7 on 2026-12-26; DSA switches, names printed on
+the box, SFP ports and hardware remain unverified.

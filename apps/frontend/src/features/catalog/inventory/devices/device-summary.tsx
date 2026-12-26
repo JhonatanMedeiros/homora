@@ -2,6 +2,7 @@ import { Alert, AlertDescription, AlertTitle } from '@homora/ui/alert';
 import { TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router';
 import type { NetworkDeviceDetail } from '@homora/contracts';
+import { CopyButton } from '@/components/copy-button';
 import { t } from '@/i18n';
 import { TOUCH_LINK } from '../link-class';
 import { assetPath } from '../paths';
@@ -85,6 +86,13 @@ export function ObservedAddresses({ device }: { device: NetworkDeviceDetail }) {
         {observed.map((item) => (
           <li key={`${item.network?.uid}-${item.address}`} className="break-words">
             <span className="font-mono">{item.address}</span>{' '}
+            <CopyButton
+              iconOnly
+              text={item.address}
+              label={t('inventory.copyValue', { label: item.address })}
+              doneLabel={t('inventory.copied')}
+              className="size-6 p-0"
+            />{' '}
             <span className="text-sm text-muted-foreground">
               {item.network?.name ?? t('netdev.noNetwork')}
             </span>

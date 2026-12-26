@@ -3,7 +3,7 @@
  * Nothing in the inventory changes with it.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, isNull } from 'drizzle-orm';
 import type { House, HouseFloor } from '@homora/contracts';
 import {
   inventoryAssets,
@@ -79,30 +79,60 @@ export const readHouse = (db: DatabaseSync): House => ({
   floors: readFloors(db),
 });
 
-const idsByUid = (
-  db: DatabaseSync,
-  table: typeof inventoryAssets | typeof inventoryLocations,
-): Map<string, { id: number; name: string }> =>
+const locationsByUid = (db: DatabaseSync) =>
   new Map(
     syncDatabase(db)
-      .select({ id: table.id, uid: table.uid, name: table.name })
-      .from(table)
+      .select({
+        id: inventoryLocations.id,
+        uid: inventoryLocations.uid,
+        name: inventoryLocations.name,
+      })
+      .from(inventoryLocations)
       .all()
       .map((row) => [row.uid, row]),
   );
 
+/** Every record by its uid, with what says whether it can be an access point. */
+export const recordsByUid = (db: DatabaseSync) =>
+  new Map(
+    syncDatabase(db)
+      .select({
+        id: inventoryAssets.id,
+        uid: inventoryAssets.uid,
+        kind: inventoryAssets.kind,
+        name: inventoryAssets.name,
+      })
+      .from(inventoryAssets)
+      .all()
+      .map((row) => [row.uid, row]),
+  );
+
+const roomKey = (floorUid: string, roomId: string) => `${floorUid}/${roomId}`;
+
+/** Rooms without a location: after a removal their name is the one that location had then. */
+const unlinkedRoomNames = (db: DatabaseSync) =>
+  new Map(
+    syncDatabase(db)
+      .select({ floor: floors.uid, room: rooms.roomId, name: rooms.name })
+      .from(rooms)
+      .innerJoin(floors, eq(floors.id, rooms.floorId))
+      .where(isNull(rooms.locationId))
+      .all()
+      .map((row) => [roomKey(row.floor, row.room), row.name]),
+  );
+
+type Known = {
+  locations: ReturnType<typeof locationsByUid>;
+  records: ReturnType<typeof recordsByUid>;
+  unlinked: ReturnType<typeof unlinkedRoomNames>;
+};
+
 /**
- * A location or record removed since the plan was opened is no reason to refuse it: the room keeps
- * its name without one, and the access point leaves the plan, as both do when the removal happens
- * after a save. A record that is not equipment is refused.
+ * A location or record removed since the plan was opened is no reason to refuse it: the room is
+ * left without the location, under the name kept at removal (an older copy may hold an earlier
+ * one), and the access point leaves the plan. A record that is not equipment is refused.
  */
-function writeFloor(
-  db: DatabaseSync,
-  floor: HouseFloor,
-  position: number,
-  locations: ReturnType<typeof idsByUid>,
-  equipment: ReadonlyMap<string, { id: number; kind: string }>,
-) {
+function writeFloor(db: DatabaseSync, floor: HouseFloor, position: number, known: Known) {
   const store = syncDatabase(db);
   const { id } = store
     .insert(floors)
@@ -110,14 +140,15 @@ function writeFloor(
     .returning({ id: floors.id })
     .get();
   for (const [index, room] of floor.rooms.entries()) {
-    const location = locations.get(room.locationUid ?? '');
+    const location = known.locations.get(room.locationUid ?? '');
+    const kept = room.locationUid ? known.unlinked.get(roomKey(floor.uid, room.id)) : undefined;
     store
       .insert(rooms)
       .values({
         floorId: id,
         roomId: room.id,
         locationId: location?.id ?? null,
-        name: location?.name ?? room.name,
+        name: location?.name ?? kept ?? room.name,
         x: room.x,
         y: room.y,
         width: room.width,
@@ -132,7 +163,7 @@ function writeFloor(
     store.insert(walls).values({ floorId: id, roomA, roomB, material: wall.material }).run();
   }
   for (const point of floor.accessPoints) {
-    const record = equipment.get(point.assetUid);
+    const record = known.records.get(point.assetUid);
     if (!record) continue;
     if (record.kind !== 'equipment') throw new InventoryError('inventory-invalid');
     store.insert(points).values({ floorId: id, assetId: record.id, x: point.x, y: point.y }).run();
@@ -143,18 +174,14 @@ function writeFloor(
 export function replaceFloors(db: DatabaseSync, next: readonly HouseFloor[], now = Date.now()) {
   const store = syncDatabase(db);
   const version = houseVersion(db) + 1;
+  const known = {
+    locations: locationsByUid(db),
+    records: recordsByUid(db),
+    unlinked: unlinkedRoomNames(db),
+  };
   // Rooms, walls and access points go with their floor.
   store.delete(floors).run();
-  const locations = idsByUid(db, inventoryLocations);
-  const equipment = new Map(
-    store
-      .select({ id: inventoryAssets.id, uid: inventoryAssets.uid, kind: inventoryAssets.kind })
-      .from(inventoryAssets)
-      .all()
-      .map((row) => [row.uid, row]),
-  );
-  for (const [position, floor] of next.entries())
-    writeFloor(db, floor, position, locations, equipment);
+  for (const [position, floor] of next.entries()) writeFloor(db, floor, position, known);
   store
     .insert(inventoryHouse)
     .values({ id: 1, version, updatedAt: now })

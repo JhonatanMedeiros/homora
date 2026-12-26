@@ -945,6 +945,10 @@ These steps are done by you, as administrator. Homora only uses the result.
    `"iwinfo": ["devices"]` and `"luci-rpc": ["getBoardJSON"]`; `info` under `system` stays. Add the file to
    `/etc/sysupgrade.conf`, or a firmware upgrade removes it.
 
+   **`getBoardJSON` is optional.** It only feeds the router ports list. It returns the whole `/etc/board.json`,
+   which on some devices also holds the factory Wi-Fi password. Homora discards it, but the login you create
+   can read it. Leave `getBoardJSON` out to keep it unreadable; everything else works without it.
+
 3. Create a login that has only that list. `uhttpd -m` prints the password hash. **Never leave the
    password option empty: rpcd then accepts any password.**
 
@@ -988,15 +992,20 @@ a session. Deleting or editing the connection in Homora also drops the session a
 If the access list refused every read and you then fix it and restart `rpcd`, Homora can take up to
 five minutes to read again: it remembers a call refused twice for that long.
 
-**What the virtual router showed:** every read above except `getBoardJSON`, added later, with the access list and login commands as
-written; the summary, clients, DHCPv4 and DHCPv6 leases and the screens; traffic recording equal to the
-router's counters; a self-signed certificate made with the command above accepted and the router's own
-one refused; each refused, missing, wrong-password and wrong-CA case reported as such.
+**What the virtual router showed:** on 2026-12-25, every read above except `getBoardJSON`, added later, with
+the access list and login commands as written; the summary, clients, DHCPv4 and DHCPv6 leases and the screens;
+traffic recording equal to the router's counters; a self-signed certificate made with the command above accepted
+and the router's own one refused; each refused, missing, wrong-password and wrong-CA case reported as such.
+
+On 2026-12-26 `getBoardJSON` and the router ports were read from a virtual x86/64 router with 25.12.7: the access
+list with and without `getBoardJSON`, ports with and without link and disabled, bridge VLANs and a router without
+`rpcd-mod-luci`. Its `board.json` declares only `eth0` and `eth1`; further ports were added to that file by hand,
+and their states came from the router.
 
 **Not verified, to be checked on hardware:** real radios and drivers (including ones that report no
-signal), 5 and 6 GHz, other architectures, the port list (whether names match the box, which drivers report speed,
-SFP ports, roles behind VLANs, and `getBoardJSON` itself, never read from a running router), VLAN, mesh and multi-link (MLO) interfaces,
-large routers and the load of one collection per minute.
+signal), 5 and 6 GHz, other architectures, the port list on a real box (DSA switches, whether names match the box,
+which drivers report speed, SFP ports) and on a `swconfig` switch, VLAN interfaces outside the port list, mesh and
+multi-link (MLO) interfaces, large routers and the load of one collection per minute.
 
 ## Home page widgets
 

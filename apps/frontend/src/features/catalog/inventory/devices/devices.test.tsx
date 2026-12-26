@@ -235,6 +235,21 @@ it('shows one device with its notes, what was last said and what disagrees', asy
   expect(screen.getByText(/That does not mean it is off/)).toBeTruthy();
 });
 
+it('copies an address only sources know from the device page, without the row menu', async () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  serve({
+    device: {
+      ...detail,
+      addresses: [{ address: '192.0.2.40', origin: 'observed', network: null }],
+    },
+  });
+  show(box.uid);
+  fireEvent.click(await screen.findByRole('button', { name: 'Copy 192.0.2.40' }));
+  expect(writeText).toHaveBeenCalledWith('192.0.2.40');
+  expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
+});
+
 it.each([
   ['a source and the indicator disagree', ['presence'] as const],
   ['the indicator has no current answer', [] as const],

@@ -124,7 +124,17 @@ export async function startSyntheticRouter(certificate: { key: string; cert: str
           eth1: { ...counters(data.rx, data.tx), type: 'Network device', carrier: true },
         };
       case 'luci-rpc getBoardJSON':
-        return { network: { wan: { device: 'eth1', protocol: 'dhcp', macaddr: mac(9) } } };
+        return {
+          network: { wan: { device: 'eth1', protocol: 'dhcp', macaddr: mac(9) } },
+          // Where a target keeps its factory Wi-Fi, which the login reads and nothing may keep.
+          wlan: {
+            defaults: {
+              ssids: {
+                '2g': { ssid: 'SYNTHETIC-factory-ssid', key: 'SYNTHETIC-factory-wifi-key' },
+              },
+            },
+          },
+        };
       case 'iwinfo devices':
         return { devices: ['phy0-ap0'] };
       case 'iwinfo info':

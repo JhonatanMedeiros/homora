@@ -148,8 +148,10 @@ reading**. **No link** does not mean the port is free: the cable may lead to a d
 come from the configuration in use, and a port whose role cannot be told for sure has neither, as on a router used as an
 access point. The list is ordered by name and does not show where each port is on the box. It needs no consent, because
 it says nothing about who is connected, and it is not stored. It needs one permission that access lists written for
-earlier versions do not have; see the [OpenWrt reference](../integrations.md#openwrt). Routers with a swconfig switch
-and Omada controllers show no ports. Nothing here has been checked against a router's hardware.
+earlier versions do not have. The permission is optional: what it reads can also hold the router's factory Wi-Fi
+password, which Homora discards but the login can read; see the [OpenWrt reference](../integrations.md#openwrt).
+Routers with a swconfig switch and Omada controllers show no ports. The list was checked against a virtual x86
+router, never against a router's hardware.
 
 **Wi-Fi.** **Network → Wi-Fi** (`/network/wifi`) shows, for each connection with collection on, its Wi-Fi clients, access
 points, weak signals and, for Omada, the controller's unresolved alerts of the last 24 hours. Each access point has its
@@ -238,7 +240,7 @@ square disconnected, a circle moved to another access point, a diamond a failure
 reading** means no source read that hour, **partial reading** that one did not read all of it, and **not loaded** that
 the hour is older than the list shown, so none of the three is a quiet hour. Select an hour to see only its entries;
 **Whole day** returns to all. Under **Incidents** and **Internet**, partial reading marks time Homora could not
-measure.
+measure. When the clocks go back and two hours show the same time, each one also shows its offset from UTC.
 
 With 7 or 30 days, **When it happened** shows how the entries spread over the period: red marks an incident, and shading
 marks time a source did not fully read. With a category or device filter, the bars count only what matches it, as the
@@ -419,7 +421,9 @@ this way.
 Files with an inventory use format version 13, 14 when it holds network devices, 15 when it holds manual
 [topology](#topology) links, 16 when a network device has a type you chose, or 17 when there is a
 [house plan](#house-plan); older releases refuse a version they do not know, and files without an inventory are
-unchanged. Floors in a file are added to the installation; a floor it already has is left as it is. The file carries the out-of-use periods of each record, so
+unchanged. Floors in a file are added to the installation; a floor it already has is left as it is. The import preview
+names any floor or access point that stays out, and a floor plan that breaks a rule of the plan is left out with a
+warning while the rest of the inventory is imported. The file carries the out-of-use periods of each record, so
 estimates stay the same after an import. It carries what you typed about network devices, and never what a source
 collected or your consent to collect. A record that is already here does not receive the network data in the file; the
 import preview names each one whose stored data differs, so you can add it by hand or import a copy.

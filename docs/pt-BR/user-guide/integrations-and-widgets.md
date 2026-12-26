@@ -47,7 +47,7 @@ Para preparar o roteador (passos seus, como administrador; a matriz de versões 
    }
    ```
 
-   `getBoardJSON` é nova e só alimenta a lista de [portas do roteador](inventory.md#dispositivos-de-rede): o Homora guarda apenas os nomes das portas. Uma lista de acesso escrita para uma versão anterior continua lendo o que lia, e o cartão das portas diz o que falta; para incluir, acrescente `"getBoardJSON"` à lista `luci-rpc` e rode `/etc/init.d/rpcd restart`.
+   `getBoardJSON` é nova, **opcional**, e só alimenta a lista de [portas do roteador](inventory.md#dispositivos-de-rede): o Homora guarda apenas os nomes das portas. Ela devolve o `/etc/board.json` inteiro, que em alguns equipamentos também contém a senha de Wi-Fi de fábrica: o Homora a descarta, mas o login que você criar consegue lê-la. Deixe `getBoardJSON` de fora para que ela não fique legível; o resto funciona sem a permissão. A lista de portas foi lida de um roteador x86 virtual com a 25.12.7 (2026-12-26); switches DSA, nomes iguais aos da caixa, SFP e hardware continuam não verificados. Uma lista de acesso escrita para uma versão anterior continua lendo o que lia, e o cartão das portas diz o que falta; para incluir, acrescente `"getBoardJSON"` à lista `luci-rpc` e rode `/etc/init.d/rpcd restart`.
 
 3. Crie um login que só tenha essa lista. `uhttpd -m` mostra o hash da senha. **Nunca deixe a opção de senha vazia: o rpcd passa a aceitar qualquer senha.**
 

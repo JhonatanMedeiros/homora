@@ -117,6 +117,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Whether closing the tab now would ask first. */
+const leaving = () => {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event.defaultPrevented;
+};
+
 describe('the signal view', () => {
   it('says it is an estimate, floor by floor, with the rooms in a table', async () => {
     serve();
@@ -312,6 +319,35 @@ describe('editing the plan', () => {
     expect(
       screen.getByRole('spinbutton', { name: 'From the left (m)' }).getAttribute('value'),
     ).toBe('24');
+  });
+
+  it.each([
+    ['a measure', 'spinbutton', 'Width (m)', '3'],
+    ['a floor name', 'textbox', 'Floor name', 'Basement'],
+  ])('keeps %s typed and not confirmed when the screen is left', async (_, role, label, typed) => {
+    serve();
+    const view = show();
+    await edit();
+    fireEvent.click(within(screen.getByRole('list', { name: 'Rooms' })).getByText('Study'));
+    expect(leaving()).toBe(false);
+    fireEvent.change(screen.getByRole(role, { name: label }), { target: { value: typed } });
+    // Closing the tab leaves the field as it is, so nothing has taken the value yet.
+    expect(leaving()).toBe(true);
+    // Going back in the history removes the screen without the field losing the focus first.
+    view.unmount();
+    expect(unsavedWork()?.warning()).toContain('unsaved changes');
+  });
+
+  it('asks nothing when what is in a field is what the plan already says', async () => {
+    serve();
+    const view = show();
+    await edit();
+    fireEvent.click(within(screen.getByRole('list', { name: 'Rooms' })).getByText('Study'));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Width (m)' }), {
+      target: { value: '4.0' },
+    });
+    view.unmount();
+    expect(unsavedWork()).toBeNull();
   });
 
   it('adds, renames, orders and removes floors, removal only once confirmed', async () => {

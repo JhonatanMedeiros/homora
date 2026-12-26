@@ -89,6 +89,11 @@ describe('openwrt router ports', () => {
     expect(parseSummary(summary)).toEqual(summary);
   });
 
+  it('keeps neither the factory Wi-Fi password nor its network name', async () => {
+    expect(JSON.stringify(board())).toContain('SYNTHETIC-factory-wifi-key');
+    expect(JSON.stringify(await summarize())).not.toMatch(/SYNTHETIC-factory/);
+  });
+
   it('gives a speed only with link, whatever the router still reports', async () => {
     const devices = status();
     devices.lan2!.speed = '1000F';

@@ -1,5 +1,6 @@
 /** The last 24 hours of the timeline, hour by hour: what happened and how much of it was read. */
 import type { NetworkEventEntry, NetworkEvents } from '@homora/contracts';
+import { dates, formatHours, type HourLabel } from '@/i18n';
 import { timeOf } from './entry-time';
 
 const HOUR = 3_600_000;
@@ -7,7 +8,7 @@ const HOURS = 24;
 
 export type Mark = 'joined' | 'left' | 'moved' | 'failed' | 'unmeasured';
 
-export type DayHour = {
+export type DayHour = HourLabel & {
   start: number;
   marks: { id: string; mark: Mark }[];
   /** `unloaded` is older than a shortened list, so nothing is known to be quiet about it. */
@@ -78,22 +79,31 @@ function readOf(data: NetworkEvents, incidentsOnly: boolean, from: number, until
   return shares.some(({ share, incomplete }) => share > 0 || incomplete) ? 'partial' : 'all';
 }
 
-/** Newest first, the hour under way included. */
+/**
+ * Where the hour under way started, in the zone dates are shown in. Counted back from the instant
+ * itself: setting the clock's minutes to zero picks the earlier of two hours that read alike.
+ */
+const hourStart = (at: number) => at - dates().parts(at).minute * 60_000 - (at % 60_000);
+
+/** Newest first, the hour under way included; each row is one real hour. */
 export function dayHours(data: NetworkEvents, incidentsOnly: boolean): DayHour[] {
-  const current = new Date(data.to);
-  current.setMinutes(0, 0, 0);
+  const current = hourStart(data.to);
+  const starts = Array.from({ length: HOURS }, (_, index) => current - index * HOUR);
+  const labels = formatHours(starts);
   const oldest = data.truncated
     ? Math.min(...data.entries.map((entry) => timeOf(entry)))
     : -Infinity;
-  return Array.from({ length: HOURS }, (_, index) => {
-    const start = current.getTime() - index * HOUR;
+  return starts.map((start, index): DayHour => {
     const until = Math.max(start + 1, Math.min(start + HOUR, data.to));
     const marks = data.entries.flatMap((entry) => {
       const at = timeOf(entry);
       const mark = markOf(entry);
       return mark && at >= start && at < start + HOUR ? [{ id: entry.id, mark }] : [];
     });
+    const { time, offset } = labels[index]!;
     return {
+      time,
+      offset,
       start,
       marks,
       read: until <= oldest ? 'unloaded' : readOf(data, incidentsOnly, start, until),

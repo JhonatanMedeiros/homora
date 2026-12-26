@@ -73,6 +73,9 @@ const file = async (app: InventoryApp) =>
   (await app.call('GET', '/api/config/export?format=json&inventory=true')).body;
 const apply = (app: InventoryApp, content: string) =>
   app.send<ImportResult>('POST', '/api/config/import/apply', { content });
+/** What the report says about floors; other notices are about records and places. */
+const floorNotices = (result: ImportResult) =>
+  result.plan.inventory!.notices.filter((entry) => entry.code !== 'reused');
 
 describe('the floor plan', () => {
   it('starts empty, keeps what was drawn and follows a location that is renamed', async () => {
@@ -160,6 +163,29 @@ describe('the floor plan', () => {
     const saved = await save(house.floors, after.version);
     expect(saved.statusCode).toBe(200);
     expect((saved.json() as House).floors[0]!.rooms[0]!.locationUid).toBeNull();
+  });
+
+  it('keeps the name a location had when it was removed, even against an older copy', async () => {
+    const { study, house } = await draw();
+    await lab.send('PUT', `/api/inventory/locations/${study.uid}`, {
+      version: study.version,
+      name: 'Office',
+      parentUid: null,
+    });
+    const removal = await lab.send<LocationRemoval>(
+      'GET',
+      `/api/inventory/locations/${study.uid}/removal`,
+    );
+    await lab.send('POST', `/api/inventory/locations/${study.uid}/delete`, {
+      fingerprint: removal.fingerprint,
+    });
+    const after = await read();
+    expect(after.floors[0]!.rooms[0]).toMatchObject({ locationUid: null, name: 'Office' });
+    // The removal is no edit of the plan: whoever is drawing still saves over the same version.
+    expect(after.version).toBe(house.version);
+    // This copy was opened before the location was renamed, and still says "Study".
+    const saved = (await save(house.floors, house.version)).json() as House;
+    expect(saved.floors[0]!.rooms[0]).toMatchObject({ locationUid: null, name: 'Office' });
   });
 
   it('keeps an archived access point in place without counting it, and drops a deleted one', async () => {
@@ -258,6 +284,106 @@ describe('the floor plan in a portable file', () => {
       expect(linked).toEqual({ n: 2 });
       await apply(target, content);
       expect(await read(target)).toEqual(held);
+    } finally {
+      await target.close();
+    }
+  });
+
+  it('says which access point a floor came without, and nothing of floors that did not', async () => {
+    const { point } = await draw();
+    const content = await file(lab);
+    const target = await inventoryApp();
+    try {
+      await apply(target, content);
+      const { version } = await read(target);
+      const mine = floor('own', {
+        name: 'Mine',
+        accessPoints: [{ assetUid: point.uid, x: 1, y: 1 }],
+      });
+      await target.send('PUT', URL, { version, floors: [mine] });
+      const result = await apply(target, content);
+      expect(floorNotices(result)).toEqual([
+        { code: 'house-point-skipped', name: 'Ground floor', item: 'Ceiling point' },
+      ]);
+      const held = await read(target);
+      expect(held.floors.map((item) => item.name)).toEqual(['Mine', 'Ground floor', 'Attic']);
+      expect(held.floors[1]!.rooms).toHaveLength(2);
+      expect(held.floors[1]!.accessPoints).toEqual([]);
+    } finally {
+      await target.close();
+    }
+  });
+
+  it('leaves out only the access point that is no equipment or has no record', async () => {
+    const part = await lab.asset('Spare disk', 'category-disk');
+    const { point } = await draw();
+    const edited = JSON.parse(await file(lab));
+    edited.inventory.house[0].accessPoints.push(
+      { assetUid: part.uid, x: 1, y: 1 },
+      { assetUid: 'nobody-has-this-one', x: 2, y: 2 },
+    );
+    const target = await inventoryApp();
+    try {
+      const result = await apply(target, JSON.stringify(edited));
+      expect(floorNotices(result)).toEqual([
+        { code: 'house-point-skipped', name: 'Ground floor', item: 'Spare disk' },
+        { code: 'house-point-unknown', name: 'Ground floor' },
+      ]);
+      const [ground] = (await read(target)).floors;
+      expect(ground!.rooms).toHaveLength(2);
+      expect(ground!.accessPoints.map((item) => item.assetUid)).toEqual([point.uid]);
+    } finally {
+      await target.close();
+    }
+  });
+
+  it('says that a floor over the limit did not come in, once, whatever else it has', async () => {
+    const { point } = await draw();
+    const content = await file(lab);
+    const target = await inventoryApp();
+    try {
+      await apply(target, content);
+      const { version } = await read(target);
+      const full = many(HOUSE_LIMITS.floors, (index) => floor(`own${index}`)) as HouseFloor[];
+      full[0]!.accessPoints = [{ assetUid: point.uid, x: 1, y: 1 }];
+      await target.send('PUT', URL, { version, floors: full });
+      const result = await apply(target, content);
+      expect(floorNotices(result)).toEqual([
+        { code: 'house-floor-limit', name: 'Ground floor' },
+        { code: 'house-floor-limit', name: 'Attic' },
+      ]);
+      expect((await read(target)).floors).toHaveLength(HOUSE_LIMITS.floors);
+    } finally {
+      await target.close();
+    }
+  });
+
+  it.each([
+    [
+      'too many floors',
+      (floors: HouseFloor[]) => [...floors, ...(many(7, (i) => floor(`n${i}`)) as HouseFloor[])],
+    ],
+    [
+      'overlapping rooms',
+      ([first]: HouseFloor[]) => [floor('o', { rooms: [room('a'), room('b')] }), first!],
+    ],
+    ['an access point twice', ([first]: HouseFloor[]) => [first!, { ...first!, uid: 'again' }]],
+    ['no list at all', () => 'PRIVATE-TEXT' as unknown as HouseFloor[]],
+  ])('leaves out a plan with %s and imports the rest', async (_, spoil) => {
+    await draw();
+    const edited = JSON.parse(await file(lab));
+    edited.inventory.house = spoil(edited.inventory.house);
+    const target = await inventoryApp();
+    try {
+      const result = await apply(target, JSON.stringify(edited));
+      // Nothing of the file is repeated back: only where the problem is and what it is.
+      expect(result.plan.issues).toEqual([
+        { path: 'inventory.house', code: 'inventory-house-invalid', severity: 'warning' },
+      ]);
+      expect(result.plan.inventory!.records.map((item) => item.name)).toContain('Ceiling point');
+      const held = target.sqlite.prepare('SELECT COUNT(*) AS n FROM inventory_assets').get();
+      expect(held).toEqual({ n: 1 });
+      expect((await read(target)).floors).toEqual([]);
     } finally {
       await target.close();
     }

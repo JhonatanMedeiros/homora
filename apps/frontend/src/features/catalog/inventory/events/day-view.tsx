@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import type { NetworkEvents } from '@homora/contracts';
 import { isIncidentCategory, type NetworkEventCategory } from '@homora/shared';
-import { formatTime, t } from '@/i18n';
+import { hourText, t } from '@/i18n';
 import { dayHours, entriesOfHour } from './day-hours';
 import { DayLine } from './day-line';
 
@@ -26,7 +26,7 @@ export function DayView({
       <div className="flex min-w-0 flex-col gap-3">
         {chosen ? (
           <p role="status" className="text-sm text-muted-foreground">
-            {t('netevents.day.showing', { time: formatTime(chosen.start) })}
+            {t('netevents.day.showing', { time: hourText(chosen) })}
           </p>
         ) : null}
         {children(chosen ? entriesOfHour(data, chosen.start) : data.entries)}
