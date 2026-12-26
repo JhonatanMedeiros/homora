@@ -449,6 +449,7 @@ export const en = {
   'activity.event.inventory-place': 'Rack placement changed',
   'activity.event.inventory-network': 'Address plan changed',
   'activity.event.inventory-energy': 'Energy inputs changed',
+  'activity.event.inventory-house': 'House plan changed',
   'activity.event.inventory-diagram': 'Diagram changed',
   'activity.event.inventory-import': 'Inventory imported',
   'activity.event.inventory-suggestion': 'Inventory suggestion reviewed',

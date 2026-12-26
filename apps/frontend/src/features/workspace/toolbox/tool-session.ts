@@ -1,4 +1,6 @@
 /** One tool's unsaved fields, kept in memory for the signed-in page only. */
+import { discardUnsavedWork } from '@/lib/unsaved-work';
+
 export type ToolDraft = {
   toolId: string;
   revision: number;
@@ -86,7 +88,9 @@ export function noteShellMounted(): () => void {
   const generation = ++shellGeneration;
   return () => {
     queueMicrotask(() => {
-      if (shellGeneration === generation) discardToolSession();
+      if (shellGeneration !== generation) return;
+      discardToolSession();
+      discardUnsavedWork();
     });
   };
 }

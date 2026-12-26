@@ -462,6 +462,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'activity.event.inventory-place': 'Posição no rack alterada',
   'activity.event.inventory-network': 'Plano de endereços alterado',
   'activity.event.inventory-energy': 'Dados de energia alterados',
+  'activity.event.inventory-house': 'Planta da casa alterada',
   'activity.event.inventory-diagram': 'Diagrama alterado',
   'activity.event.inventory-import': 'Inventário importado',
   'activity.event.inventory-suggestion': 'Sugestão de inventário revisada',

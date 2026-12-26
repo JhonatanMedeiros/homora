@@ -40,3 +40,5 @@ export * from './network-impact.js';
 export * from './network-topology.js';
 export * from './ip-address.js';
 export * from './energy.js';
+export * from './house.js';
+export * from './house-signal.js';

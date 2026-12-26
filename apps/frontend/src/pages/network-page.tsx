@@ -4,6 +4,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { PageHeader } from '@/components/page-header';
 import {
   DevicesView,
+  HouseView,
   NetworkEventsView,
   TopConsumers,
   TopologyView,
@@ -44,6 +45,7 @@ function View({ section, deviceUid, onOpenMap }: ViewProps) {
         <NetworkSources kind="controller" dense />
       </WifiView>
     );
+  if (section === 'house') return <HouseView />;
   if (section === 'events') return <NetworkEventsView />;
   return <NetworkOverview />;
 }

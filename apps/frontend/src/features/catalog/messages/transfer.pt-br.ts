@@ -330,7 +330,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Um procedimento vinculado não está aqui nem no arquivo.',
   'transfer.inventory.include': 'Incluir o inventário físico',
   'transfer.inventory.includeHint':
-    'Adiciona registros, históricos, locais, racks, endereços, dados de energia e diagramas. Contém números de série, etiquetas de patrimônio, fornecedores, preços, observações, locais e endereços de rede: compartilhe o arquivo com cuidado.',
+    'Adiciona registros, históricos, locais, racks, endereços, dados de energia, diagramas e a planta da casa. Contém o desenho da sua casa, números de série, etiquetas de patrimônio, fornecedores, preços, observações, locais e endereços de rede: compartilhe o arquivo com cuidado.',
   'transfer.inventory.size': 'Registros: {assets}. Diagramas: {diagrams}.',
   'transfer.inventory.tooLarge':
     'O inventário é grande demais para um arquivo portátil (registros: {assets}, diagramas: {diagrams}). Use um backup do banco de dados.',

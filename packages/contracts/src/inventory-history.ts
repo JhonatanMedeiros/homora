@@ -119,6 +119,8 @@ export const deletionImpactSchema = z.object({
   rack: z.string().nullable(),
   addresses: z.array(z.string()),
   diagrams: z.array(z.string()),
+  /** The floor of the house plan it stands on as an access point. */
+  floor: z.string().nullable(),
   energy: z.number(),
   /** Manual topology links that name it, ended ones included. */
   topologyLinks: z.number(),

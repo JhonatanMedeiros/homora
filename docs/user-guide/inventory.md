@@ -325,6 +325,39 @@ Read it with these limits in mind:
 - **Review** and conflict notes show disagreements. Homora keeps both sides and picks none.
 - Lines of an inventory [diagram](#diagrams) are only a drawing and do not appear here.
 
+## House plan
+
+**Network → House** draws your home floor by floor and estimates where Wi-Fi is likely to reach. It works with no
+integration.
+
+**Draw.** Choose **Add the first room**, then drag rooms, pull the round handle at the lower right corner of the selected
+room, or type its measures in the panel. With the keyboard, arrows move the selected item and **Shift** with arrows
+changes a room's size. Rooms may touch but not overlap; an overlap has to be fixed before saving. Where two rooms touch
+there is a wall: select it to change between **Masonry**, **Concrete** and **Open**. A room can name one of your
+[locations](#locations-and-racks), which you can also create from the panel. To place an access point, choose a registered
+piece of equipment and use **Place access point**; each stands on one floor.
+
+A right click, a long press or the context menu key on a room, wall, access point or empty spot offers the actions for
+it; all of them are also buttons or fields. On a touch screen a swipe scrolls the page, and an item follows your finger
+only once it is selected. **Floors** can be added, renamed, reordered and removed. Nothing is stored until you choose
+**Save**; leaving with unsaved changes asks first, and if somebody else saved meanwhile you are told and nothing of
+theirs is overwritten.
+
+**Signal.** The **Signal** view paints each room for 5 or 2.4 GHz as good (above -60 dBm), fair, or weak (-70 dBm or
+worse, also hatched) and lists the same figures by room in a table. **It is an estimate, not a measurement**: it uses
+distance, the walls you drew and an assumed access point power, and ignores furniture, people, doors, windows, antennas
+and neighbouring networks. A real house can differ a lot. **Each floor is estimated on its own; signal from another floor
+is not counted.** An access point that is not answering, archived, retired or in repair is not counted, and the screen
+says so. With individual collection on, the current reading of a registered wireless device whose record is at a room's
+location appears beside the estimate, as a measurement of that device. See
+[ADR 0083](../decisions/0083-house-plan-and-wifi-estimate.md) for the model and its sources.
+
+**What happens to records.** Removing a location leaves its room with the last name and no location. Archiving a record
+leaves its access point on the plan without counting it; deleting the record takes it off the plan.
+
+The plan says how your home is laid out. It is shown only in the signed-in web interface: never to agents, the public
+status page, TV mode, notifications or the phone and watch apps.
+
 ## Energy
 
 **Energy** estimates consumption from the watts and daily hours you enter, each applied from its date, and prices it with
@@ -375,8 +408,9 @@ own), and external sources have to be connected again. An inventory too large fo
 this way.
 
 Files with an inventory use format version 13, 14 when it holds network devices, 15 when it holds manual
-[topology](#topology) links, or 16 when a network device has a type you chose; older releases refuse a version they
-do not know, and files without an inventory are unchanged. The file carries the out-of-use periods of each record, so
+[topology](#topology) links, 16 when a network device has a type you chose, or 17 when there is a
+[house plan](#house-plan); older releases refuse a version they do not know, and files without an inventory are
+unchanged. Floors in a file are added to the installation; a floor it already has is left as it is. The file carries the out-of-use periods of each record, so
 estimates stay the same after an import. It carries what you typed about network devices, and never what a source
 collected or your consent to collect. A record that is already here does not receive the network data in the file; the
 import preview names each one whose stored data differs, so you can add it by hand or import a copy.

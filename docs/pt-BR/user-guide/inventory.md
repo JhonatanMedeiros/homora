@@ -339,6 +339,40 @@ Leia com estes limites em mente:
   escolhe nenhum.
 - Linhas de um [diagrama](#diagramas) do inventário são só um desenho e não aparecem aqui.
 
+## Planta da casa
+
+**Rede → Casa** desenha a sua casa, andar por andar, e estima onde o Wi-Fi tende a chegar. Funciona sem nenhuma
+integração.
+
+**Desenhar.** Escolha **Adicionar o primeiro cômodo** e então arraste os cômodos, puxe a alça redonda no canto inferior
+direito do cômodo selecionado ou digite as medidas no painel. No teclado, as setas movem o item selecionado e **Shift**
+com as setas muda o tamanho do cômodo. Cômodos podem se encostar, mas não se sobrepor; uma sobreposição precisa ser
+resolvida antes de salvar. Onde dois cômodos se encostam há uma parede: selecione-a para alternar entre **Alvenaria**,
+**Concreto** e **Aberto**. Um cômodo pode apontar para um dos seus [locais](#locais-e-racks), que também podem ser
+criados pelo painel. Para colocar um ponto de acesso, escolha um equipamento cadastrado e use **Colocar ponto de
+acesso**; cada um fica em um só andar.
+
+Botão direito, toque longo ou a tecla de menu sobre um cômodo, parede, ponto de acesso ou espaço vazio oferecem as ações
+daquele item; todas elas também existem como botões ou campos. Em tela de toque, deslizar rola a página, e um item só
+acompanha o dedo depois de selecionado. **Andares** podem ser adicionados, renomeados, reordenados e removidos. Nada é
+gravado antes de **Salvar**; sair com alterações não salvas pergunta antes, e se outra pessoa salvou nesse meio-tempo
+você é avisado e nada do que ela gravou é sobrescrito.
+
+**Sinal.** A visão **Ver sinal** pinta cada cômodo, em 5 ou 2,4 GHz, como bom (acima de -60 dBm), regular ou fraco
+(-70 dBm ou pior, também hachurado) e lista os mesmos números por cômodo em uma tabela. **É uma estimativa, não uma
+medição**: usa a distância, as paredes desenhadas e uma potência presumida do ponto de acesso, e ignora móveis, pessoas,
+portas, janelas, antenas e redes vizinhas. Uma casa de verdade pode diferir bastante. **Cada andar é estimado sozinho; o
+sinal de outro andar não entra na conta.** Um ponto de acesso sem resposta, arquivado, aposentado ou em reparo não é
+considerado, e a tela diz isso. Com a coleta individual ligada, a leitura atual de um dispositivo sem fio cadastrado,
+cujo registro está no local do cômodo, aparece ao lado da estimativa, como medição daquele dispositivo. Veja a
+[ADR 0083](../../decisions/0083-house-plan-and-wifi-estimate.md) (em inglês) para o modelo e as fontes.
+
+**O que acontece com os registros.** Remover um local deixa o cômodo com o último nome e sem local. Arquivar um registro
+mantém o ponto de acesso na planta sem contá-lo; excluir o registro o tira da planta.
+
+A planta diz como a sua casa é dividida. Ela só aparece na interface web com sessão iniciada: nunca para agentes, na
+página pública de status, no Modo TV, em notificações nem nos aplicativos de celular e relógio.
+
 ## Energia
 
 **Energia** estima o consumo a partir dos watts e horas por dia que você informa, cada um a partir da sua data, e calcula
@@ -391,8 +425,9 @@ importação, registros já presentes ficam como estão, monitores só são vinc
 grande demais para o limite de 1 MB não pode ser exportado assim.
 
 Arquivos com inventário usam a versão 13 do formato, 14 quando há dispositivos de rede, 15 quando há vínculos
-manuais de [topologia](#topologia) ou 16 quando um dispositivo de rede tem um tipo escolhido por você; versões
-anteriores recusam uma versão que não conhecem, e arquivos sem inventário não mudam. O arquivo leva os períodos fora de uso de cada
+manuais de [topologia](#topologia), 16 quando um dispositivo de rede tem um tipo escolhido por você ou 17 quando há uma
+[planta da casa](#planta-da-casa); versões anteriores recusam uma versão que não conhecem, e arquivos sem inventário não
+mudam. Os andares de um arquivo são acrescentados à instalação; um andar que ela já tem fica como está. O arquivo leva os períodos fora de uso de cada
 registro, então as estimativas continuam iguais após uma importação. Ele leva o que você digitou sobre os dispositivos
 de rede e nunca o que uma fonte coletou nem o seu consentimento para coletar. Um registro que já existe aqui não recebe
 os dados de rede do arquivo; a prévia da importação nomeia cada um cujos dados guardados são diferentes, para você

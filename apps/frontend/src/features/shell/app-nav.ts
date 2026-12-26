@@ -166,6 +166,7 @@ export const networkSections = [
   'traffic',
   'internet',
   'wifi',
+  'house',
   'events',
 ] as const;
 export type NetworkSection = (typeof networkSections)[number];

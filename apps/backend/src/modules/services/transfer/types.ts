@@ -23,7 +23,8 @@ export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode }
  * icons by content (`upload-sha256:`); version 13 adds the periods records were out of use
  * (`inventory.stoppages`); version 14 adds network device profiles (`inventory.devices`); version 15
  * adds manual topology links (`inventory.links`), where the internet enters among them; version 16
- * adds the type a person stated for a network device (`deviceType`).
+ * adds the type a person stated for a network device (`deviceType`); version 17 adds the floor plan
+ * of the house (`inventory.house`).
  * Older versions remain readable; version 1 groups go to the first page.
  */
 export const TRANSFER_VERSION = 9;
@@ -40,10 +41,12 @@ export const DEVICES_TRANSFER_VERSION = 14;
 export const TOPOLOGY_TRANSFER_VERSION = 15;
 /** Only a network device whose type somebody stated needs it. */
 export const DEVICE_TYPE_TRANSFER_VERSION = 16;
+/** Only an inventory with a floor plan of the house needs it. */
+export const HOUSE_TRANSFER_VERSION = 17;
 /** Only files whose cards show uploaded icons need it. */
 export const ICONS_TRANSFER_VERSION = 12;
 export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 ];
 export const MAX_GROUPS = 200;
 export const MAX_SERVICES = 1000;

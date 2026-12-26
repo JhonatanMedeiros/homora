@@ -2,9 +2,17 @@
  * The appearance and later migrations, for upgrade tests that rebuild an older schema by undoing
  * the newer ones: the tables to drop and how many rows of the migration journal go with them.
  */
-export const LATER_MIGRATIONS = 12;
-/** The stated type of a device. */
-export const UNDO_DEVICE_TYPE = `
+export const LATER_MIGRATIONS = 13;
+/** The floor plan of the house, children first. */
+export const UNDO_HOUSE = `
+  DROP TABLE inventory_house_walls;
+  DROP TABLE inventory_house_rooms;
+  DROP TABLE inventory_house_access_points;
+  DROP TABLE inventory_house_floors;
+  DROP TABLE inventory_house;
+`;
+/** The stated type of a device and everything added after it. */
+export const UNDO_DEVICE_TYPE = `${UNDO_HOUSE}
   ALTER TABLE inventory_devices DROP COLUMN device_type;
 `;
 /** The dates of links and hosting. */

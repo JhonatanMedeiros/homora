@@ -25,7 +25,9 @@ stretches no reading covers, are stored there too and served beside the monitor'
 are read through the monitoring module's interface
 ([ADR 0078](decisions/0078-network-events.md)). The network topology is assembled on each read from
 those records, the address plan and the service dependencies; `modules/inventory/topology` stores
-only the links a person adds ([ADR 0079](decisions/0079-network-topology.md)). The failure impact
+only the links a person adds ([ADR 0079](decisions/0079-network-topology.md)). The floor plan of a
+house lives in `modules/inventory/house`; its Wi-Fi estimate is a pure function in `@homora/shared`
+computed by the web ([ADR 0083](decisions/0083-house-plan-and-wifi-estimate.md)). The failure impact
 report is computed in `modules/inventory/impact` from incidents, held checks and the recorded
 relations, stores nothing and changes no monitoring state
 ([ADR 0080](decisions/0080-failure-impact.md)). Phone and watch

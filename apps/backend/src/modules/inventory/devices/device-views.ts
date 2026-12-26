@@ -262,6 +262,22 @@ function lastSeen(
   return seen;
 }
 
+/**
+ * The records nothing reaches now, by the rules the device list calls offline: whether an access
+ * point answers is the same question there and on the floor plan.
+ */
+export function offlineRecords(db: DatabaseSync, states: MonitorStates, now = Date.now()) {
+  const held = grouped(
+    readSightings(db, now, isNotNull(inventoryDeviceSightings.assetId)),
+    (item) => item.assetId!,
+  );
+  const monitorsOf = primaryMonitors(db, states);
+  const points = accessPointReports(db, now);
+  return (assetId: number) =>
+    deviceState(held.get(assetId) ?? [], monitorsOf.get(assetId), points.get(assetId) ?? [])
+      .state === 'offline';
+}
+
 /** The latest current reading that says how the device is connected; a cable and Wi-Fi may both. */
 function connectionNow(current: readonly HeldSighting[]): NetworkDevice['connection'] {
   const present = current.filter((item) => item.presence);

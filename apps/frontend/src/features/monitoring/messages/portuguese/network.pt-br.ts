@@ -11,6 +11,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'network.tab.traffic': 'Tráfego',
   'network.tab.internet': 'Internet',
   'network.tab.wifi': 'Wi-Fi',
+  'network.tab.house': 'Casa',
   'network.tab.events': 'Eventos',
   'network.hours.title': 'Internet nas últimas 24 h',
   'network.hours.ok': 'Todas as horas medidas responderam',

@@ -5,20 +5,18 @@
  */
 import { z } from 'zod';
 import { INVENTORY_LIMITS, TOPOLOGY_LIMITS, TOPOLOGY_MEDIA } from '@homora/shared';
-import { dateOnly, inventoryUid, longText, requiredName, shortText } from './inventory-common.js';
+import { dateOnly, inventoryUid, longText, shortText } from './inventory-common.js';
 import { deviceProfileInput } from './inventory-devices.js';
-import { diagramEdge, diagramNodeInput } from './inventory-diagrams.js';
 import { consumptionInput, readingInput, tariffInput } from './inventory-energy.js';
 import { maintenanceInput } from './inventory-history.js';
 import { addressInput, networkInput, subnetInput, vlanInput } from './inventory-ipam.js';
 import { locationInput, rackInput } from './inventory-places.js';
+import { diagramsSection, houseSection, list, monitorRef } from './inventory-transfer-drawings.js';
 import { assetInputSchema, categoryInput } from './inventory.js';
 
-const list = <T extends z.ZodType>(item: T, limit: number) => z.array(item).max(limit).default([]);
 /** A generous cap on rows that hang from records; the file size limit is what bounds them. */
 const HISTORY = 20_000;
 const label = z.string().max(INVENTORY_LIMITS.name);
-const monitorRef = z.strictObject({ name: z.string().max(200), url: z.string().nullable() });
 
 const asset = assetInputSchema.omit({ categoryUid: true, locationUid: true }).extend({
   uid: inventoryUid,
@@ -52,10 +50,6 @@ const stoppage = z.strictObject({
   stoppedOn: dateOnly,
   restoredOn: dateOnly.nullable(),
 });
-
-const node = diagramNodeInput
-  .omit({ monitorId: true })
-  .extend({ monitor: monitorRef.nullable().default(null) });
 
 export const inventorySectionSchema = z.strictObject({
   categories: list(
@@ -127,14 +121,8 @@ export const inventorySectionSchema = z.strictObject({
   tariffs: list(tariffInput, INVENTORY_LIMITS.energyEntries),
   consumption: list(consumptionInput.extend({ assetUid: inventoryUid }), HISTORY),
   readings: list(readingInput.extend({ assetUid: inventoryUid }), HISTORY),
-  diagrams: list(
-    z.strictObject({
-      uid: inventoryUid,
-      name: requiredName,
-      nodes: list(node, INVENTORY_LIMITS.diagramNodes),
-      edges: list(diagramEdge, INVENTORY_LIMITS.diagramEdges),
-    }),
-    INVENTORY_LIMITS.diagrams,
-  ),
+  diagrams: diagramsSection,
+  /** The floors of the house plan; rooms name locations and access points name records. */
+  house: houseSection,
 });
 export type InventorySection = z.output<typeof inventorySectionSchema>;

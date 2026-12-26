@@ -388,3 +388,41 @@ test('a copy holds no dropped traffic in its free pages, removed before or by th
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('backup keeps the house plan, which is a drawing and not collected data', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-house-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const db = new DatabaseSync(source, { enableForeignKeyConstraints: false });
+    const sql = await readFile('packages/db/migrations/0082_marvelous_raza.sql', 'utf8');
+    for (const statement of sql.split('--> statement-breakpoint')) db.exec(statement);
+    db.exec(`
+      INSERT INTO inventory_house (id, version, updated_at) VALUES (1, 3, 0);
+      INSERT INTO inventory_house_floors (id, uid, name, position) VALUES (1, 'f', 'Ground', 0);
+      INSERT INTO inventory_house_rooms
+        (floor_id, room_id, location_id, name, x, y, width, height, position)
+        VALUES (1, 'a', NULL, 'Study', 0, 0, 4, 3, 0);
+      INSERT INTO inventory_house_walls (floor_id, room_a, room_b, material)
+        VALUES (1, 'a', 'b', 'open');
+      INSERT INTO inventory_house_access_points (asset_id, floor_id, x, y) VALUES (7, 1, 1, 1.25);
+    `);
+    db.close();
+    const copied = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.equal(copied.status, 0, copied.stderr);
+    const copy = new DatabaseSync(target, { readOnly: true });
+    for (const table of [
+      'inventory_house',
+      'inventory_house_floors',
+      'inventory_house_rooms',
+      'inventory_house_walls',
+      'inventory_house_access_points',
+    ])
+      assert.equal(copy.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 1, table);
+    copy.close();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

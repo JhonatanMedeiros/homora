@@ -28,7 +28,7 @@ import { keepNameInDiagrams } from './diagrams/index.js';
 import { InventoryError } from './errors.js';
 import { restartComparisonFor } from './network-comparison.js';
 import { activeInstallation, closeInstallation } from './history/index.js';
-import { assetRow } from './lookups.js';
+import { assetRow, floorOfRecord } from './lookups.js';
 import { retirementPreview } from './history/index.js';
 
 const installs = inventoryInstallations;
@@ -66,6 +66,7 @@ export function deletionImpact(db: DatabaseSync, uid: string): DeletionImpact {
     rack: held.rack?.name ?? null,
     addresses: held.addresses,
     diagrams: diagrams.map((diagram) => diagram.name),
+    floor: floorOfRecord(db, row.id),
     topologyLinks: counted(
       store
         .select(n)

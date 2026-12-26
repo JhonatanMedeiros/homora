@@ -224,6 +224,7 @@ export const en = {
     'Monitor and source links removed: {count}. Services and probes are not touched.',
   'inventory.deletion.energy': 'Consumption entries and readings deleted: {count}.',
   'inventory.deletion.diagrams': 'Diagrams that will show it as missing: {names}.',
+  'inventory.deletion.floor': 'Comes off the house plan, floor {name}.',
   'inventory.deletion.topology': 'Topology links deleted, history included: {count}.',
   'inventory.deletion.labels': 'Printed labels for it stop working.',
   'inventory.view.racks': 'Racks',
@@ -241,6 +242,8 @@ export const en = {
   'inventory.places.holdsNothing': 'Nothing is inside it.',
   'inventory.places.movesUp': 'Moves to {parent}: {names}.',
   'inventory.places.movesOut': 'Left without a location or parent: {names}.',
+  'inventory.places.planRooms':
+    'Rooms of the house plan that keep their drawing and lose this location: {count}.',
   'inventory.racks.add': 'Add rack',
   'inventory.racks.height': 'Height in units (U)',
   'inventory.racks.unitRange': 'Enter a whole number of units from 1 to 100.',

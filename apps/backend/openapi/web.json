@@ -33681,6 +33681,614 @@
         }
       }
     },
+    "/api/inventory/house": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "floors": {
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "rooms": {
+                            "maxItems": 40,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                                },
+                                "locationUid": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 39,
+                                  "multipleOf": 0.5
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 39,
+                                  "multipleOf": 0.5
+                                },
+                                "width": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 40,
+                                  "multipleOf": 0.5
+                                },
+                                "height": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 40,
+                                  "multipleOf": 0.5
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "locationUid",
+                                "name",
+                                "x",
+                                "y",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "walls": {
+                            "maxItems": 200,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "a": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                                },
+                                "b": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                                },
+                                "material": {
+                                  "type": "string",
+                                  "enum": ["masonry", "concrete", "open"]
+                                }
+                              },
+                              "required": ["a", "b", "material"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "accessPoints": {
+                            "maxItems": 16,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "assetUid": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 40,
+                                  "multipleOf": 0.25
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 40,
+                                  "multipleOf": 0.25
+                                }
+                              },
+                              "required": ["assetUid", "x", "y"],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": ["uid", "name", "rooms", "walls", "accessPoints"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["version", "floors"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "floors": {
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "rooms": {
+                            "maxItems": 40,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                                },
+                                "locationUid": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 39,
+                                  "multipleOf": 0.5
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 39,
+                                  "multipleOf": 0.5
+                                },
+                                "width": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 40,
+                                  "multipleOf": 0.5
+                                },
+                                "height": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 40,
+                                  "multipleOf": 0.5
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "locationUid",
+                                "name",
+                                "x",
+                                "y",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "walls": {
+                            "maxItems": 200,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "a": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                                },
+                                "b": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                                },
+                                "material": {
+                                  "type": "string",
+                                  "enum": ["masonry", "concrete", "open"]
+                                }
+                              },
+                              "required": ["a", "b", "material"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "accessPoints": {
+                            "maxItems": 16,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "assetUid": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 40,
+                                  "multipleOf": 0.25
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 40,
+                                  "multipleOf": 0.25
+                                }
+                              },
+                              "required": ["assetUid", "x", "y"],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": ["uid", "name", "rooms", "walls", "accessPoints"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["version", "floors"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/house/context": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "equipment": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "icon": {
+                            "type": "string"
+                          },
+                          "deviceType": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "router",
+                                  "switch",
+                                  "access-point",
+                                  "server",
+                                  "mini-pc",
+                                  "nas",
+                                  "ups",
+                                  "desktop",
+                                  "laptop",
+                                  "phone",
+                                  "tablet",
+                                  "watch",
+                                  "tv",
+                                  "speaker",
+                                  "console",
+                                  "camera",
+                                  "doorbell",
+                                  "printer",
+                                  "plug",
+                                  "thermostat",
+                                  "vacuum"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "unavailable": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": ["archived", "retired", "repair", "offline"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["uid", "name", "icon", "deviceType", "unavailable"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "measured": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "locationUid": {
+                            "type": "string"
+                          },
+                          "deviceUid": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "signalDbm": {
+                            "type": "number"
+                          },
+                          "band": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": ["5", "6", "2.4"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "observedAt": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "locationUid",
+                          "deviceUid",
+                          "name",
+                          "signalDbm",
+                          "band",
+                          "observedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["equipment", "measured"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/inventory/import/preview": {
       "post": {
         "security": [
@@ -36034,6 +36642,9 @@
                         "type": "string"
                       }
                     },
+                    "floor": {
+                      "type": ["string", "null"]
+                    },
                     "energy": {
                       "type": "number"
                     },
@@ -36052,6 +36663,7 @@
                     "rack",
                     "addresses",
                     "diagrams",
+                    "floor",
                     "energy",
                     "topologyLinks"
                   ],
@@ -36622,11 +37234,16 @@
                     "parent": {
                       "type": ["string", "null"]
                     },
+                    "planRooms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
                     "fingerprint": {
                       "type": "string"
                     }
                   },
-                  "required": ["places", "assets", "racks", "parent", "fingerprint"],
+                  "required": ["places", "assets", "racks", "parent", "planRooms", "fingerprint"],
                   "additionalProperties": false
                 }
               }

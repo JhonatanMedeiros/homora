@@ -6,6 +6,7 @@ export { TopConsumers, TrafficView } from './traffic/index';
 export { NetworkEventsView } from './events/index';
 export { TopologyView } from './topology/index';
 export { WifiView } from './wifi/index';
+export { HouseView } from './house/index';
 export { Pager } from './pager';
 export * from './labels';
 export * from './screen';

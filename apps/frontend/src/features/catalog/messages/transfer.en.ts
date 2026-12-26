@@ -326,7 +326,7 @@ export const en = {
     'A linked runbook is neither here nor in the file.',
   'transfer.inventory.include': 'Include the physical inventory',
   'transfer.inventory.includeHint':
-    'Adds records, histories, places, racks, addresses, energy figures and diagrams. It contains serial numbers, asset tags, suppliers, prices, notes, locations and network addresses: share the file with care.',
+    'Adds records, histories, places, racks, addresses, energy figures, diagrams and the floor plan of the house. It contains the layout of your home, serial numbers, asset tags, suppliers, prices, notes, locations and network addresses: share the file with care.',
   'transfer.inventory.size': 'Records: {assets}. Diagrams: {diagrams}.',
   'transfer.inventory.tooLarge':
     'The inventory is too large for a portable file (records: {assets}, diagrams: {diagrams}). Use a database backup instead.',

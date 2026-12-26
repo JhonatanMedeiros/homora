@@ -10,6 +10,7 @@ export const en = {
   'network.tab.traffic': 'Traffic',
   'network.tab.internet': 'Internet',
   'network.tab.wifi': 'Wi-Fi',
+  'network.tab.house': 'House',
   'network.tab.events': 'Events',
   'network.hours.title': 'Internet in the last 24 h',
   'network.hours.ok': 'Every measured hour answered',

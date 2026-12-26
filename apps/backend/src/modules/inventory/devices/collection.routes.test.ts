@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import type { ResponseOf, networkWifiRoutes } from '@homora/contracts';
+import type { HouseContext, ResponseOf, networkWifiRoutes } from '@homora/contracts';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp } from '../../../app.js';
 import * as network from '../../../core/network/network-request.js';
@@ -343,4 +343,74 @@ it('counts everyone but says so when the unlinked readings kept are fewer', asyn
   expect(found.collection!.reading).toMatchObject({ connected: 620, gaps: ['waiting-limit'] });
   expect(found.collection!.reading!.accessPoints[0]!.clients['2.4']).toBe(620);
   expect(found.clients).toHaveLength(500);
+});
+
+it('shows a measured signal beside the floor plan and says when an access point stops answering', async () => {
+  const id = await lab.connect('Site A', SITE_A);
+  const read = await lab.collect(id);
+  const place = await lab.send<{ uid: string }>('POST', '/api/inventory/locations', {
+    name: 'Synthetic study',
+    parentUid: null,
+  });
+  const handset = await lab.send<{ uid: string }>('POST', '/api/inventory/network-devices', {
+    name: 'My phone',
+    categoryUid: 'category-network',
+  });
+  await lab.send(
+    'POST',
+    `/api/inventory/network-devices/${handset.uid}/sightings/${read.clients[0]!.id}/link`,
+  );
+  const ap = await lab.send<{ uid: string }>('POST', '/api/inventory/assets', {
+    name: 'Hall point',
+    categoryUid: 'category-network',
+  });
+  await lab.send('POST', '/api/inventory/topology/links', {
+    fromUid: ap.uid,
+    to: { type: 'access-point', connectionId: id, key: '00:00:5e:00:53:a1' },
+    label: '',
+  });
+  const context = () => lab.send<HouseContext>('GET', '/api/inventory/house/context');
+  const point = async () => (await context()).equipment.find((item) => item.uid === ap.uid);
+
+  // The record is at no location yet, so there is nowhere to show the measurement.
+  expect((await context()).measured).toEqual([]);
+  expect(await point()).toMatchObject({ unavailable: null, deviceType: 'access-point' });
+  lab.sqlite
+    .prepare(
+      'UPDATE inventory_assets SET location_id=(SELECT id FROM inventory_locations WHERE uid=?) WHERE uid=?',
+    )
+    .run(place.uid, handset.uid);
+  expect((await context()).measured).toEqual([
+    {
+      locationUid: place.uid,
+      deviceUid: handset.uid,
+      name: 'My phone',
+      signalDbm: -60,
+      band: '5',
+      observedAt: read.collection!.reading!.observedAt,
+    },
+  ]);
+
+  // Out of date, the same reading is no longer a measurement of anything now.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  later(60 * 60_000);
+  expect((await context()).measured).toEqual([]);
+  vi.useRealTimers();
+
+  const down = vi.mocked(network.getAuthorizedResponse).getMockImplementation()!;
+  vi.mocked(network.getAuthorizedResponse).mockImplementation(async (url, ...rest) => {
+    const response = await down(url, ...rest);
+    if (!String(url).includes('/devices')) return response;
+    return {
+      ...response,
+      body: response.body.replace(
+        `"status":1,"name":"Synthetic AP hall"`,
+        `"status":0,"name":"Synthetic AP hall"`,
+      ),
+    };
+  });
+  await lab.send('PUT', `/api/inventory/network-sources/${id}`, { individual: true });
+  await vi.waitFor(async () => expect(await point()).toMatchObject({ unavailable: 'offline' }), {
+    timeout: 4000,
+  });
 });

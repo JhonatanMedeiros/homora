@@ -4,6 +4,7 @@ import type { ImportContext } from '../transfer-context.js';
 import { finishAssets, writeAssets } from './transfer-write-assets.js';
 import { writeDevices } from './transfer-write-devices.js';
 import { writeDiagrams } from './transfer-write-diagrams.js';
+import { writeHouse } from './transfer-write-house.js';
 import { writeTopologyLinks } from './transfer-write-topology.js';
 import {
   writeEnergy,
@@ -60,4 +61,5 @@ export function writeSection(
   // After the archiving: a link in force never names an archived record.
   writeTopologyLinks(context, section);
   writeDiagrams(context, section, { copy, incoming });
+  writeHouse(context, section);
 }

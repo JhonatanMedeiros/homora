@@ -1,6 +1,12 @@
 export { registerDevices } from './register-devices.js';
 export { deviceProfile, writeProfile } from './device-writes.js';
-export { storedList, summarizeDevices, type DeviceSummaryRow } from './device-views.js';
+export {
+  offlineRecords,
+  storedList,
+  summarizeDevices,
+  type DeviceSummaryRow,
+} from './device-views.js';
+export { listWifi } from './wifi-views.js';
 export { listDeviceSources, type Collects } from './device-sources.js';
 export { collectionView } from './collection-report.js';
 export { deviceTypes } from './access-points.js';

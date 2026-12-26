@@ -50,6 +50,7 @@ const impact = {
   rack: null,
   addresses: [],
   diagrams: [],
+  floor: null,
   energy: 0,
   topologyLinks: 0,
 } satisfies DeletionImpact;

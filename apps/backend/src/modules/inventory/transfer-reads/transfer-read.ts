@@ -8,6 +8,7 @@ import { listCategories } from '../places/index.js';
 import { listLocations } from '../places/index.js';
 import { listRacks } from '../places/index.js';
 import { readDevices } from './transfer-read-devices.js';
+import { readFloors } from '../house/index.js';
 import { readDiagrams } from './transfer-read-diagrams.js';
 import { readTopologyLinks } from './transfer-read-topology.js';
 import { readRecords } from './transfer-read-records.js';
@@ -57,6 +58,7 @@ function readAssets(db: DatabaseSync): InventorySection['assets'] {
 }
 
 export function readInventory(db: DatabaseSync): InventorySection {
+  const house = readFloors(db);
   return {
     categories: listCategories(db).map(({ uid, key, name, kind, fields }) => ({
       uid,
@@ -82,5 +84,7 @@ export function readInventory(db: DatabaseSync): InventorySection {
     ...readTopologyLinks(db),
     ...readRecords(db),
     diagrams: readDiagrams(db),
+    // Left out without a plan, so such a file stays readable by earlier releases.
+    ...(house.length > 0 ? { house } : {}),
   };
 }
