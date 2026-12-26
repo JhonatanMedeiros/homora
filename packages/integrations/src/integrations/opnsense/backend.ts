@@ -13,9 +13,11 @@ import {
   parseArp,
   parseLeases,
   parseNdp,
+  parseOwnMacs,
   parseProductVersion,
   parseStates,
   parseStatistics,
+  parseStatisticsReading,
   parseUptime,
   preferAddress,
   type OpnSenseInterface,
@@ -89,11 +91,14 @@ function transportError(error: unknown): OpnSenseError {
   return new OpnSenseError('unavailable');
 }
 
-type Read<T> = { ok: true; value: T } | { ok: false; reason: 'denied' | 'absent' | 'failed' };
+type Read<T> =
+  | { ok: true; value: T }
+  | { ok: false; reason: 'auth' | 'denied' | 'absent' | 'failed' };
 
 function nothing(reads: Read<unknown>[]): OpnSenseError {
   const reasons = new Set(reads.flatMap((item) => (item.ok ? [] : [item.reason])));
   if (reasons.has('failed')) return new OpnSenseError('unavailable');
+  if (reasons.has('auth')) return new OpnSenseError('auth');
   return new OpnSenseError(reasons.has('denied') ? 'refused' : 'unsupported');
 }
 
@@ -166,7 +171,7 @@ export function createOpnSenseAdapter(
       throw transportError(error);
     }
     if (response.status === 401) {
-      if (optional) return { ok: false, reason: 'denied' };
+      if (optional) return { ok: false, reason: 'auth' };
       throw new OpnSenseError('auth');
     }
     if (response.status === 429) throw new OpnSenseError('rate-limited');
@@ -192,7 +197,13 @@ export function createOpnSenseAdapter(
     );
     const uptime = await read(config, OPNSENSE_PATHS.time, parseUptime, SMALL, false);
     const states = await read(config, OPNSENSE_PATHS.states, parseStates, SMALL, false);
-    const interfaces = await read(config, OPNSENSE_PATHS.statistics, parseStatistics, LARGE, false);
+    const interfaces = await read(
+      config,
+      OPNSENSE_PATHS.statistics,
+      parseStatisticsReading,
+      LARGE,
+      false,
+    );
     const useful =
       (version.ok && version.value !== null) ||
       (states.ok && states.value !== null) ||
@@ -208,7 +219,8 @@ export function createOpnSenseAdapter(
       version: version.ok ? version.value : null,
       uptimeSeconds: uptime.ok ? uptime.value : null,
       states: states.ok ? states.value : null,
-      interfaces: interfaces.ok ? interfaces.value : null,
+      interfaces: interfaces.ok ? interfaces.value.interfaces : null,
+      interfacesTruncated: interfaces.ok ? interfaces.value.truncated : false,
       notRead,
     };
   }
@@ -237,8 +249,11 @@ export function createOpnSenseAdapter(
     const config = validate(input);
     const leases = options.leases === true;
     const gaps = new Set<NetworkReadingGap>(['presence-unknown']);
-    const arp = await read(config, OPNSENSE_PATHS.arp, parseArp, LARGE, false);
-    const ndp = await read(config, OPNSENSE_PATHS.ndp, parseNdp, LARGE, false);
+    const arp = await read(config, OPNSENSE_PATHS.arp, parseArp, LARGE, true);
+    const ndp = await read(config, OPNSENSE_PATHS.ndp, parseNdp, LARGE, true);
+    // A transient error on either neighbor table fails the whole minute so sightings are not split.
+    if ((!arp.ok && arp.reason === 'failed') || (!ndp.ok && ndp.reason === 'failed'))
+      throw new OpnSenseError('unavailable');
     const v4 = leases ? await read(config, OPNSENSE_PATHS.leases4, parseLeases, LARGE, true) : null;
     const v6 = leases ? await read(config, OPNSENSE_PATHS.leases6, parseLeases, LARGE, true) : null;
     const leaseOk = (v4?.ok ?? false) || (v6?.ok ?? false);
@@ -246,10 +261,19 @@ export function createOpnSenseAdapter(
       throw nothing([arp, ndp, ...(v4 ? [v4] : []), ...(v6 ? [v6] : [])]);
     if (!arp.ok || !ndp.ok) gaps.add('unreadable-items');
     if (leases && (!v4?.ok || !v6?.ok)) gaps.add('leases-unavailable');
+    let ownMacs = new Set<string>();
+    try {
+      const stats = await read(config, OPNSENSE_PATHS.statistics, parseOwnMacs, LARGE, true);
+      if (stats.ok) ownMacs = stats.value;
+    } catch {
+      // Keep every neighbor when interface statistics cannot be read.
+    }
     const truncated = { on: false };
     const clients = new Map<string, Draft>();
-    for (const neighbor of [...(arp.ok ? arp.value : []), ...(ndp.ok ? ndp.value : [])])
+    for (const neighbor of [...(arp.ok ? arp.value : []), ...(ndp.ok ? ndp.value : [])]) {
+      if (ownMacs.has(neighbor.mac)) continue;
       remember(clients, neighbor.mac, { id: neighbor.mac, ...neighbor }, truncated);
+    }
     for (const lease of [...(v4?.ok ? v4.value : []), ...(v6?.ok ? v6.value : [])]) {
       const id = lease.mac ?? (lease.duid ? `duid:${lease.duid}` : null);
       if (id) remember(clients, id, { ...lease, id }, truncated);

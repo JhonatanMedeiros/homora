@@ -4,7 +4,13 @@ export const en = {
   'opnsense.states': 'Firewall states in use / limit',
   'opnsense.receivedSent': 'received / sent since start',
   'opnsense.moreInterfaces': 'Other interfaces',
+  'opnsense.interfacesTruncated': 'Interface limit',
+  'opnsense.interfacesTruncatedValue': 'List cut at 64 interfaces',
   'opnsense.notRead': 'Not read (refused or missing)',
+  'opnsense.notRead.version': 'version',
+  'opnsense.notRead.uptime': 'uptime',
+  'opnsense.notRead.states': 'states',
+  'opnsense.notRead.interfaces': 'interfaces',
   'integration.opnsense.url.help':
     'The HTTPS address of the firewall, without a path. The name must appear in its certificate. Attach the CA that signed it below, or the certificate itself when it is self-signed.',
   'integration.opnsense.tokenId.label': 'API key',

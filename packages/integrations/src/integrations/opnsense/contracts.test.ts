@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../../../test-support/integration-test-support.js';
 import {
+  MAX_INTERFACES,
   parseArp,
   parseLeases,
   parseNdp,
   parseProductVersion,
   parseStates,
   parseStatistics,
+  parseSummary,
   parseUptime,
 } from './contracts.js';
 import { opnsenseDefinition } from './definition.js';
@@ -204,6 +206,138 @@ describe('OPNsense interface statistics', () => {
     ]);
     expect(JSON.stringify(parsed)).not.toContain('must-not-be-kept');
     expect(JSON.stringify(parsed)).not.toContain('synthetic-expired');
+  });
+
+  it('counts devices after filtering <Link#N> and truncates past MAX_INTERFACES without dropping summary fields', () => {
+    const statistics: Record<string, unknown> = {};
+    for (let i = 0; i < 33; i += 1) {
+      const dev = `vlan${String(i).padStart(2, '0')}`;
+      statistics[`[VLAN ${i}] (${dev}) / 02:00:5e:00:53:${i.toString(16).padStart(2, '0')}`] = {
+        name: dev,
+        network: `<Link#${i + 1}>`,
+        'received-bytes': 10,
+        'sent-bytes': 20,
+      };
+      for (const net of ['192.0.2.0/24', '2001:db8::/64', 'fe80::/64']) {
+        statistics[`[VLAN ${i}] (${dev}) / ${net}`] = {
+          name: dev,
+          network: net,
+          'received-bytes': 1,
+          'sent-bytes': 2,
+        };
+      }
+    }
+    expect(Object.keys(statistics)).toHaveLength(132);
+    expect(parseStatistics({ statistics })).toHaveLength(33);
+
+    const many: Record<string, unknown> = {};
+    for (let i = 0; i < MAX_INTERFACES + 3; i += 1) {
+      const dev = `vlan${String(i).padStart(2, '0')}`;
+      many[`[V${i}] (${dev}) / 02:00:5e:00:53:01`] = {
+        name: dev,
+        network: `<Link#${i + 1}>`,
+        'received-bytes': 1,
+        'sent-bytes': 2,
+      };
+    }
+    const parsed = parseStatistics({ statistics: many });
+    expect(parsed).toHaveLength(MAX_INTERFACES);
+
+    const oversized = Array.from({ length: MAX_INTERFACES + 2 }, (_, i) => ({
+      name: `V${i}`,
+      device: `vlan${i}`,
+      rxBytes: 1,
+      txBytes: 2,
+    }));
+    const summaryData = parseSummary({
+      version: 'OPNsense 26.7.11-amd64',
+      uptimeSeconds: 120,
+      states: { current: 5, limit: 100 },
+      interfaces: oversized,
+      notRead: [],
+    });
+    expect(summaryData).not.toBeNull();
+    expect(summaryData?.version).toBe('OPNsense 26.7.11-amd64');
+    expect(summaryData?.uptimeSeconds).toBe(120);
+    expect(summaryData?.states).toEqual({ current: 5, limit: 100 });
+    expect(summaryData?.interfaces).toHaveLength(MAX_INTERFACES);
+    expect(summaryData?.interfacesTruncated).toBe(true);
+  });
+
+  it('accepts Unicode interface descriptions up to 64 chars and rejects control chars, IPs and MACs', () => {
+    const long64 = 'É'.repeat(64);
+    const parsed = parseStatistics({
+      statistics: {
+        '[Escritório Principal] (igc0) / 02:00:5e:00:53:01': {
+          name: 'igc0',
+          network: '<Link#1>',
+          'received-bytes': 1,
+          'sent-bytes': 2,
+        },
+        [`[${long64}] (igc1) / 02:00:5e:00:53:02`]: {
+          name: 'igc1',
+          network: '<Link#2>',
+          'received-bytes': 1,
+          'sent-bytes': 2,
+        },
+        [`[${long64}x] (igc2) / 02:00:5e:00:53:03`]: {
+          name: 'igc2',
+          network: '<Link#3>',
+          'received-bytes': 1,
+          'sent-bytes': 2,
+        },
+        '[192.0.2.10] (igc3) / 02:00:5e:00:53:04': {
+          name: 'igc3',
+          network: '<Link#4>',
+          'received-bytes': 1,
+          'sent-bytes': 2,
+        },
+        '[2001:db8::1] (igc4) / 02:00:5e:00:53:05': {
+          name: 'igc4',
+          network: '<Link#5>',
+          'received-bytes': 1,
+          'sent-bytes': 2,
+        },
+        '[02:00:5e:00:53:06] (igc5) / 02:00:5e:00:53:06': {
+          name: 'igc5',
+          network: '<Link#6>',
+          'received-bytes': 1,
+          'sent-bytes': 2,
+        },
+        '[Rede\u0007Local] (igc6) / 02:00:5e:00:53:07': {
+          name: 'igc6',
+          network: '<Link#7>',
+          'received-bytes': 1,
+          'sent-bytes': 2,
+        },
+      },
+    });
+    expect(parsed.map((item) => [item.device, item.name])).toEqual([
+      ['igc0', 'Escritório Principal'],
+      ['igc1', long64],
+      ['igc2', 'igc2'],
+      ['igc3', 'igc3'],
+      ['igc4', 'igc4'],
+      ['igc5', 'igc5'],
+      ['igc6', 'igc6'],
+    ]);
+    const validSummary = parseSummary({
+      version: null,
+      uptimeSeconds: 1,
+      states: null,
+      interfaces: [{ name: long64, device: 'igc1', rxBytes: 1, txBytes: 2 }],
+      notRead: [],
+    });
+    expect(validSummary?.interfaces?.[0]?.name).toBe(long64);
+    expect(
+      parseSummary({
+        version: null,
+        uptimeSeconds: 1,
+        states: null,
+        interfaces: [{ name: '2001:db8::1', device: 'igc1', rxBytes: 1, txBytes: 2 }],
+        notRead: [],
+      }),
+    ).toBeNull();
   });
 });
 

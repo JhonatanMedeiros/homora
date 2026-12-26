@@ -159,6 +159,7 @@ it('collects neighbors only after consent, and a neighbor is not presence', asyn
   expect(lab.paths()).toEqual([
     '/api/diagnostics/interface/get_arp',
     '/api/diagnostics/interface/get_ndp',
+    '/api/diagnostics/interface/get_interface_statistics',
   ]);
   expect(found.collection).toMatchObject({
     failure: null,
@@ -205,6 +206,7 @@ it('reads Kea leases only when the field is on, and a refused lease read keeps t
     '/api/diagnostics/interface/get_ndp',
     '/api/kea/leases4/search',
     '/api/kea/leases6/search',
+    '/api/diagnostics/interface/get_interface_statistics',
   ]);
   expect(found.collection).toMatchObject({
     reading: { connected: null, wired: null, wireless: null, gaps: ['presence-unknown'] },
@@ -234,6 +236,7 @@ it('reads Kea leases only when the field is on, and a refused lease read keeps t
     '/api/diagnostics/interface/get_ndp',
     '/api/kea/leases4/search',
     '/api/kea/leases6/search',
+    '/api/diagnostics/interface/get_interface_statistics',
   ]);
   expect(refused.collection).toMatchObject({
     failure: null,

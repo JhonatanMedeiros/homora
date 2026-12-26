@@ -6,7 +6,13 @@ export const ptBR: Record<keyof typeof en, string> = {
   'opnsense.states': 'Estados do firewall em uso / limite',
   'opnsense.receivedSent': 'recebido / enviado desde o início',
   'opnsense.moreInterfaces': 'Outras interfaces',
+  'opnsense.interfacesTruncated': 'Limite de interfaces',
+  'opnsense.interfacesTruncatedValue': 'Lista cortada em 64 interfaces',
   'opnsense.notRead': 'Não lido (recusado ou ausente)',
+  'opnsense.notRead.version': 'versão',
+  'opnsense.notRead.uptime': 'tempo ligado',
+  'opnsense.notRead.states': 'estados',
+  'opnsense.notRead.interfaces': 'interfaces',
   'integration.opnsense.url.help':
     'O endereço HTTPS do firewall, sem caminho. O nome precisa constar no certificado. Anexe abaixo a CA que o assinou, ou o próprio certificado quando ele for autoassinado.',
   'integration.opnsense.tokenId.label': 'Chave de API',

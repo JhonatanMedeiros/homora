@@ -38,8 +38,16 @@ export function createOpnSensePresentation(t: (key: string) => string, format: N
           label: t('opnsense.moreInterfaces'),
           value: String(data.interfaces.length - SHOWN),
         });
+      if (data.interfacesTruncated)
+        stats.push({
+          label: t('opnsense.interfacesTruncated'),
+          value: t('opnsense.interfacesTruncatedValue'),
+        });
       if (data.notRead.length > 0)
-        stats.push({ label: t('opnsense.notRead'), value: data.notRead.join(', ') });
+        stats.push({
+          label: t('opnsense.notRead'),
+          value: data.notRead.map((item) => t(`opnsense.notRead.${item}`)).join(', '),
+        });
       return stats;
     },
   });

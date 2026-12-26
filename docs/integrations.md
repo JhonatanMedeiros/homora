@@ -1336,7 +1336,10 @@ interface to another.
 
 A neighbor is not presence. Clients are stored the way an OpenWrt lease with no station is stored:
 not online, and the wired and wireless counts stay unknown rather than zero. An expired ARP row is
-skipped. The vendor name is not kept.
+skipped; when ARP expires while NDP is still active, the observed address changes from IPv4 to IPv6
+and starts a new sighting interval. The firewall's own interface MACs (from `get_interface_statistics`)
+are excluded from neighbors when that read succeeds, while static ARP entries for other devices are
+kept. The vendor name is not kept.
 
 **Privileges on 26.7.11.** **All pages** (`page-all`, pattern `*`, in
 `src/opnsense/mvc/app/models/OPNsense/Core/ACL/ACL.xml`) is not required for any read below.

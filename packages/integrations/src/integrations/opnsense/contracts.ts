@@ -6,7 +6,6 @@
  * out. Addresses that only identify a row are never copied.
  */
 export const MAX_INTERFACES = 64;
-export const MAX_STATISTICS = 128;
 export const MAX_NEIGHBORS = 2000;
 export const MAX_LEASES = 2000;
 export const MAX_CLIENTS = 1000;
@@ -42,11 +41,24 @@ const natural = (value: unknown): number | null => {
 
 const DEVICE = /^[A-Za-z][A-Za-z0-9_.-]{0,14}$/;
 const MAC = /^[0-9a-f]{2}(?::[0-9a-f]{2}){5}$/i;
+const MAC_ANY = /^[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}$/i;
 const IPV4 = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
 const IPV6 = /^[0-9a-f:]{2,45}$/i;
-const LABEL = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$/;
 const PRODUCT = /^OPNsense [0-9][0-9A-Za-z._-]{0,40}$/;
 const DUID = /^[0-9a-f]{2}(?::[0-9a-f]{2}){3,31}$/i;
+
+const isAddressLike = (value: string) => {
+  const base = value.split('%')[0] ?? value;
+  return IPV4.test(value) || MAC_ANY.test(value) || (base.includes(':') && IPV6.test(base));
+};
+
+/** Unicode description without control characters, up to 64 chars, never an IP or MAC. */
+const interfaceLabel = (value: unknown): string | null => {
+  if (typeof value !== 'string' || /\p{Cc}/u.test(value)) return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 64 || isAddressLike(trimmed)) return null;
+  return trimmed;
+};
 
 /** A FreeBSD interface name. An address is never one, even when it looks short enough. */
 export const deviceName = (value: unknown): string | null => {
@@ -124,20 +136,24 @@ const LINK_NETWORK = /^<Link#\d+>$/;
 /** Loopback and packet filters. A tunnel or a NIC without a MAC is not one of these. */
 const HIDDEN_DEVICE = /^(?:lo|enc|pflog|pfsync)/;
 
+export type OpnSenseStatisticsReading = {
+  interfaces: OpnSenseInterface[];
+  truncated: boolean;
+};
+
 /**
  * One row per device that has a link row. On FreeBSD 15.1 the address rows are
  * per-address counters, smaller than the link row, and must not be added. The link row
  * is the one whose `network` is `<Link#N>`, which matches `netstat -ibn`. It may repeat
  * the device name where a MAC would be, as PPPoE and WireGuard do. `lo*`, `enc*`,
  * `pflog*` and `pfsync*` are skipped by device name. The address stays in the key and
- * in `address`, and neither is copied.
+ * in `address`, and neither is copied. Devices are counted after filtering `<Link#N>`
+ * and cut at `MAX_INTERFACES`, while the 1 MiB body cap bounds the raw response.
  */
-export function parseStatistics(data: unknown): OpnSenseInterface[] {
+export function parseStatisticsReading(data: unknown): OpnSenseStatisticsReading {
   const statistics = record(record(data).statistics);
-  const entries = Object.entries(statistics);
-  if (entries.length > MAX_STATISTICS) throw new OpnSenseInvalid();
   const devices = new Map<string, OpnSenseInterface>();
-  for (const [key, node] of entries) {
+  for (const [key, node] of Object.entries(statistics)) {
     const body =
       node && typeof node === 'object' && !Array.isArray(node)
         ? (node as Record<string, unknown>)
@@ -155,14 +171,34 @@ export function parseStatistics(data: unknown): OpnSenseInterface[] {
     )
       continue;
     if (devices.has(device)) continue;
-    const label = described.exec(key)?.[1];
-    const name =
-      label && label !== device && LABEL.test(label) && !IPV4.test(label) && !MAC.test(label)
-        ? label
-        : device;
+    const label = interfaceLabel(described.exec(key)?.[1]);
+    const name = label && label !== device ? label : device;
     devices.set(device, { name, device, rxBytes, txBytes });
   }
-  return [...devices.values()].sort((a, b) => a.device.localeCompare(b.device));
+  const sorted = [...devices.values()].sort((a, b) => a.device.localeCompare(b.device));
+  const truncated = sorted.length > MAX_INTERFACES;
+  return { interfaces: sorted.slice(0, MAX_INTERFACES), truncated };
+}
+
+export function parseStatistics(data: unknown): OpnSenseInterface[] {
+  return parseStatisticsReading(data).interfaces;
+}
+
+/** MAC addresses of the firewall's own interfaces from `get_interface_statistics`. */
+export function parseOwnMacs(data: unknown): Set<string> {
+  const statistics = record(record(data).statistics);
+  const macs = new Set<string>();
+  for (const node of Object.values(statistics)) {
+    const body =
+      node && typeof node === 'object' && !Array.isArray(node)
+        ? (node as Record<string, unknown>)
+        : null;
+    const network = typeof body?.network === 'string' ? body.network.trim() : '';
+    if (!LINK_NETWORK.test(network)) continue;
+    const mac = hardwareAddress(body?.address);
+    if (mac) macs.add(mac);
+  }
+  return macs;
 }
 
 export type OpnSenseNeighbor = {
@@ -236,6 +272,8 @@ export type OpnSenseSummary = {
   uptimeSeconds: number | null;
   states: FirewallStates | null;
   interfaces: OpnSenseInterface[] | null;
+  /** True when the firewall reported more interfaces than `MAX_INTERFACES`. */
+  interfacesTruncated?: boolean;
   /** Which of the summary reads failed, as fixed tokens. */
   notRead: readonly string[];
 };
@@ -250,11 +288,16 @@ export function parseSummary(value: unknown): OpnSenseSummary | null {
     const states = data.states;
     const notRead = data.notRead;
     if (!Array.isArray(notRead) || notRead.length > READS.size) throw new OpnSenseInvalid();
+    if (data.interfacesTruncated !== undefined && typeof data.interfacesTruncated !== 'boolean')
+      throw new OpnSenseInvalid();
+    const storedInterfaces = interfaces === null ? null : parseStoredInterfaces(interfaces);
     return {
       version: data.version === null ? null : parseProductText(data.version),
       uptimeSeconds: data.uptimeSeconds === null ? null : requiredNatural(data.uptimeSeconds),
       states: states === null ? null : parseStoredStates(states),
-      interfaces: interfaces === null ? null : parseStoredInterfaces(interfaces),
+      interfaces: storedInterfaces ? storedInterfaces.interfaces : null,
+      interfacesTruncated:
+        (storedInterfaces?.truncated ?? false) || data.interfacesTruncated === true,
       notRead: notRead.map((item) => {
         if (typeof item !== 'string' || !READS.has(item)) throw new OpnSenseInvalid();
         return item;
@@ -285,25 +328,19 @@ function parseStoredStates(value: unknown): FirewallStates {
   return { current, limit };
 }
 
-function parseStoredInterfaces(value: unknown): OpnSenseInterface[] {
-  if (!Array.isArray(value) || value.length > MAX_INTERFACES) throw new OpnSenseInvalid();
-  return value.map((item) => {
+function parseStoredInterfaces(value: unknown): OpnSenseStatisticsReading {
+  if (!Array.isArray(value)) throw new OpnSenseInvalid();
+  const truncated = value.length > MAX_INTERFACES;
+  const interfaces = value.slice(0, MAX_INTERFACES).map((item) => {
     const entry = record(item);
-    const name = text(entry.name, 32);
+    const name = interfaceLabel(entry.name);
     const device = deviceName(entry.device);
     const rxBytes = natural(entry.rxBytes);
     const txBytes = natural(entry.txBytes);
-    if (
-      !name ||
-      !device ||
-      rxBytes === null ||
-      txBytes === null ||
-      IPV4.test(name) ||
-      MAC.test(name)
-    )
-      throw new OpnSenseInvalid();
+    if (!name || !device || rxBytes === null || txBytes === null) throw new OpnSenseInvalid();
     return { name, device, rxBytes, txBytes };
   });
+  return { interfaces, truncated };
 }
 
 /** One address per device: IPv4, then a global IPv6 address, then a link-local one. */

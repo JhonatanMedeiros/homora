@@ -3,6 +3,8 @@ import type { IntegrationTransport } from '../../backend.js';
 import { fixture } from '../../../test-support/integration-test-support.js';
 import { OPNSENSE_PATHS, createOpnSenseAdapter, type OpnSenseConfig } from './backend.js';
 import { createOpnSensePresentation } from './frontend.js';
+import { en } from './messages.en.js';
+import { ptBR } from './messages.pt-br.js';
 import { createOpnSenseRegistration } from './registration.js';
 
 const config: OpnSenseConfig = {
@@ -68,7 +70,7 @@ describe('OPNsense reads', () => {
   it('lists a neighbor once and does not call Kea while leases are off', async () => {
     const { adapter, paths } = setup();
     const reading = await adapter.collectClients(config, { leases: false });
-    expect(paths).toEqual([OPNSENSE_PATHS.arp, OPNSENSE_PATHS.ndp]);
+    expect(paths).toEqual([OPNSENSE_PATHS.arp, OPNSENSE_PATHS.ndp, OPNSENSE_PATHS.statistics]);
     expect(reading.clients).toEqual([
       expect.objectContaining({
         id: '00:00:5e:00:53:01',
@@ -96,6 +98,7 @@ describe('OPNsense reads', () => {
       OPNSENSE_PATHS.ndp,
       OPNSENSE_PATHS.leases4,
       OPNSENSE_PATHS.leases6,
+      OPNSENSE_PATHS.statistics,
     ]);
     expect(reading.clients.map((client) => client.id).sort()).toEqual([
       '00:00:5e:00:53:01',
@@ -153,8 +156,169 @@ describe('OPNsense reads', () => {
       { label: 'opnsense.uptime', value: '1 h 2 min' },
       { label: 'opnsense.states', value: '0 / 10' },
       { label: 'LAN · opnsense.receivedSent', value: '0\u00A0B / 0\u00A0B' },
-      { label: 'opnsense.notRead', value: 'uptime' },
+      { label: 'opnsense.notRead', value: 'opnsense.notRead.uptime' },
     ]);
+    const ptPresentation = createOpnSensePresentation(
+      (key) => ptBR[key as keyof typeof ptBR] ?? key,
+      { number: String, bytes: (value) => `${value} B` },
+    );
+    const enPresentation = createOpnSensePresentation((key) => en[key as keyof typeof en] ?? key, {
+      number: String,
+      bytes: (value) => `${value} B`,
+    });
+    const allUnread = {
+      version: null,
+      uptimeSeconds: null,
+      states: null,
+      interfaces: null,
+      notRead: ['version', 'uptime', 'states', 'interfaces'],
+    };
+    expect(ptPresentation.stats(allUnread)).toContainEqual({
+      label: ptBR['opnsense.notRead'],
+      value: 'versão, tempo ligado, estados, interfaces',
+    });
+    expect(enPresentation.stats(allUnread)).toContainEqual({
+      label: en['opnsense.notRead'],
+      value: 'version, uptime, states, interfaces',
+    });
     expect(presentation.stats({ version: 'not-a-product' })).toBeNull();
+  });
+
+  it('drops the firewall own MACs from neighbors while keeping static ARP rows of other devices', async () => {
+    const stats = fixture('opnsense/statistics-virtual.json');
+    const arpVirtual = fixture('opnsense/arp-virtual.json') as Record<string, unknown>[];
+    const arpWithStaticOther = [
+      ...arpVirtual,
+      {
+        mac: '02:00:5e:00:53:44',
+        ip: '192.0.2.44',
+        intf: 'em0',
+        expired: false,
+        expires: -1,
+        permanent: true,
+        type: 'ethernet',
+        manufacturer: '',
+        hostname: 'static-printer',
+        intf_description: 'LAN',
+      },
+    ];
+    const ndpVirtual = fixture('opnsense/ndp-virtual.json');
+    const transport = vi.fn<IntegrationTransport>(async (request) => {
+      if (request.path === OPNSENSE_PATHS.statistics) return { status: 200, body: stats };
+      if (request.path === OPNSENSE_PATHS.arp) return { status: 200, body: arpWithStaticOther };
+      if (request.path === OPNSENSE_PATHS.ndp) return { status: 200, body: ndpVirtual };
+      return { status: 404, body: null };
+    });
+    const adapter = createOpnSenseAdapter(transport, (code) => new Error(code));
+    const reading = await adapter.collectClients(config, { leases: false });
+    const macs = reading.clients.map((c) => c.mac).sort();
+    expect(macs).toEqual([
+      '02:00:5e:00:53:21',
+      '02:00:5e:00:53:30',
+      '02:00:5e:00:53:31',
+      '02:00:5e:00:53:44',
+    ]);
+    expect(macs).not.toContain('02:00:5e:00:53:01');
+    expect(macs).not.toContain('02:00:5e:00:53:02');
+  });
+
+  it('keeps all neighbors when get_interface_statistics fails during client collection', async () => {
+    const arpVirtual = fixture('opnsense/arp-virtual.json');
+    const transport = vi.fn<IntegrationTransport>(async (request) => {
+      if (request.path === OPNSENSE_PATHS.statistics) return { status: 500, body: null };
+      if (request.path === OPNSENSE_PATHS.arp) return { status: 200, body: arpVirtual };
+      if (request.path === OPNSENSE_PATHS.ndp) return { status: 200, body: [] };
+      return { status: 404, body: null };
+    });
+    const adapter = createOpnSenseAdapter(transport, (code) => new Error(code));
+    const reading = await adapter.collectClients(config, { leases: false });
+    expect(reading.clients.map((c) => c.mac).sort()).toEqual([
+      '02:00:5e:00:53:01',
+      '02:00:5e:00:53:02',
+      '02:00:5e:00:53:30',
+    ]);
+  });
+
+  it('shows a truncation notice in the widget when interfaces exceed MAX_INTERFACES', () => {
+    const presentation = createOpnSensePresentation((key) => key, {
+      number: String,
+      bytes: (value) => `${value} B`,
+    });
+    const interfaces = Array.from({ length: 65 }, (_, i) => ({
+      name: `VLAN ${i}`,
+      device: `vlan${i}`,
+      rxBytes: 1,
+      txBytes: 2,
+    }));
+    const stats = presentation.stats({
+      version: 'OPNsense 26.7.11-amd64',
+      uptimeSeconds: 120,
+      states: { current: 1, limit: 10 },
+      interfaces,
+      notRead: [],
+    });
+    expect(stats).not.toBeNull();
+    expect(stats).toContainEqual({
+      label: 'opnsense.interfacesTruncated',
+      value: 'opnsense.interfacesTruncatedValue',
+    });
+  });
+
+  it('fails the whole client read on transient ARP or NDP failures', async () => {
+    const arp500 = setup((path) => (path === OPNSENSE_PATHS.arp ? 500 : 200));
+    await expect(arp500.adapter.collectClients(config, { leases: false })).rejects.toMatchObject({
+      kind: 'unavailable',
+    });
+
+    const ndp500 = setup((path) => (path === OPNSENSE_PATHS.ndp ? 500 : 200));
+    await expect(ndp500.adapter.collectClients(config, { leases: false })).rejects.toMatchObject({
+      kind: 'unavailable',
+    });
+
+    const arp429 = setup((path) => (path === OPNSENSE_PATHS.arp ? 429 : 200));
+    await expect(arp429.adapter.collectClients(config, { leases: false })).rejects.toMatchObject({
+      kind: 'rate-limited',
+    });
+
+    const badArpTransport = vi.fn<IntegrationTransport>(async (request) => {
+      if (request.path === OPNSENSE_PATHS.arp) return { status: 200, body: { not: 'an array' } };
+      return { status: 200, body: bodies[request.path] };
+    });
+    const badArp = createOpnSenseAdapter(badArpTransport, (code) => new Error(code));
+    await expect(badArp.collectClients(config, { leases: false })).rejects.toMatchObject({
+      kind: 'unavailable',
+    });
+  });
+
+  it('keeps the other table with a gap when only one of ARP or NDP is denied or missing, and fails when both are', async () => {
+    for (const status of [401, 403, 404]) {
+      const onlyNdp = setup((path) => (path === OPNSENSE_PATHS.arp ? status : 200));
+      const reading = await onlyNdp.adapter.collectClients(config, { leases: false });
+      expect(reading.clients).toHaveLength(1);
+      expect(reading.gaps).toEqual(
+        expect.arrayContaining(['presence-unknown', 'unreadable-items']),
+      );
+
+      const onlyArp = setup((path) => (path === OPNSENSE_PATHS.ndp ? status : 200));
+      const arpReading = await onlyArp.adapter.collectClients(config, { leases: false });
+      expect(arpReading.clients).toHaveLength(1);
+      expect(arpReading.gaps).toEqual(
+        expect.arrayContaining(['presence-unknown', 'unreadable-items']),
+      );
+    }
+
+    const both401 = setup((path) =>
+      path === OPNSENSE_PATHS.arp || path === OPNSENSE_PATHS.ndp ? 401 : 200,
+    );
+    await expect(both401.adapter.collectClients(config, { leases: false })).rejects.toMatchObject({
+      kind: 'auth',
+    });
+
+    const both403 = setup((path) =>
+      path === OPNSENSE_PATHS.arp || path === OPNSENSE_PATHS.ndp ? 403 : 200,
+    );
+    await expect(both403.adapter.collectClients(config, { leases: false })).rejects.toMatchObject({
+      kind: 'refused',
+    });
   });
 });

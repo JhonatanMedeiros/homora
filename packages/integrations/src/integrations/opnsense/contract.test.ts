@@ -43,6 +43,7 @@ runAdapterContract({
           { name: 'WAN', device: 'igc0', rxBytes: 1000, txBytes: 500 },
           { name: 'LAN', device: 'igc1', rxBytes: 0, txBytes: 0 },
         ],
+        interfacesTruncated: false,
         notRead: [],
       },
     },
@@ -52,14 +53,11 @@ runAdapterContract({
     ],
     oversized: [
       {
-        label: 'too many interfaces',
+        label: 'oversized version and state counts',
         body: {
-          statistics: Object.fromEntries(
-            Array.from({ length: 200 }, (_, index) => [
-              `[n${index}] (igc${index}) / 192.0.2.1`,
-              { name: `igc${index}`, 'received-bytes': 1, 'sent-bytes': 1 },
-            ]),
-          ),
+          versions: [long],
+          uptime: long,
+          states: { current: '9'.repeat(30), limit: '1' },
         },
       },
     ],
