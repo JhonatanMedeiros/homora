@@ -195,7 +195,8 @@ only loses its network profile and readings. Services and probes stay in both ca
 ## Traffic
 
 **Network → Traffic** (`/network/traffic`) shows how much each network interface of your router
-received and sent over time. It needs an [OpenWrt connection](../integrations.md#openwrt), or a
+received and sent over time. It needs an [OpenWrt](../integrations.md#openwrt),
+[MikroTik](../integrations.md#mikrotik) or [OPNsense](../integrations.md#opnsense) connection, or a
 UniFi connection with **Undocumented readings** turned on. Other connections do not report
 interface counters. The official UniFi API does not publish them; the optional read uses paths
 Ubiquiti does not document and can stop after an update.
@@ -225,8 +226,8 @@ where one ends. Use **Erase history** if you do not want them together.
 
 **Top consumers** lists, per connection, the clients that moved the most data in the last hour or 24
 hours. It needs individual collection turned on for that connection, and a source that counts per
-client: OpenWrt for its Wi-Fi stations, or an Omada Controller 6.2 or later. UniFi does not
-publish bytes per client, even with undocumented readings on. The figures include
+client: OpenWrt or MikroTik for their Wi-Fi stations, or an Omada Controller 6.2 or later. UniFi and
+OPNsense connections do not give Homora bytes per client. The figures include
 traffic inside your network, so they are not internet usage. They are kept for 24 hours. Turning
 collection off or editing the connection removes them, and a backup made with `bun run backup`
 does not carry them.

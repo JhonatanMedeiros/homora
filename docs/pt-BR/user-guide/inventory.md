@@ -202,7 +202,8 @@ inventário perde só o perfil de rede e as leituras. Serviços e monitores fica
 ## Tráfego
 
 **Rede → Tráfego** (`/network/traffic`) mostra quanto cada interface do seu roteador recebeu e enviou
-ao longo do tempo. Exige uma [conexão OpenWrt](/integrations#openwrt), ou uma conexão UniFi com
+ao longo do tempo. Exige uma conexão [OpenWrt](/integrations#openwrt),
+[MikroTik](/integrations#mikrotik) ou [OPNsense](/integrations#opnsense), ou uma conexão UniFi com
 **Leituras não documentadas** ligadas. As outras conexões não informam contadores de interface. A
 API oficial da UniFi não os publica; a leitura opcional usa caminhos que a Ubiquiti não documenta e
 pode parar depois de uma atualização.
@@ -232,8 +233,8 @@ sem nada marcando onde um termina. Use **Apagar histórico** se não quiser os d
 
 **Maiores consumidores** lista, por conexão, os clientes que mais trafegaram na última hora ou nas
 últimas 24 horas. Exige a coleta individual ligada naquela conexão e uma fonte que conte por cliente:
-o OpenWrt para as suas estações Wi-Fi, ou um Controller Omada 6.2 ou mais recente. A UniFi não
-publica bytes por cliente, mesmo com as leituras não documentadas ligadas. Os números incluem
+o OpenWrt ou o MikroTik para as suas estações Wi-Fi, ou um Controller Omada 6.2 ou mais recente. As
+conexões UniFi e OPNsense não dão ao Homora os bytes por cliente. Os números incluem
 o tráfego dentro da sua rede, portanto não são o consumo de internet. São guardados por 24 horas.
 Desligar a coleta ou editar a conexão os remove, e um backup feito com `bun run backup` não os leva.
 

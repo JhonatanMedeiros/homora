@@ -1,11 +1,12 @@
 # Next network source: capability and cost matrix
 
-Status: **decision pending with the maintainer. Homora supports none of the sources compared here**, and
-this document announces none. Opening an implementation is a separate step, after a source is chosen.
-This is an English-only maintainer record. All sources were consulted on **2026-12-24**; no device,
-controller or real network was contacted.
+Status: **decided on 2026-12-26. The maintainer chose MikroTik RouterOS, UniFi Network and OPNsense**, and
+all three are implemented; pfSense and SNMP are not. This page keeps the comparison that led there. What each
+adapter reads today, its permissions and what was validated are in the [integration reference](integrations.md),
+which wins where the two differ. This is an English-only maintainer record. The sources were consulted on
+**2026-12-24**, before any product was run.
 
-## Recommendation
+## Recommendation at the time
 
 Pilot **MikroTik RouterOS 7 over its REST API**.
 
@@ -115,7 +116,7 @@ this decision opens no DNS or VPN work. Individual queries or peers would fall u
 
 ## Validating the pilot
 
-Nothing is called supported until this is done. Development starts with synthetic fixtures written from
+This was the plan. A virtual router, console and firewall were used; the hardware part was not done. Development starts with synthetic fixtures written from
 [M1]–[M4] and labelled as hand-written.
 
 ### Authorized environment
@@ -162,11 +163,17 @@ repository. A version with no record stays **unvalidated**. Until the first reco
 integration reference says "implemented, unvalidated", and neither the README nor the catalog promises
 compatibility.
 
-## Decisions for the maintainer
+## Decisions taken
 
-1. Choose the pilot: MikroTik as recommended, another source, or none yet.
-2. Say which authorized hardware exists, or approve buying it.
-3. If UniFi matters more, accept an inventory-only scope and confirm the read-only key first.
+On 2026-12-26 the maintainer decided:
+
+1. **MikroTik** over REST, as recommended.
+2. **UniFi** over the official local API, plus an optional read of two undocumented paths with the same key
+   ([ADR 0084](decisions/0084-unifi-internal-read.md)).
+3. **OPNsense** for counters and neighbours, plus optional Kea leases with a warning that their privilege can
+   also change DHCP ([ADR 0085](decisions/0085-opnsense-dhcp-lease-privilege.md)).
+4. **Validation on virtual software only.** No RouterOS, UniFi or OPNsense hardware is available, so radios,
+   real clients and signal remain unvalidated.
 
 ## Sources
 
