@@ -3,9 +3,9 @@ import type { en } from './network.en';
 export const ptBR: Record<keyof typeof en, string> = {
   'network.controllers': 'Resumo do controlador e do roteador',
   'network.controllers.hint':
-    'O que uma conexão Omada ou OpenWrt informa. O Omada conta os clientes à parte dos equipamentos; o OpenWrt mostra as interfaces e os bytes contados em cada uma.',
+    'O que uma conexão Omada, OpenWrt ou MikroTik informa. O Omada conta os clientes à parte dos equipamentos. O OpenWrt e o MikroTik mostram as interfaces e os bytes contados em cada uma.',
   'network.controllers.empty':
-    'Nenhuma conexão Omada ou OpenWrt. O restante da página funciona sem ela.',
+    'Nenhuma conexão Omada, OpenWrt ou MikroTik. O restante da página funciona sem ela.',
   'network.ports': 'Portas do roteador',
   'network.ports.note':
     'Portas declaradas pelo sistema, em ordem de nome. A lista não mostra onde elas ficam na caixa.',

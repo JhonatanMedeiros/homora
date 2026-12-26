@@ -85,12 +85,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netconsumers.period': 'Período dos maiores consumidores',
   'netconsumers.loadError': 'Não foi possível ler os maiores consumidores.',
   'netconsumers.noSource':
-    'Nenhuma conexão aqui informa o tráfego por cliente. Uma conexão Omada (6.2 ou mais recente) ou OpenWrt informa. O tráfego por interface funciona sem isso.',
+    'Nenhuma conexão aqui informa o tráfego por cliente. Uma conexão Omada (6.2 ou mais recente), OpenWrt ou MikroTik informa. O tráfego por interface funciona sem isso.',
   'netconsumers.off':
     'A coleta individual está desligada. Ligue para ver quais clientes mais trafegaram.',
   'netconsumers.waiting': 'Aguardando duas leituras do mesmo cliente.',
   'netconsumers.unreported':
-    'Esta fonte responde sem contadores por cliente. O Omada os publica a partir da versão 6.2, e o OpenWrt apenas para clientes Wi-Fi.',
+    'Esta fonte ainda não informou contadores por cliente. O Omada os publica a partir da versão 6.2, o OpenWrt para clientes Wi-Fi, e o MikroTik quando uma estação informa bytes. Sem clientes, isto fica vazio.',
   'netconsumers.list': 'Maiores consumidores de {name}',
   'netconsumers.amounts': '{down} baixados · {up} enviados',
   'netconsumers.more': 'Mostrando os {shown} maiores de {total} clientes.',

@@ -84,12 +84,12 @@ export const en = {
   'netconsumers.period': 'Period of the top consumers',
   'netconsumers.loadError': 'Top consumers could not be read.',
   'netconsumers.noSource':
-    'No connection here reports traffic per client. An Omada (6.2 or later) or OpenWrt connection can. Interface traffic works without it.',
+    'No connection here reports traffic per client. An Omada (6.2 or later), OpenWrt or MikroTik connection can. Interface traffic works without it.',
   'netconsumers.off':
     'Individual collection is off. Turn it on to see which clients moved the most data.',
   'netconsumers.waiting': 'Waiting for two readings of the same client.',
   'netconsumers.unreported':
-    'This source answers without per-client counters. Omada publishes them from version 6.2, and OpenWrt for Wi-Fi clients only.',
+    'This source has not reported per-client counters. Omada publishes them from version 6.2, OpenWrt for Wi-Fi clients, and MikroTik when a station reports bytes. No clients leaves this empty.',
   'netconsumers.list': 'Top consumers of {name}',
   'netconsumers.amounts': '{down} downloaded · {up} uploaded',
   'netconsumers.more': 'Showing the {shown} largest of {total} clients.',

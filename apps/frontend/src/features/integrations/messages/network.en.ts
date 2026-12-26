@@ -2,9 +2,9 @@
 export const en = {
   'network.controllers': 'Controller and router summary',
   'network.controllers.hint':
-    'What an Omada or OpenWrt connection reports. Omada counts clients apart from its equipment; OpenWrt shows interfaces and the bytes counted on each.',
+    'What an Omada, OpenWrt or MikroTik connection reports. Omada counts clients apart from its equipment. OpenWrt and MikroTik show interfaces and the bytes counted on each.',
   'network.controllers.empty':
-    'No Omada or OpenWrt connection. The rest of this page works without one.',
+    'No Omada, OpenWrt or MikroTik connection. The rest of this page works without one.',
   'network.ports': 'Router ports',
   'network.ports.note':
     'Ports the system declares, ordered by name. The list does not show where they are on the box.',

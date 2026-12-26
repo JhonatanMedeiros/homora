@@ -289,7 +289,7 @@ it('lists the largest clients of a source and links the ones that are devices', 
 it.each([
   ['off', /Individual collection is off/],
   ['waiting', /Waiting for two readings/],
-  ['unreported', /without per-client counters/],
+  ['unreported', /has not reported per-client counters/],
 ] as const)('says why a source that is %s lists no client', async (state, text) => {
   serve({
     consumers: [consumers({ state, individual: state !== 'off', clients: 0, items: [] })],

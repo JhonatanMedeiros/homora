@@ -75,7 +75,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdash.accessPoints': 'Pontos de acesso',
   'netdash.openWifi': 'Detalhes do Wi-Fi',
   'netdash.noAccessPoints':
-    'Nenhum ponto de acesso foi lido. Uma conexão Omada ou OpenWrt com coleta individual os lista.',
+    'Nenhum ponto de acesso foi lido. Uma conexão Omada, OpenWrt ou MikroTik com coleta individual os lista.',
   'netdash.clients': '{count} clientes',
   'netdash.clients_one': '{count} cliente',
   'netdash.clients_other': '{count} clientes',
