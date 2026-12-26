@@ -52,6 +52,7 @@ also ran as real software in a virtual setup (2026-12-25), without hardware.
 | Healthchecks      | Check counts by state; page widget listing jobs.                        | Validate a real read-only key, check states and job name visibility.                                                | NEW-01      |
 | Beszel            | Host counts by state; page widget lists systems that need attention.    | Validate a real readonly user, Bearer login, paused and stale states, and pagination.                               | NEW-02      |
 | Frigate           | Camera availability and 24-hour event counts by label; no media.        | Validate a real viewer user, Bearer from the login cookie, disabled and offline cameras, and TLS.                   | —           |
+| MikroTik          | RouterOS version, uptime and interface counters; Wi-Fi with consent.    | Live validation pending. Minimum group is `read,api,rest-api`, not the built-in read group. CAPsMAN out of scope.   | —           |
 
 First consider a real-service validation issue for a connection the maintainer can test with
 authorization and least privilege. If none is available, record that blocker and specific scenarios;

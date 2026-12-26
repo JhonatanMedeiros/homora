@@ -1,0 +1,8 @@
+{
+  "type": "mikrotik",
+  "order": 180,
+  "definition": "mikroTikDefinition",
+  "backend": "createMikroTikRegistration",
+  "frontend": "createMikroTikPresentation",
+  "translations": true
+}

@@ -42,6 +42,7 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 | **Coolify**           | Applications and services; links them to cards and proposes cards for review                             | Token with `read` only, HTTPS                 |
 | **TP-Link Omada**     | One site: clients (Wi-Fi and wired), access points, switches and gateways, unresolved alerts in 24 hours | Client credential with the Viewer role, HTTPS |
 | **OpenWrt**           | One router: version, uptime, interfaces and the bytes counted on each                                    | A read-only rpcd login, HTTPS                 |
+| **MikroTik**          | One router: RouterOS version, uptime, interfaces and the bytes counted on each                           | Group `read`, `api`, `rest-api` only, HTTPS   |
 
 ::: warning Check each one in your environment
 TP-Link Omada was validated through Homora on a 6.3 Controller with a single gateway and no access points or
@@ -56,6 +57,12 @@ OpenWrt has **not been run on router hardware**: it was validated with a virtual
 (2026-12-25). Use 25.12.7 or later and follow the [router setup](../integrations.md#openwrt). With consent, off by default, it
 also lists Wi-Fi clients and DHCP leases; a lease is not presence. It can list the router's
 [ports](inventory.md#network-devices), which needs one more, optional, read permission.
+
+MikroTik is **implemented, unvalidated**. The fixtures were written by hand from the RouterOS 7.26
+manual, and no router was contacted. Use a dedicated group with only `read`, `api` and `rest-api`;
+do not use the built-in `read` group. Attach the router's CA on the connection. With consent, off by
+default, it lists Wi-Fi clients; a DHCP lease is not presence, and wired clients stay unknown.
+Follow the [MikroTik reference](../integrations.md#mikrotik).
 
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
 2026-12-03. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7 ran as real software in a virtual setup on 2026-12-25,

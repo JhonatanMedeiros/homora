@@ -375,7 +375,7 @@ describe('answers that are not what they should be', () => {
     const ubus = connect();
     await ubus(board);
     router.state.broken = reply({ result: [0, { padding: 'x'.repeat(100_000) }] });
-    await expect(ubus(board)).rejects.toThrow('Connection failed.');
+    await expect(ubus(board)).rejects.toThrow('Response exceeded limit.');
   });
 
   it.each([

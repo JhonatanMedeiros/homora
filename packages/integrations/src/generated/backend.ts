@@ -19,6 +19,8 @@ import { frigateDefinition as definition8 } from '../integrations/frigate/defini
 import { createFrigateRegistration as factory8 } from '../integrations/frigate/registration.js';
 import { openWrtDefinition as definition9 } from '../integrations/openwrt/definition.js';
 import { createOpenWrtRegistration as factory9 } from '../integrations/openwrt/registration.js';
+import { mikroTikDefinition as definition10 } from '../integrations/mikrotik/definition.js';
+import { createMikroTikRegistration as factory10 } from '../integrations/mikrotik/registration.js';
 export const backendFactories = [
   { type: 'home-assistant', definition: definition0, create: factory0 },
   { type: 'speedtest-tracker', definition: definition1, create: factory1 },
@@ -30,4 +32,5 @@ export const backendFactories = [
   { type: 'beszel', definition: definition7, create: factory7 },
   { type: 'frigate', definition: definition8, create: factory8 },
   { type: 'openwrt', definition: definition9, create: factory9 },
+  { type: 'mikrotik', definition: definition10, create: factory10 },
 ];

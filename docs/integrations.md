@@ -34,6 +34,7 @@ transport and sanitized fixtures. This describes the implementation, not live-se
 | TP-Link Omada     | Code adapter |
 | Beszel            | Code adapter |
 | Frigate           | Code adapter |
+| MikroTik          | Code adapter |
 
 Brand logos used by integrations and service cards live in `packages/icons`; they remain local
 assets and keep their existing URLs. See [the adapter guide](adapters.md) for contribution steps
@@ -556,6 +557,7 @@ Notes / deviations: contract tests and hand-written fixtures only.
 | Beszel            | code     | Implemented, unvalidated                                                                            | Readonly user, HTTPS                  |
 | Frigate           | code     | Implemented, unvalidated                                                                            | Viewer user, HTTPS                    |
 | OpenWrt           | code     | Validated with a virtual 25.12.7 router (2026-12-25); not on hardware                               | Read-only rpcd login, HTTPS           |
+| MikroTik          | code     | Implemented, unvalidated; fixtures from the 7.26 manual, no router contacted                        | Group `read,api,rest-api`, HTTPS      |
 | TrueNAS           | —        | Skipped (see above)                                                                                 | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
@@ -1006,6 +1008,114 @@ and their states came from the router.
 signal), 5 and 6 GHz, other architectures, the port list on a real box (DSA switches, whether names match the box,
 which drivers report speed, SFP ports) and on a `swconfig` switch, VLAN interfaces outside the port list, mesh and
 multi-link (MLO) interfaces, large routers and the load of one collection per minute.
+
+### MikroTik
+
+**Implemented, unvalidated.** No RouterOS router was contacted. The fixtures are hand-written from the
+RouterOS 7.26 manual, read on 2026-12-26, and are not recordings.
+
+A read-only source for one RouterOS router. Homora speaks HTTPS to `www-ssl`, authenticates with HTTP
+Basic, and sends only `GET`. The address is the origin with no path. Every request carries a short
+`.proplist`. Homora never asks for `eap-identity`, `ssid` or `dhcp-hostname`. A private CA uses the
+connection's existing CA field; there is no MikroTik-specific certificate field. The name in the URL
+must appear in the certificate.
+
+**Version matrix.** Empty. Nothing below was run.
+
+| RouterOS              | State                                                              |
+| --------------------- | ------------------------------------------------------------------ |
+| 7.26 manual           | Parser and fixtures written from this manual. No router contacted. |
+| Any installed version | Not checked.                                                       |
+
+**Least privilege.** Create a dedicated group. Do not use the built-in `read` group: it also includes
+`reboot`, `sensitive`, WinBox and SSH
+([User](https://manual.mikrotik.com/docs/authentication-authorization-accounting/user)).
+`/user/group/add` revokes every policy it does not list
+([REST API](https://manual.mikrotik.com/docs/developer-guides/rest-api)):
+
+```
+/user/group/add name=rest-read policy=read,api,rest-api
+```
+
+Then add a user in `rest-read` with a long random password. `sensitive` is not granted.
+[The REST guide](https://manual.mikrotik.com/docs/developer-guides/rest-api) describes it as the
+policy that reveals passwords and keys, and `export show-sensitive`. None of the fields Homora reads
+are in that set
+([list of sensitive parameters](https://manual.mikrotik.com/docs/getting-started/configuration-management/list-of-menus-with-sensitive-parameters/)).
+If a later RouterOS hid one of those fields behind `sensitive`, Homora would leave it unknown rather
+than ask for the policy.
+
+**What is read**
+
+| Menu                                          | Used for                                                                |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| `/rest/system/resource`                       | Version and uptime.                                                     |
+| `/rest/interface`                             | Whether each interface is up, and `rx-byte` / `tx-byte`.                |
+| `/rest/interface/wifi/registration-table`     | Wi-Fi stations: band, signal, bytes, authorization.                     |
+| `/rest/interface/wireless/registration-table` | Same, only when the `wifi` menu is absent.                              |
+| `/rest/ip/dhcp-server/lease`                  | Hostname and IPv4 address for a station already listed. Never presence. |
+
+Interface `rx-byte` and `tx-byte` stay the router's received and sent counts. They feed Homora's
+existing interface traffic history, because any integration that implements `prepareNetworkCounters`
+is a traffic source. Fast Path counters are not requested. How long an interface has been up is not
+in this print, so that duration stays unknown.
+
+Wired clients are not observed, so the wired count stays unknown, never zero. An empty registration
+table is zero Wi-Fi clients. A missing menu (HTTP 400 or 404 on both registration tables) is
+unsupported, not zero clients, and the lease menu is not requested. When the `wifi` menu answers,
+`wireless` is not read.
+
+**Client bytes, from the station's point of view.** The
+[Wi-Fi registration table](https://manual.mikrotik.com/docs/cli-reference/interface/wifi/registration-table/)
+defines `bytes` as bytes transmitted to the client and received from the client. Homora stores the
+access point's `tx` as the client's download and the access point's `rx` as the client's upload.
+`signal` is the strength in dBm that the access point receives, and it is not inverted. The
+[wireless registration table](https://manual.mikrotik.com/docs/cli-reference/interface/wireless/registration-table/)
+uses the same `tx` and `rx` names for "sent and received" bytes; the same mapping is applied, and a
+recording that disagrees is a validation gap. Interface counters are not flipped.
+
+One registration row can name several bands, for example `6ghz-be,2ghz-be,5ghz-be` for Multi-Link
+Operation. Homora keeps the row and leaves the band unknown when more than one band is present, or
+when any token is not recognized. A measured zero stays zero. A missing byte count is omitted, not
+stored as zero. Values Homora cannot read stay unknown.
+
+`authorized` true or yes is online; false or no is offline. A missing or unreadable flag is presence
+unknown. Membership of the table is not treated as online. The wireless print does not request
+`authorized`, so those stations stay presence-unknown unless the body happens to include a readable
+flag.
+
+A DHCP lease supplements a station that is already in a registration table. It never creates a
+client and never marks anyone online. Only `bound` leases are used. DHCPv6 is not read.
+
+**CAPsMAN.** Clients of access points managed by Wi-Fi CAPsMAN are listed on the controller by
+`/interface/wifi/registration-table/print`
+([WiFi CAPsMAN](https://manual.mikrotik.com/docs/wireless/wifi/capsman/)), so that controller is in
+scope and Homora does not call a second menu. CAPsMAN for the `wireless` package is a different
+system under `/caps-man`
+([CAPsMAN for the wireless package](https://manual.mikrotik.com/docs/wireless/abgn/capsman/)).
+Homora does not read it. An empty local `wireless` table is zero local clients, not "no CAPsMAN
+clients."
+
+**Failures.** The transport drops error bodies, so Homora uses only the status
+([troubleshooting table](https://manual.mikrotik.com/docs/developer-guides/rest-api)):
+
+| Result                                                             | Meaning                                                                                                                                                                       |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP 401                                                           | Rejected login. The manual groups a wrong password, a group without `rest-api`, and a user `address` that excludes Homora. They cannot be split.                              |
+| HTTP 500                                                           | Refused. The group lacks `api` (`not allowed`) or `read` (`not enough permissions`). The body is dropped, so the two stay one refusal.                                        |
+| HTTP 403                                                           | REST is not being served. Unavailable, not a bad password.                                                                                                                    |
+| HTTP 400 or 404 on both registration menus                         | Neither menu is present. Unsupported. The manual's 404 example is a missing record id; these reads do not use one, and the body is dropped, so 400 and 404 are treated alike. |
+| Unknown CA, or a certificate name that is not the one connected to | Certificate failure, separately.                                                                                                                                              |
+| No answer in time, or a body over 2 MB                             | The observation fails closed. Both are unavailable, and Homora still tells a timeout from an oversized body.                                                                  |
+| Router text                                                        | Never shown.                                                                                                                                                                  |
+
+**Not confirmed, so left unknown or out of scope.** How REST encodes a composite `bytes` value
+(named forms `tx:N,rx:N` and an object with exactly `tx` and `rx` are accepted; a bare pair is
+unknown). Whether `band` arrives as anything other than the documented comma-separated print (an
+array of strings is also accepted). The JSON name of `authorized` (requested as `authorized`).
+HTTP 400 on a registration menu cannot be split from `Session closed`. The manual says `www-ssl`
+accepts TLS 1.0, 1.1 and 1.2, not 1.3; Homora does not lower its TLS floor, and this was not tried
+on a router. Wireless-package CAPsMAN. DHCPv6. A numeric uptime with no unit. No live hardware.
 
 ## Home page widgets
 

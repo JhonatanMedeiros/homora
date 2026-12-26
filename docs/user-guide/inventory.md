@@ -142,6 +142,13 @@ An OpenWrt connection can too, under the same consent. It reports the Wi-Fi stat
 leases. A lease with no station is kept as **Listed, not seen connected**, and since OpenWrt does not say which wired
 devices are connected, that count is unknown rather than zero.
 
+A MikroTik connection can too, under the same consent. It lists the Wi-Fi stations from the `wifi`
+menu and, when that menu is absent, from `wireless`. A DHCP lease does not prove presence and does
+not create a client: it only fills the name and address of a station already seen. Wired clients are
+not observed, so that count stays unknown. Interface counters are what the router received and sent,
+and they feed the traffic history Homora already keeps, because any integration that reports counters
+is a traffic source.
+
 **Router ports.** **Network → Overview** lists, for an OpenWrt connection, the ports its system declares: each one's
 name, **Link up** (with the speed, when the driver reports it), **No link**, **Port disabled; cable unknown** or **No
 reading**. **No link** does not mean the port is free: the cable may lead to a device that is off. **WAN** and **LAN**

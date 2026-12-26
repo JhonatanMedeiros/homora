@@ -196,7 +196,10 @@ export async function getAuthorizedResponse(
         res.on('data', (chunk: Buffer) => {
           length += chunk.length;
           if (length > maxBodyBytes) {
-            req.destroy(new Error('Response exceeded limit.'));
+            // Reject first. Destroying the socket also emits a generic connection error, and a
+            // later rejection cannot replace this one.
+            reject(new Error('Response exceeded limit.'));
+            req.destroy();
             return;
           }
           chunks.push(chunk);
@@ -215,7 +218,10 @@ export async function getAuthorizedResponse(
         });
       },
     );
-    const timer = setTimeout(() => req.destroy(new Error('Timeout exceeded.')), remainingMs);
+    const timer = setTimeout(() => {
+      reject(new Error('Timeout exceeded.'));
+      req.destroy();
+    }, remainingMs);
     req.on('close', () => clearTimeout(timer));
     // The message stays generic for callers; the system error code (ECONNREFUSED, ENOTFOUND, ...)
     // travels along so the monitor can log why a check failed.

@@ -427,3 +427,67 @@ it.each([{ sessionCookie: { name: 'sid', value: 'abc' } }, { captureCookie: 'sid
     ).rejects.toThrow('Credentials require an HTTPS connection.');
   },
 );
+
+const listen = async (server: http.Server) => {
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('Test server did not start.');
+  const origin = `http://127.0.0.1:${address.port}`;
+  vi.spyOn(networkPolicy, 'authorizeDestination').mockImplementation(
+    async (destination: string) => ({
+      url: new URL(destination),
+      address: { address: '127.0.0.1', family: 4 as const },
+    }),
+  );
+  return origin;
+};
+
+it('rejects a body past the limit instead of a generic connection failure', async () => {
+  const server = http.createServer((_request, response) => {
+    response.end(`{"pad":"${'x'.repeat(300)}"}`);
+  });
+  const origin = await listen(server);
+  try {
+    await expect(
+      getAuthorizedResponse(
+        `${origin}/data`,
+        { origins: [origin], allowPrivate: true },
+        {
+          maxBodyBytes: 100,
+        },
+      ),
+    ).rejects.toThrow('Response exceeded limit.');
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        resolve();
+      });
+    });
+  }
+});
+
+it('reports a response that never finishes as a timeout', async () => {
+  const server = http.createServer(() => undefined);
+  const origin = await listen(server);
+  try {
+    await expect(
+      getAuthorizedResponse(
+        `${origin}/data`,
+        { origins: [origin], allowPrivate: true },
+        {
+          timeoutMs: 30,
+        },
+      ),
+    ).rejects.toThrow('Timeout exceeded.');
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        resolve();
+      });
+    });
+  }
+});

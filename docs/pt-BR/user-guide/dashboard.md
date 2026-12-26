@@ -137,6 +137,8 @@ as interfaces e os bytes contados em cada uma, e uma conexão Speedtest Tracker 
 uma não esconde as outras. Um teste de velocidade não é o tráfego da
 sua conexão neste momento.
 
+Uma conexão MikroTik acrescenta a versão do RouterOS, há quanto tempo o roteador está ligado e os bytes que cada interface recebeu e enviou desde o início; esses contadores alimentam o histórico de tráfego, e os clientes com fio continuam desconhecidos.
+
 **Dispositivos** lista os [dispositivos de rede](inventory.md#dispositivos-de-rede) que você cadastra, sem precisar de
 integração. **Wi-Fi** mostra os [clientes por ponto de acesso](inventory.md#dispositivos-de-rede), com banda e sinal,
 para uma conexão Omada ou OpenWrt em que você ligou a coleta individual. **Eventos** mostra

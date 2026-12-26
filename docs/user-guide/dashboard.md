@@ -143,6 +143,8 @@ each, and a Speedtest Tracker connection adds the
 last completed test result with the time it ran; the **Internet** tab shows its [history and medians](inventory.md#traffic). Each
 source is read on its own, so one that fails does not hide the others. A speed test is not the traffic on your connection at this moment.
 
+A MikroTik connection adds the RouterOS version, how long the router has been up, and the bytes each interface has received and sent since it started; those counters feed the traffic history, and wired clients stay unknown.
+
 **Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
 **Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada or OpenWrt connection
 where you turned individual collection on. **Events** shows

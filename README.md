@@ -231,13 +231,14 @@ what you already run in Docker, or let an AI assistant tidy your dashboard. Each
 ## Supported integrations
 
 Proxmox VE · Jellyfin · Home Assistant · Uptime Kuma · AdGuard Home · Pi-hole · Speedtest Tracker · Portainer ·
-NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · OpenWrt · Beszel · Frigate
+NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · OpenWrt · Beszel · Frigate · MikroTik
 
 All are **read-only**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada are validated
 against live installations; the others were validated with mocks and documented sample responses, and Speedtest Tracker and
 OpenWrt also ran as real software in a virtual setup, without hardware. See the
 [integration reference](docs/integrations.md#integration-status) for each one's status and
 [how to write one](docs/adapters.md) for another service.
+MikroTik is implemented and unvalidated: its fixtures were written by hand from the RouterOS 7.26 manual, and no router was contacted.
 
 ## Safe by design
 

@@ -1,0 +1,32 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://manual.mikrotik.com/docs/cli-reference/interface/wireless/registration-table/",
+    "note": "Synthetic. Field names are the wireless registration-table print, which differs from wifi. `signal-strength` uses the CLI shape `-52dBm@6Mbps`; the REST encoding was not captured. `ap` true is a peer access point, not a client. Not a recording."
+  },
+  "body": [
+    {
+      ".id": "*20",
+      "interface": "wlan1",
+      "mac-address": "00:00:5E:00:53:20",
+      "ap": "false",
+      "uptime": "5m",
+      "signal-strength": "-52dBm@6Mbps",
+      "bytes": "tx:100,rx:40"
+    },
+    {
+      ".id": "*21",
+      "interface": "wlan1",
+      "mac-address": "00:00:5E:00:53:21",
+      "ap": "true",
+      "signal-strength": "-30dBm",
+      "bytes": "tx:9,rx:9"
+    },
+    {
+      ".id": "*22",
+      "interface": "wlan1",
+      "mac-address": "00:00:5E:00:53:22",
+      "signal-strength": "-40"
+    }
+  ]
+}
