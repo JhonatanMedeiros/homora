@@ -15,6 +15,7 @@ import {
 } from '@homora/ui/alert-dialog';
 import { api } from '@/lib/api-client';
 import { invalidate } from '@/lib/server-state';
+import { MaturityBadge, type Maturity } from '@/components/maturity-badge';
 import { t } from '@/i18n/index';
 
 export type SourceOption = {
@@ -22,6 +23,7 @@ export type SourceOption = {
   name: string;
   kind: 'agent' | 'integration-host';
   type?: string;
+  maturity?: Maturity;
 };
 type Draft = ResponseOf<typeof capacity.imports>['drafts'][number];
 
@@ -140,7 +142,10 @@ export function ImportedCapacity({
           <FormSelectOption value="">{t('capacitySettings.chooseSource')}</FormSelectOption>
           {choices.map((choice) => (
             <FormSelectOption key={choice.value} value={choice.value}>
-              {choice.name}
+              <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
+                <span>{choice.name}</span>
+                {choice.maturity && <MaturityBadge maturity={choice.maturity} />}
+              </span>
             </FormSelectOption>
           ))}
         </FormSelect>

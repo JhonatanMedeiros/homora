@@ -38,19 +38,26 @@ entrada única e responde à pergunta que você realmente tem quando algo parece
 
 ## Início rápido
 
-Você precisa do Docker com Compose.
+O Homora é publicado no GHCR como uma única imagem multiarquitetura (`linux/amd64` e `linux/arm64`), então você não
+precisa clonar nem compilar o repositório.
 
-```bash
-git clone https://github.com/JhonatanMedeiros/homora.git
-cd homora
-docker compose up -d --build
+Salve este `compose.yml` e execute `docker compose up -d`:
+
+```yaml
+services:
+  backend:
+    image: ghcr.io/jhonatanmedeiros/homora:latest
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - homora-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  homora-data:
 ```
 
-Abra <http://localhost:8080>, crie a conta de administrador (um nome, um e-mail usado apenas como nome de acesso e uma
-senha de pelo menos 8 caracteres) e clique em **Adicionar primeiro serviço**. Seus dados ficam no volume Docker `homora-data` e a
-porta fica ligada a `127.0.0.1` por padrão.
-
-O Homora também é publicado como uma única imagem multiarquitetura (amd64 e arm64):
+Ou execute diretamente com `docker run`:
 
 ```bash
 docker run -d --name homora --restart unless-stopped \
@@ -58,9 +65,15 @@ docker run -d --name homora --restart unless-stopped \
   ghcr.io/jhonatanmedeiros/homora:latest
 ```
 
+Abra <http://localhost:8080>, crie a conta de administrador (um nome, um e-mail usado apenas como nome de acesso e uma
+senha de pelo menos 8 caracteres) e clique em **Adicionar primeiro serviço**. Seus dados ficam no volume Docker
+`homora-data` e a porta fica ligada a `127.0.0.1` por padrão. Fixe uma tag de release como
+`ghcr.io/jhonatanmedeiros/homora:<versão>` quando precisar de atualizações reproduzíveis, ou compile a partir do código
+com `git clone` e `docker compose up -d --build` (veja [Instalação e atualizações](docs/pt-BR/user-guide/deployment.md)).
+
 > **Não exponha o Homora a uma rede que você não controla.** Até a primeira conta existir, qualquer pessoa que alcance a
 > porta pode criá-la; por isso faça a configuração inicial na própria máquina. Leia
-> [Deployment and upgrades](docs/user-guide/deployment.md) antes de colocar um proxy reverso na frente.
+> [Instalação e atualizações](docs/pt-BR/user-guide/deployment.md) antes de colocar um proxy reverso na frente.
 
 Primeira vez por aqui? Siga [Primeiros passos](docs/pt-BR/user-guide/getting-started.md), um
 roteiro de dez minutos do primeiro card ao primeiro alerta, ou gere e visualize localmente o

@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { Input } from '@homora/ui/input';
 import { ScrollArea } from '@homora/ui/scroll-area';
-import { ConnectionMark } from './connection-mark';
+import { ConnectionPickerCard } from './connection-picker-card';
 import { labels, type Kind } from './connection-model';
 import { t, tOr } from '@/i18n/index';
 import { integrationDefinitions } from '@homora/integrations';
@@ -145,41 +144,16 @@ export function ConnectionPicker({ counts, onPick }: Props) {
       ) : (
         <ScrollArea className="max-h-[46svh] pr-3">
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {matches.map(({ type, name, description }) => {
-              const count = counts[type] ?? 0;
-              return (
-                <li key={type} className="flex min-w-0">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => onPick(type)}
-                    className="h-auto w-full min-w-0 justify-start gap-3 p-3 text-left whitespace-normal hover:border-primary/60"
-                  >
-                    <ConnectionMark type={type} />
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="font-medium">{name}</span>
-                      {description && (
-                        <span className="line-clamp-2 text-xs font-normal text-muted-foreground">
-                          {description}
-                        </span>
-                      )}
-                    </span>
-                    {count > 0 ? (
-                      <Badge variant="success" className="shrink-0 font-mono text-[11px]">
-                        {t('connections.connectedCount', { count })}
-                      </Badge>
-                    ) : (
-                      <Badge
-                        variant="outline"
-                        className="shrink-0 text-[11px] text-muted-foreground"
-                      >
-                        {t('connections.availableBadge')}
-                      </Badge>
-                    )}
-                  </Button>
-                </li>
-              );
-            })}
+            {matches.map(({ type, name, description }) => (
+              <ConnectionPickerCard
+                key={type}
+                type={type}
+                name={name}
+                description={description}
+                count={counts[type] ?? 0}
+                onPick={onPick}
+              />
+            ))}
           </ul>
         </ScrollArea>
       )}

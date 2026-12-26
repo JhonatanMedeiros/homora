@@ -10,6 +10,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'route.home': 'Ir para o início',
   'route.serviceNotFound': 'Serviço não encontrado.',
   'route.services': 'Voltar para serviços',
+  'common.maturity.beta': 'Beta',
+  'common.maturity.experimental': 'Experimental',
   'common.showSecret': 'Mostrar valor',
   'common.hideSecret': 'Ocultar valor',
   'common.cancel': 'Cancelar',

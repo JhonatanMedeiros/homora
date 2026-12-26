@@ -1,7 +1,10 @@
 import { discovery, integrations } from '@homora/contracts';
 import { hasInventoryDomain } from '@homora/integrations';
+import type { Maturity } from '@/components/maturity-badge';
 import { useApiQuery } from '@/lib/server-state';
 import type { SourceOption } from './capacity-import';
+
+const SOURCE_MATURITY: Partial<Record<string, Maturity>> = { proxmox: 'experimental' };
 
 export function useSourceOptions(): SourceOption[] {
   const agents = useApiQuery(discovery.sources);
@@ -17,6 +20,7 @@ export function useSourceOptions(): SourceOption[] {
         name: item.name,
         kind: 'integration-host' as const,
         type: item.type,
+        maturity: SOURCE_MATURITY[item.type],
       })),
   ];
 }

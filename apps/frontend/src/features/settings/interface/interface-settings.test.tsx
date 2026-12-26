@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { HomeViewSettings } from '../pages/home-settings';
 import { DateTimeSettingsGroup } from './date-time-settings-group';
 import { TopBarSettings } from './top-bar-settings';
 import { ThemeModeSettings } from './theme-mode-settings';
 import { formatDateTime, setLocale } from '@/i18n/index';
-import { readDatePreferences } from '@/lib/date-preferences';
+import { readDatePreferences, setDatePreference } from '@/lib/date-preferences';
 import { chooseSelectOption } from '@/test-select';
 
 beforeEach(() => {
@@ -138,4 +139,41 @@ it('chooses the theme switching times in the chosen hour format', { timeout: 20_
   await chooseSelectOption('Dark from: minute', '45');
   expect(hour.textContent).toBe('21');
   expect(Object.values(localStorage).join()).toContain('"dark":"21:45"');
+});
+
+it('shows when a scheduled theme override ends and clears it from the shortcut', () => {
+  vi.useFakeTimers({ now: new Date(2026, 11, 24, 14) });
+  localStorage.setItem('homora-theme', 'schedule');
+  setDatePreference('hourFormat', '24h');
+  setDatePreference('timeZone', 'Asia/Tokyo');
+  const root = document.documentElement;
+  const previous = root.dataset.theme;
+  const wasDark = root.classList.contains('dark');
+  root.dataset.theme = 'light';
+  root.classList.remove('dark');
+
+  try {
+    render(
+      <>
+        <ThemeToggle />
+        <ThemeModeSettings />
+      </>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Use dark until 19:00' }));
+    expect(root.dataset.theme).toBe('dark');
+    expect(screen.getByText('Dark theme until 19:00')).toBeTruthy();
+    expect(localStorage.getItem('homora-theme')).toBe('schedule');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Resume scheduled theme' }));
+    expect(root.dataset.theme).toBe('light');
+    expect(screen.queryByText('Dark theme until 19:00')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Use dark until 19:00' })).toBeTruthy();
+  } finally {
+    cleanup();
+    if (previous === undefined) delete root.dataset.theme;
+    else root.dataset.theme = previous;
+    root.classList.toggle('dark', wasDark);
+    root.style.removeProperty('color-scheme');
+    vi.useRealTimers();
+  }
 });

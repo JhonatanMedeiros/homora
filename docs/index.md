@@ -52,13 +52,17 @@ features:
 
 ## Running in two minutes
 
+Run the published multi-architecture image (`linux/amd64` and `linux/arm64`) without cloning the repository:
+
 ```bash
-git clone https://github.com/JhonatanMedeiros/homora.git
-cd homora
-docker compose up -d --build
+docker run -d --name homora --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 -v homora-data:/app/data \
+  ghcr.io/jhonatanmedeiros/homora:latest
 ```
 
-Then open <http://localhost:8080> and create your administrator account. [Follow the full tour](user-guide/getting-started.md).
+Then open <http://localhost:8080> and create your administrator account. Prefer Docker Compose or want to pin a
+version? [Follow the full tour](user-guide/getting-started.md) or read
+[Deployment and upgrades](user-guide/deployment.md).
 
 </section>
 
