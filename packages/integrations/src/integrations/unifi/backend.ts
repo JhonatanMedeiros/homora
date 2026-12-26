@@ -114,6 +114,28 @@ const verified = new WeakMap<IntegrationTransport, Map<string, string | null>>()
 const pagePath = (path: string, offset: number, limit: number) =>
   `${BASE}${path}?offset=${offset}&limit=${limit}`;
 
+function macsOf(items: readonly unknown[]): string[] | null {
+  const macs: string[] = [];
+  for (const item of items) {
+    const mac =
+      item && typeof item === 'object' && !Array.isArray(item)
+        ? (item as Record<string, unknown>).mac
+        : null;
+    if (typeof mac !== 'string' || !mac) return null;
+    macs.push(mac.toLowerCase());
+  }
+  return macs;
+}
+
+/** True when a classic page repeats the previous one (e.g. a console ignoring `_start`). */
+function repeatsPage(previous: readonly unknown[], next: readonly unknown[]): boolean {
+  if (previous.length === 0 || previous.length !== next.length) return false;
+  const prevMacs = macsOf(previous);
+  const nextMacs = macsOf(next);
+  if (prevMacs && nextMacs) return prevMacs.every((mac, index) => mac === nextMacs[index]);
+  return JSON.stringify(previous) === JSON.stringify(next);
+}
+
 export function createUnifiAdapter(
   transport: IntegrationTransport,
   inputError: InputErrorFactory,
@@ -219,13 +241,15 @@ export function createUnifiAdapter(
   /**
    * One classic list. A refusal, a redirect, HTML or a different shape returns null: the caller
    * keeps the official reading and does not treat the key as rejected. A short page ends the
-   * list. Five full pages are a cut, and the rows already read are returned with that flag.
+   * list. A page that repeats the previous one ends the list without duplicating its rows. Five
+   * distinct full pages are a cut, and the rows already read are returned with that flag.
    */
   async function classicList(
     config: UnifiConfig,
     path: string,
   ): Promise<{ rows: unknown[]; cut: boolean } | null> {
     const rows: unknown[] = [];
+    let previous: unknown[] | null = null;
     for (let page = 0; page < MAX_PAGES; page++) {
       const start = page * PAGE_LIMIT;
       let response;
@@ -244,7 +268,9 @@ export function createUnifiAdapter(
       if (response.status !== 200) return null;
       const parsed = classicRows(response.body);
       if (!parsed) return null;
+      if (previous && repeatsPage(previous, parsed)) return { rows, cut: false };
       rows.push(...parsed);
+      previous = parsed;
       if (parsed.length < PAGE_LIMIT) return { rows, cut: false };
     }
     return { rows, cut: true };
@@ -370,6 +396,10 @@ export function createUnifiAdapter(
     const names = new Map((points ?? []).map((point) => [point.id, point.name]));
     for (const client of clients.values()) {
       if (!client.accessPoint) continue;
+      if (!points || !names.has(client.accessPoint.id)) {
+        client.accessPoint = null;
+        continue;
+      }
       client.accessPoint = {
         id: client.accessPoint.id,
         name: names.get(client.accessPoint.id) ?? null,

@@ -306,6 +306,53 @@ describe('UniFi clients', () => {
     expect(reading.gaps).toEqual(expect.arrayContaining(['unreadable-items', 'list-changed']));
     expect(reading.clients).toHaveLength(PAGE_LIMIT + 1);
   });
+
+  it('only assigns an access point confirmed in the device list, and keeps the gap when devices cannot be read', async () => {
+    const switchId = '22222222-2222-4222-8222-222222222222';
+    const unknownId = '99999999-9999-4999-8999-999999999999';
+    const clientsBody = page(0, PAGE_LIMIT, 3, [
+      {
+        id: uuid(10),
+        name: 'On AP',
+        type: 'WIRELESS',
+        macAddress: '00:00:5e:00:53:40',
+        uplinkDeviceId: apId,
+      },
+      {
+        id: uuid(11),
+        name: 'On Switch',
+        type: 'WIRELESS',
+        macAddress: '00:00:5e:00:53:41',
+        uplinkDeviceId: switchId,
+      },
+      {
+        id: uuid(12),
+        name: 'On Unknown',
+        type: 'WIRELESS',
+        macAddress: '00:00:5e:00:53:42',
+        uplinkDeviceId: unknownId,
+      },
+    ]);
+    const withList = setup({
+      clients: { status: 200, body: clientsBody },
+    });
+    const confirmed = await withList.adapter.collectClients(config);
+    expect(confirmed.clients.find((c) => c.hostname === 'On AP')?.accessPoint).toEqual({
+      id: apId,
+      name: 'Synthetic AP',
+    });
+    expect(confirmed.clients.find((c) => c.hostname === 'On Switch')?.accessPoint).toBeNull();
+    expect(confirmed.clients.find((c) => c.hostname === 'On Unknown')?.accessPoint).toBeNull();
+
+    const withoutList = setup({
+      clients: { status: 200, body: clientsBody },
+      devices: { status: 500, body: null },
+    });
+    const missing = await withoutList.adapter.collectClients(config);
+    expect(missing.accessPoints).toBeNull();
+    expect(missing.gaps).toContain('access-points-unavailable');
+    expect(missing.clients.every((c) => c.accessPoint === null)).toBe(true);
+  });
 });
 
 const gateway = '33333333-3333-4333-8333-333333333333';
@@ -415,6 +462,42 @@ describe('UniFi internal read', () => {
     );
     expect(partial.gaps).toContain('measures-unavailable');
     expect(cut.calls.filter((path) => path.includes('/stat/sta'))).toHaveLength(MAX_PAGES);
+  });
+
+  it('stops and uses the list once when a classic page repeats the previous page', async () => {
+    const repeated = {
+      meta: { rc: 'ok' },
+      data: Array.from({ length: PAGE_LIMIT }, (_, index) => station(index)),
+    };
+    const sta = setup((path) =>
+      path.includes('/stat/sta') ? { status: 200, body: repeated } : undefined,
+    );
+    const reading = await sta.adapter.collectClients(config, true);
+    expect(sta.calls.filter((path) => path.includes('/stat/sta'))).toHaveLength(2);
+    expect(reading.gaps).not.toContain('measures-unavailable');
+    expect(reading.clients.find((item) => item.hostname === 'Synthetic phone')).toMatchObject({
+      band: '5',
+      signalDbm: -61,
+    });
+
+    const repeatedDevices = {
+      meta: { rc: 'ok' },
+      data: [
+        { mac: '00:00:5e:00:53:12', uptime: 3600, wan1: { rx_bytes: 1000, tx_bytes: 2000 } },
+        ...Array.from({ length: PAGE_LIMIT - 1 }, (_, index) => ({
+          mac: `00:00:5e:01:${(index >> 8).toString(16).padStart(2, '0')}:${(index & 0xff).toString(16).padStart(2, '0')}`,
+          uptime: 3600,
+        })),
+      ],
+    };
+    const dev = setup((path) =>
+      path.includes('/stat/device') ? { status: 200, body: repeatedDevices } : undefined,
+    );
+    const counters = await dev.adapter.collectCounters(config, true);
+    expect(dev.calls.filter((path) => path.includes('/stat/device'))).toHaveLength(2);
+    expect(counters.interfaces).toEqual([
+      { name: 'wan1', device: `${gateway}:wan1`, upSeconds: null, rxBytes: 1000, txBytes: 2000 },
+    ]);
   });
 
   it('keeps the official clients when stat/sta is refused, redirected or not JSON', async () => {
