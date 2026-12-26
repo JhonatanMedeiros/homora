@@ -6,7 +6,7 @@ import type { NetworkReading, WifiSource } from '@homora/contracts';
 import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
 import { AccessPoints } from './access-points';
-import { AttentionStat, DevicesStat } from './device-stats';
+import { AttentionLine, DevicesStat } from './device-stats';
 
 const readAt = Date.parse('2026-01-01T10:00:00.000Z');
 const counts = { '2.4': 0, '5': 0, '6': 0, unknown: 0 };
@@ -172,7 +172,7 @@ it('counts as failing only what is confirmed, and says how much is not', async (
   });
   render(
     <MemoryRouter>
-      <AttentionStat />
+      <AttentionLine />
     </MemoryRouter>,
   );
   expect(await screen.findByText('2 failures not confirmed')).toBeTruthy();
@@ -181,7 +181,7 @@ it('counts as failing only what is confirmed, and says how much is not', async (
 
 it.each([
   ['devices', DevicesStat],
-  ['attention', AttentionStat],
+  ['attention', AttentionLine],
 ])('loads the %s figure behind a skeleton, not a dash', (_, Figure) => {
   vi.stubGlobal(
     'fetch',

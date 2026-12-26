@@ -28,6 +28,8 @@ function alreadyHeld(context: ImportContext, assetId: number, profile: Profile) 
   return (
     held.icon === profile.icon &&
     held.linkType === profile.linkType &&
+    // A file from before types says nothing about one, so it cannot differ.
+    (profile.deviceType === undefined || held.deviceType === profile.deviceType) &&
     host === profile.hostUid &&
     sameItems(storedList(held.tags), profile.tags) &&
     sameItems(storedList(held.macs), profile.macs)

@@ -4,6 +4,7 @@ import type { TopologyLink, TopologyNode } from '@homora/contracts';
 import { t } from '@/i18n';
 import { IdentifyAccessPoint } from './add-link';
 import { EndLink, RemoveDependency, Unidentify } from './link-actions';
+import { rateText } from './link-rate';
 import { NodeBadges } from './node-badges';
 import { linkText, nodePath, originText, validityText } from './topology-text';
 
@@ -43,6 +44,19 @@ function LinkEntry({
           {link.label && link.kind !== 'address' ? ` (${link.label})` : ''}
         </p>
         <p className="text-xs text-muted-foreground">{originText(link)}</p>
+        {link.traffic ? (
+          <p className="text-xs tabular-nums">
+            {t('topo.rate.source', {
+              // Counters belong to one end of the link, which is named.
+              rate: `${(link.traffic.node === from.id ? from : to).name}, ${rateText({
+                ...link.traffic,
+                minutes: 5,
+                source: link.traffic.source.name,
+              })}`,
+              source: link.traffic.source.name,
+            })}
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">{validityText(link)}</p>
         {link.conflicts.map((conflict) => (
           <p key={conflict} className="text-xs font-medium text-destructive">

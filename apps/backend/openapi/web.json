@@ -48583,11 +48583,27 @@
                                             {
                                               "type": "string",
                                               "enum": [
+                                                "router",
+                                                "switch",
                                                 "access-point",
                                                 "server",
                                                 "mini-pc",
                                                 "nas",
-                                                "ups"
+                                                "ups",
+                                                "desktop",
+                                                "laptop",
+                                                "phone",
+                                                "tablet",
+                                                "watch",
+                                                "tv",
+                                                "speaker",
+                                                "console",
+                                                "camera",
+                                                "doorbell",
+                                                "printer",
+                                                "plug",
+                                                "thermostat",
+                                                "vacuum"
                                               ]
                                             },
                                             {
@@ -48810,7 +48826,29 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": ["access-point", "server", "mini-pc", "nas", "ups"]
+                                "enum": [
+                                  "router",
+                                  "switch",
+                                  "access-point",
+                                  "server",
+                                  "mini-pc",
+                                  "nas",
+                                  "ups",
+                                  "desktop",
+                                  "laptop",
+                                  "phone",
+                                  "tablet",
+                                  "watch",
+                                  "tv",
+                                  "speaker",
+                                  "console",
+                                  "camera",
+                                  "doorbell",
+                                  "printer",
+                                  "plug",
+                                  "thermostat",
+                                  "vacuum"
+                                ]
                               },
                               {
                                 "type": "null"
@@ -49144,9 +49182,21 @@
                                     "items": {
                                       "anyOf": [
                                         {
-                                          "type": "integer",
-                                          "minimum": 0,
-                                          "maximum": 9007199254740991
+                                          "type": "object",
+                                          "properties": {
+                                            "downloadBps": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 9007199254740991
+                                            },
+                                            "uploadBps": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 9007199254740991
+                                            }
+                                          },
+                                          "required": ["downloadBps", "uploadBps"],
+                                          "additionalProperties": false
                                         },
                                         {
                                           "type": "null"
@@ -49504,7 +49554,29 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": ["access-point", "server", "mini-pc", "nas", "ups"]
+                          "enum": [
+                            "router",
+                            "switch",
+                            "access-point",
+                            "server",
+                            "mini-pc",
+                            "nas",
+                            "ups",
+                            "desktop",
+                            "laptop",
+                            "phone",
+                            "tablet",
+                            "watch",
+                            "tv",
+                            "speaker",
+                            "console",
+                            "camera",
+                            "doorbell",
+                            "printer",
+                            "plug",
+                            "thermostat",
+                            "vacuum"
+                          ]
                         },
                         {
                           "type": "null"
@@ -49838,9 +49910,21 @@
                               "items": {
                                 "anyOf": [
                                   {
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 9007199254740991
+                                    "type": "object",
+                                    "properties": {
+                                      "downloadBps": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "uploadBps": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": ["downloadBps", "uploadBps"],
+                                    "additionalProperties": false
                                   },
                                   {
                                     "type": "null"
@@ -49886,6 +49970,39 @@
                     },
                     "notes": {
                       "type": "string"
+                    },
+                    "statedType": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "router",
+                            "switch",
+                            "access-point",
+                            "server",
+                            "mini-pc",
+                            "nas",
+                            "ups",
+                            "desktop",
+                            "laptop",
+                            "phone",
+                            "tablet",
+                            "watch",
+                            "tv",
+                            "speaker",
+                            "console",
+                            "camera",
+                            "doorbell",
+                            "printer",
+                            "plug",
+                            "thermostat",
+                            "vacuum"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "standalone": {
                       "type": "boolean"
@@ -50109,6 +50226,7 @@
                     "usage",
                     "version",
                     "notes",
+                    "statedType",
                     "standalone",
                     "services",
                     "sightings"
@@ -51116,9 +51234,45 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "icon": {
+                            "type": "string"
+                          },
+                          "deviceType": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "router",
+                                  "switch",
+                                  "access-point",
+                                  "server",
+                                  "mini-pc",
+                                  "nas",
+                                  "ups",
+                                  "desktop",
+                                  "laptop",
+                                  "phone",
+                                  "tablet",
+                                  "watch",
+                                  "tv",
+                                  "speaker",
+                                  "console",
+                                  "camera",
+                                  "doorbell",
+                                  "printer",
+                                  "plug",
+                                  "thermostat",
+                                  "vacuum"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
-                        "required": ["uid", "name"],
+                        "required": ["uid", "name", "icon", "deviceType"],
                         "additionalProperties": false
                       }
                     }
@@ -52359,7 +52513,29 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": ["access-point", "server", "mini-pc", "nas", "ups"]
+                                "enum": [
+                                  "router",
+                                  "switch",
+                                  "access-point",
+                                  "server",
+                                  "mini-pc",
+                                  "nas",
+                                  "ups",
+                                  "desktop",
+                                  "laptop",
+                                  "phone",
+                                  "tablet",
+                                  "watch",
+                                  "tv",
+                                  "speaker",
+                                  "console",
+                                  "camera",
+                                  "doorbell",
+                                  "printer",
+                                  "plug",
+                                  "thermostat",
+                                  "vacuum"
+                                ]
                               },
                               {
                                 "type": "null"
@@ -52578,6 +52754,51 @@
                               }
                             ]
                           },
+                          "traffic": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "node": {
+                                    "type": "string"
+                                  },
+                                  "downloadBps": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "uploadBps": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "at": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "source": {
+                                    "type": "object",
+                                    "properties": {
+                                      "connectionId": {
+                                        "type": "number"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": ["connectionId", "name"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": ["node", "downloadBps", "uploadBps", "at", "source"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "linkId": {
                             "type": ["number", "null"]
                           },
@@ -52606,6 +52827,7 @@
                           "band",
                           "signalDbm",
                           "signalPercent",
+                          "traffic",
                           "linkId",
                           "conflicts"
                         ],
@@ -53804,9 +54026,45 @@
                                         },
                                         "name": {
                                           "type": "string"
+                                        },
+                                        "icon": {
+                                          "type": "string"
+                                        },
+                                        "deviceType": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "enum": [
+                                                "router",
+                                                "switch",
+                                                "access-point",
+                                                "server",
+                                                "mini-pc",
+                                                "nas",
+                                                "ups",
+                                                "desktop",
+                                                "laptop",
+                                                "phone",
+                                                "tablet",
+                                                "watch",
+                                                "tv",
+                                                "speaker",
+                                                "console",
+                                                "camera",
+                                                "doorbell",
+                                                "printer",
+                                                "plug",
+                                                "thermostat",
+                                                "vacuum"
+                                              ]
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
-                                      "required": ["uid", "name"],
+                                      "required": ["uid", "name", "icon", "deviceType"],
                                       "additionalProperties": false
                                     },
                                     {

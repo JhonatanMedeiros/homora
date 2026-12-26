@@ -4,7 +4,7 @@ import { Button } from '@homora/ui/button';
 import { Disclosure } from '@homora/ui/disclosure';
 import type { TopologyNode } from '@homora/contracts';
 import { t } from '@/i18n';
-import { NodeIcon } from './node-box';
+import { NodeIcon } from './node-icon';
 
 const LOOSE_SHOWN = 40;
 

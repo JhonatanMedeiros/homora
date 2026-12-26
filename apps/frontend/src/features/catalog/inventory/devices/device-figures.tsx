@@ -81,13 +81,13 @@ export function DeviceRate({ usage }: { usage: DeviceUsage | null }) {
   const rate = usage?.rate;
   if (!rate) return <Absent label={t('netdev.notMeasured')} />;
   return (
-    <span className="flex flex-col font-mono text-xs tabular-nums">
-      <span>
+    <span className="flex flex-col font-mono text-xs whitespace-nowrap tabular-nums">
+      <span className="text-accent-text">
         <span aria-hidden="true">↓ </span>
         <span className="sr-only">{t('netdev.download')}: </span>
         {mbps(rate.downloadBps)}
       </span>
-      <span className="text-muted-foreground">
+      <span className="text-info">
         <span aria-hidden="true">↑ </span>
         <span className="sr-only">{t('netdev.upload')}: </span>
         {mbps(rate.uploadBps)}
@@ -96,48 +96,55 @@ export function DeviceRate({ usage }: { usage: DeviceUsage | null }) {
   );
 }
 
-/** Unbroken stretches of the measured points: a gap breaks the line, it is not a zero. */
-function runs(values: readonly (number | null)[], x: number, y: (value: number) => number) {
-  const found: string[][] = [];
-  let open: string[] | null = null;
-  for (const [index, value] of values.entries()) {
-    if (value === null) open = null;
-    else {
-      if (!open) found.push((open = []));
-      open.push(`${index * x},${y(value)}`);
-    }
-  }
-  return found;
-}
+const SLOT = 6;
+/** The line received grows up from and sent grows down from, in a box 22 units tall. */
+const AXIS = 13;
 
+/**
+ * The last hour, one pair of bars for each five minutes: received above the line, sent below, on
+ * the scale of this device's own peak. A block nobody measured is left empty, without the line.
+ */
 export function Sparkline({ usage, className }: { usage: DeviceUsage | null; className?: string }) {
   const values = usage?.hour ?? [];
   const measured = values.filter((value) => value !== null);
   if (measured.length === 0) return <Absent label={t('netdev.notMeasured')} />;
-  const peak = Math.max(...measured);
-  const y = (value: number) => 20 - (peak === 0 ? 0 : (value / peak) * 18);
-  const x = 72 / (values.length - 1);
+  const down = Math.max(...measured.map((value) => value.downloadBps));
+  const up = Math.max(...measured.map((value) => value.uploadBps));
+  const peak = Math.max(1, down, up);
+  const tall = (value: number, room: number) =>
+    value > 0 ? Math.max(1, (value / peak) * room) : 0;
   return (
     <svg
       role="img"
-      aria-label={t('netdev.hourLabel', { peak: formatMbps(peak), count: measured.length })}
-      viewBox="0 0 72 22"
+      aria-label={t('netdev.hourLabel', {
+        down: formatMbps(down),
+        up: formatMbps(up),
+        count: measured.length,
+      })}
+      viewBox={`0 0 ${values.length * SLOT} 22`}
       preserveAspectRatio="none"
-      className={cn('h-[22px] w-[72px] overflow-visible text-accent-text', className)}
+      className={cn('h-[22px] w-[72px]', className)}
     >
-      {runs(values, x, y).map((run) => (
-        <polyline
-          key={run[0]}
-          // A single point is drawn as a dot, by repeating it under a round cap.
-          points={run.length === 1 ? `${run[0]} ${run[0]}` : run.join(' ')}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={run.length === 1 ? 3 : 1.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
+      {values.map((value, index) => {
+        const x = index * SLOT;
+        if (!value) return null;
+        const received = tall(value.downloadBps, AXIS - 1);
+        const sent = tall(value.uploadBps, 22 - AXIS - 1);
+        return (
+          // Blocks never move within one drawing, so their position names them.
+          <g key={x}>
+            <rect x={x} y={AXIS - 0.5} width={SLOT - 1} height="1" className="fill-border" />
+            <rect
+              x={x}
+              y={AXIS - 0.5 - received}
+              width={SLOT - 1}
+              height={received}
+              className="fill-accent-text"
+            />
+            <rect x={x} y={AXIS + 0.5} width={SLOT - 1} height={sent} className="fill-info" />
+          </g>
+        );
+      })}
     </svg>
   );
 }

@@ -2,49 +2,54 @@
 import { Link } from 'react-router';
 import { networkConsumerRoutes, type Consumer, type ConsumerSource } from '@homora/contracts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@homora/ui/card';
+import { DeviceArt } from '@/components/device-art';
+import { ServiceIcon } from '@/components/service-icon';
 import { formatBytes } from '@/lib/data-units';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
-import { DeviceIcon, devicePath, sourcePollMs } from '../devices/index';
+import { devicePath, sourcePollMs } from '../devices/index';
 import { Loaded } from '../section';
 
-const SHOWN = 5;
+const SHOWN = 6;
 
 const total = (consumer: Consumer) => consumer.downloadBytes + consumer.uploadBytes;
 
-function Row({ consumer, max }: { consumer: Consumer; max: number }) {
+/** The tile fills from the bottom in proportion to the first one, which fills it whole. */
+function Tile({ consumer, max }: { consumer: Consumer; max: number }) {
   const name = consumer.device?.name ?? consumer.hostname ?? consumer.mac ?? t('netdev.unnamed');
+  const share = max === 0 ? 0 : (total(consumer) / max) * 100;
   return (
-    <li className="relative flex min-w-0 items-center gap-2.5 pointer-coarse:min-h-11">
-      <DeviceIcon
-        icon={consumer.device?.icon ?? ''}
-        name={name}
-        link={consumer.device?.linkType ?? 'unknown'}
-        type={consumer.device?.deviceType ?? null}
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex min-h-5 items-baseline justify-between gap-2">
-          {consumer.device ? (
-            <Link
-              to={devicePath(consumer.device.uid)}
-              className="truncate rounded-sm outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring"
-            >
-              {name}
-            </Link>
-          ) : (
-            <span className="truncate">{name}</span>
-          )}
-          <span className="shrink-0 font-mono text-xs tabular-nums">
-            {formatBytes(total(consumer))}
-          </span>
-        </span>
-        <span aria-hidden="true" className="h-1 rounded-full bg-muted">
+    <li className="relative flex min-w-0 flex-col items-center gap-1.5">
+      <span className="font-mono text-xs font-semibold tabular-nums">
+        {formatBytes(total(consumer))}
+      </span>
+      <span className="relative grid h-24 w-full place-items-center overflow-hidden rounded-xl bg-muted">
+        {share > 0 ? (
           <span
-            className="block h-1 rounded-full bg-primary"
-            style={{ width: `${max === 0 ? 0 : (total(consumer) / max) * 100}%` }}
+            aria-hidden="true"
+            data-share={Math.round(share)}
+            className="absolute inset-x-0 bottom-0 border-t-2 border-primary bg-primary/15"
+            style={{ height: `${share}%` }}
           />
+        ) : null}
+        <span className="relative grid size-16 place-items-center [&_img]:size-10">
+          {consumer.device?.icon ? (
+            <ServiceIcon icon={consumer.device.icon} name={name} />
+          ) : (
+            <DeviceArt kind={consumer.device?.deviceType ?? 'unknown'} className="size-16" />
+          )}
         </span>
       </span>
+      {consumer.device ? (
+        <Link
+          to={devicePath(consumer.device.uid)}
+          className="line-clamp-2 max-w-full rounded-sm text-center break-words outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+        >
+          {name}
+        </Link>
+      ) : (
+        <span className="line-clamp-2 max-w-full text-center break-words">{name}</span>
+      )}
     </li>
   );
 }
@@ -70,10 +75,10 @@ function Sources({ sources }: { sources: readonly ConsumerSource[] }) {
       </p>
       <ol
         aria-label={t('netconsumers.list', { name: source.name })}
-        className="m-0 flex list-none flex-col gap-3 p-0 text-sm"
+        className="m-0 grid list-none grid-cols-3 gap-3 p-0 text-sm lg:grid-cols-6"
       >
         {source.items.slice(0, SHOWN).map((consumer) => (
-          <Row key={consumer.id} consumer={consumer} max={total(source.items[0]!)} />
+          <Tile key={consumer.id} consumer={consumer} max={total(source.items[0]!)} />
         ))}
       </ol>
     </div>

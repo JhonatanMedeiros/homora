@@ -107,15 +107,27 @@ By default, the Summary starts with pins, state counts and what needs attention.
 **Network**, in the sidebar (under **More** on a phone), gathers what Homora already knows about your
 network. Its **Overview** works with no integration and reads from the top:
 
-- **Four figures**: whether your [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline)
-  answer, how many registered devices are online, the last speed test, and what needs attention, devices that do not
-  answer named first. Each opens the screen behind it.
-- **Internet traffic** of the last hour, when an OpenWrt connection records it: received above, sent below, one bar
-  per minute. The figures beside it are the average of one minute, with its time, not the traffic at this instant.
-  Shaded time was not measured. **Values by minute** has the same numbers as a table. Without recorded traffic, the
+- **One sentence** on what your
+  [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline) answer and whether a current
+  reading says an access point is disconnected, then what needs attention, devices that do not answer named first, and
+  the last speed test.
+- **The path** internet → router → devices. The internet stop says what the references answer; the router stop names the
+  record where you said the internet enters (in [Topology](inventory.md#topology)), or else the traffic source; the
+  devices stop says how many are online. Each opens the screen behind it. Between the internet and the router, two bands
+  as thick as the average of the last measured minute of the WAN interface, with its time. A dashed line means no
+  reading, or a reading too old to be that of now. The stretch to the devices has no thickness, because nothing measures
+  its total.
+- **Internet in the last 24 h**: one mark per hour. Solid answered, **!** some checks failed, **×** none answered, and a
+  dashed outline means nothing was checked.
+- **Internet traffic** of the last 24 hours, when an OpenWrt connection records it: received above, sent below, one bar
+  per interval. Shaded time was not measured, and the rates are also in a table. Without recorded traffic, the
   connectivity references and the speed test take this place. If the traffic sources cannot be read, the screen says
   so and offers to try again.
-- **Most traffic in 24 h**, per source, when a source counts traffic per client. It includes local traffic.
+- **Most traffic in 24 h**, per source, when a source counts traffic per client: up to six tiles, each filled in
+  proportion to the first. It includes local traffic.
+- **Wi-Fi signal strength**: each client of a current reading that states its signal, placed from -90 to -30 dBm in
+  steps of 5, with -70 or worse counted as weak. A column draws three and counts the rest; **Signal of each client** has
+  them all in a table, with a link to each registered device. On a wide screen the drawings are links too.
 - **What is failing now**, with its [likely cause](#failure-impact), and the **access points** with their clients
   and weak signals. As in **Wi-Fi**, **≥** marks a count from a partial reading, and **—** one the source could not
   make.

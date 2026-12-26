@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
-import type { NetworkEventEntry } from '@homora/contracts';
+import type { NetworkEventEntry, NetworkEvents } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
+import { DeviceArt } from '@/components/device-art';
 import { formatShortDateTime, t } from '@/i18n';
-import { devicePath } from '../devices/index';
+import { DeviceIcon, devicePath } from '../devices/index';
 import { EntryRow } from './entry-row';
 
 type Change = Extract<NetworkEventEntry, { type: 'change' }>;
@@ -48,10 +49,37 @@ function toneOf({ kind, present }: Change) {
   return present ? 'up' : 'quiet';
 }
 
-export function ChangeEntry({ entry, hour }: { entry: Change; hour?: string }) {
+/** The client as its record draws it, or the access point the change is about. */
+function Art({ entry, device }: { entry: Change; device?: NetworkEvents['devices'][number] }) {
+  if (!entry.client)
+    return (
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted">
+        <DeviceArt kind="access-point" className="size-8" />
+      </span>
+    );
+  return (
+    <DeviceIcon
+      icon={device?.icon ?? ''}
+      name={device?.name ?? entry.client.name ?? ''}
+      type={device?.deviceType ?? null}
+    />
+  );
+}
+
+export function ChangeEntry({
+  entry,
+  hour,
+  device,
+}: {
+  entry: Change;
+  hour?: string;
+  /** The record of the client, when a person linked it. */
+  device?: NetworkEvents['devices'][number];
+}) {
   const uid = entry.client?.deviceUid;
   return (
     <EntryRow
+      art={<Art entry={entry} device={device} />}
       at={entry.lastAt}
       hour={hour}
       tone={toneOf(entry)}

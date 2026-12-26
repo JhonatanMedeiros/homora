@@ -67,6 +67,8 @@ export function writeProfile(
     tags: JSON.stringify([...new Set(input.tags)]),
     linkType: input.linkType,
     macs: JSON.stringify([...new Set(input.macs)]),
+    // Left out, the stored one stays.
+    ...(input.deviceType === undefined ? {} : { deviceType: input.deviceType }),
     hostId,
     hostSince: hostSince(deviceProfile(db, assetId), hostId, now),
     updatedAt: now,
@@ -79,10 +81,11 @@ export function writeProfile(
     .run();
 }
 
-const profileOf = ({ icon, tags, linkType, macs, hostUid }: NetworkDeviceInput) => ({
+const profileOf = ({ icon, tags, linkType, deviceType, macs, hostUid }: NetworkDeviceInput) => ({
   icon,
   tags,
   linkType,
+  deviceType,
   macs,
   hostUid,
 });

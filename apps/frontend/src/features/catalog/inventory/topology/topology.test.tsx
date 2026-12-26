@@ -44,6 +44,7 @@ const link = (from: string, to: string, more: Partial<TopologyLink> = {}): Topol
   band: null,
   signalDbm: null,
   signalPercent: null,
+  traffic: null,
   linkId: 7,
   conflicts: [],
   ...more,
@@ -114,6 +115,54 @@ const entered: Topology = {
   ],
 };
 
+/** One WAN interface with a measured minute: 40 Mbps received, 8 sent. */
+function traffic(pathname: string) {
+  if (pathname.endsWith('/sources'))
+    return Response.json({
+      sources: [
+        {
+          connectionId: 2,
+          name: 'Synthetic router',
+          provider: 'openwrt',
+          collects: true,
+          recording: true,
+          devices: [{ device: 'eth1', names: ['wan'], skipped: null }],
+          attemptedAt: now,
+          failure: null,
+        },
+      ],
+    });
+  return Response.json({
+    period: '1h',
+    from: now - 3_600_000,
+    to: now,
+    stepMs: 60_000,
+    points: [{ at: now - 60_000, rxBytes: 300_000_000, txBytes: 60_000_000, coveredMs: 60_000 }],
+    rxBytes: 300_000_000,
+    txBytes: 60_000_000,
+    coveredMs: 60_000,
+  });
+}
+
+const measuredRate = (downloadBps: number, uploadBps: number): TopologyLink['traffic'] => ({
+  node: 'desk',
+  downloadBps,
+  uploadBps,
+  at: now,
+  source: { connectionId: 1, name: 'Synthetic controller' },
+});
+const trafficked = (carried: TopologyLink['traffic']): Topology => ({
+  ...physical,
+  links: physical.links.map((item) =>
+    item.from === 'desk' ? { ...item, traffic: carried } : item,
+  ),
+});
+const bands = (map: HTMLElement) =>
+  [...map.querySelectorAll('[data-band]')].map((path) => [
+    (path as SVGElement).dataset.band,
+    Number(path.getAttribute('stroke-width')),
+  ]);
+
 function serve(answers: Partial<Record<Topology['view'], Topology | null>>) {
   const writes: { path: string; method: string; body: unknown }[] = [];
   vi.stubGlobal(
@@ -130,6 +179,7 @@ function serve(answers: Partial<Record<Topology['view'], Topology | null>>) {
           ? Response.json({ id: 1 }, { status: 201 })
           : Response.json({ ok: true });
       }
+      if (pathname.startsWith('/api/network-traffic')) return traffic(pathname);
       if (pathname === '/api/inventory/choices')
         return Response.json({
           assets: [
@@ -194,7 +244,7 @@ describe('the topology view', () => {
     expect(screen.getByText(/is out of date\. That reading did not cover/u)).toBeTruthy();
   });
 
-  it('draws a node with what its record says it is, or else how it connects', async () => {
+  it('draws a node with what its record says it is, or else a neutral drawing', async () => {
     serve({
       physical: {
         ...physical,
@@ -210,11 +260,11 @@ describe('the topology view', () => {
     show();
     const map = await screen.findByRole('group', { name: /Diagram of/u });
     const drawn = (name: RegExp) =>
-      within(map).getByRole('button', { name }).querySelector('svg')!.getAttribute('class');
-    expect(drawn(/^Desk/u)).toMatch(/lucide-pc-case/u);
-    expect(drawn(/^Phone/u)).toMatch(/lucide-wifi/u);
-    // Nothing said about it: the icon of its kind of node.
-    expect(drawn(/^Switch/u)).toMatch(/lucide-server/u);
+      within(map).getByRole('button', { name }).querySelector('svg')!.dataset.art;
+    expect(drawn(/^Desk/u)).toBe('mini-pc');
+    // How it connects says nothing about what it is.
+    expect(drawn(/^Phone/u)).toBe('unknown');
+    expect(drawn(/^Synthetic AP/u)).toBe('access-point');
   });
 
   it('keeps the internet on the map when the references cannot be read', async () => {
@@ -235,7 +285,8 @@ describe('the topology view', () => {
     // Drawn once, as a node of the tree, and no longer standing apart.
     expect(within(map).queryByRole('link', { name: /Internet/u })).toBeNull();
     expect(screen.queryByText(/The internet stands apart/u)).toBeNull();
-    await waitFor(() => expect(internet.textContent).toBe('InternetUnknown'));
+    // The WAN interface's last minute is written under the state the references give.
+    await waitFor(() => expect(internet.textContent).toMatch(/^InternetUnknown↓40 ↑8 Mbps/u));
     const entry = within(map).getByRole('button', { name: /^Switch/u });
     expect(entry.textContent).toMatch(/Internet enters here.*Link added by you/u);
     expect(map.querySelectorAll('path[stroke-dasharray="7 5"]')).toHaveLength(2);
@@ -452,7 +503,7 @@ describe('the topology view', () => {
     expect(within(map).getByRole('button', { name: /^400 items/u }).textContent).toMatch(
       /not drawn: search or use the list/u,
     );
-    expect(within(map).getAllByRole('button').length).toBeLessThanOrEqual(150);
+    expect(map.querySelectorAll('[data-node]').length).toBeLessThanOrEqual(150);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Node 399' } });
     expect(await within(map).findByRole('button', { name: /^Node 399/u })).toBeTruthy();
   });
@@ -579,5 +630,89 @@ describe('tree', () => {
     const items = visibleItems(buildForest({ nodes, links }), new Set(), false, nodes.length)!;
     expect(items).toHaveLength(nodes.length);
     expect(layout(items).at.size).toBe(nodes.length);
+  });
+
+  it('draws received and sent beside a measured link, wider for more traffic', async () => {
+    serve({ physical: trafficked(measuredRate(100_000_000, 1_000_000)) });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    expect(bands(map)).toEqual([
+      ['down', 9],
+      ['up', 2.25],
+    ]);
+    // The line that says who vouches for the link keeps its stroke.
+    expect(map.querySelector('path[stroke-dasharray="7 5"]')!.getAttribute('stroke-width')).toBe(
+      '1.5',
+    );
+    expect(within(map).getByRole('button', { name: /^Desk/u }).textContent).toMatch(
+      /↓100 ↑1 Mbps5-minute average: 100 Mbps received, 1 Mbps sent/u,
+    );
+    expect(screen.getByText(/averages of the last 5 minutes/u)).toBeTruthy();
+  });
+
+  it('writes a measured zero and draws no band for it', async () => {
+    serve({ physical: trafficked(measuredRate(0, 0)) });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    expect(bands(map)).toEqual([]);
+    expect(within(map).getByRole('button', { name: /^Desk/u }).textContent).toMatch(/↓0 ↑0 Mbps/u);
+  });
+
+  it('draws neither a band nor a zero where nothing was measured', async () => {
+    serve({ physical });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    expect(bands(map)).toEqual([]);
+    expect(map.textContent).not.toMatch(/Mbps/u);
+  });
+
+  it('gives the internet link the last minute of the one WAN interface', async () => {
+    serve({ physical: entered });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    await within(map).findByText(/1-minute average: 40 Mbps received, 8 Mbps sent/u);
+    expect(bands(map).map(([side]) => side)).toEqual(['down', 'up']);
+  });
+
+  it('collapses and expands what hangs from a node, and a search opens it', async () => {
+    serve({ physical });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    const toggle = within(map).getByRole('button', { name: 'Collapse Switch' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(toggle);
+    expect(within(map).queryByRole('button', { name: /^Desk/u })).toBeNull();
+    expect(within(map).getByRole('button', { name: /^Switch/u }).textContent).toMatch(
+      /1 item folded/u,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(within(map).getByRole('button', { name: /^Desk/u })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    expect(within(map).queryByRole('button', { name: /^Desk/u })).toBeNull();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Desk' } });
+    expect(await within(map).findByRole('button', { name: /^Desk/u })).toBeTruthy();
+    expect(within(map).queryByRole('button', { name: /^Collapse/u })).toBeNull();
+  });
+
+  it('offers the actions of a node in a menu that the keyboard can open', async () => {
+    serve({ physical });
+    show();
+    const map = await screen.findByRole('group', { name: /Diagram of/u });
+    // The context menu key and Shift+F10 reach the page as this event.
+    fireEvent.contextMenu(within(map).getByRole('button', { name: /^Switch/u }));
+    const menu = await screen.findByRole('menu', { name: 'Switch' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Open record', 'Collapse group', 'Add a link from here']);
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Add a link from here' }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole('combobox', { name: /^From/u }).textContent ||
+          (within(dialog).getByRole('combobox', { name: /^From/u }) as HTMLSelectElement).value,
+      ).toMatch(/Switch|uid-switch/u),
+    );
   });
 });

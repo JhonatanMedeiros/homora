@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { retireAsset } from '../history/index.js';
 import { recordClientTraffic } from './client-traffic.js';
 import { listConsumers } from './consumer-views.js';
-import { deviceUsage } from './device-usage.js';
+import { deviceUsage, latestDeviceRates } from './device-usage.js';
 import { resetDeviceSource, setDeviceSource, withdrawAllConsent } from './device-sources.js';
 import { purgeSightings, recordSightings } from './sightings.js';
 
@@ -227,7 +227,10 @@ it('gives a record its latest rate, the last hour with gaps, and the day it meas
   const usage = deviceUsage(db, [record], now).get(record)!;
   // 750,000 bytes in one measured minute.
   expect(usage.rate).toEqual({ downloadBps: 100_000, uploadBps: 0, at: START });
-  expect(usage.hour).toEqual([...Array.from({ length: 11 }, () => null), 100_000]);
+  expect(usage.hour).toEqual([
+    ...Array.from({ length: 11 }, () => null),
+    { downloadBps: 100_000, uploadBps: 0 },
+  ]);
   expect([usage.dayDownloadBytes, usage.dayCoveredMs]).toEqual([750_000, MINUTE]);
   expect(usage.source).toEqual({ connectionId: id, name: 'Controller' });
   // Minutes later nothing recent was measured: unknown, not zero, while the day keeps its total.
@@ -250,8 +253,23 @@ it('adds the rates of two clients of one record measured at once, and not their 
   ]);
   const usage = deviceUsage(db, [record], START + 2 * MINUTE).get(record)!;
   expect(usage.rate).toEqual({ downloadBps: 16_000_000, uploadBps: 100_000, at: START });
-  expect(usage.hour.at(-1)).toBe(16_100_000);
+  expect(usage.hour.at(-1)).toEqual({ downloadBps: 16_000_000, uploadBps: 100_000 });
   expect([usage.dayDownloadBytes, usage.dayCoveredMs]).toEqual([120_000_000, MINUTE]);
+});
+
+it('reads for the topology only what was measured in the two latest blocks', () => {
+  const record = asset();
+  read(0, [{ n: 1, down: 0 }]);
+  link(record);
+  expect(latestDeviceRates(db, START).size).toBe(0);
+  read(1, [{ n: 1, down: 750_000 }]);
+  expect(latestDeviceRates(db, START + 2 * MINUTE).get(record)).toEqual({
+    downloadBps: 100_000,
+    uploadBps: 0,
+    at: START,
+    source: { connectionId: id, name: 'Controller' },
+  });
+  expect(latestDeviceRates(db, START + 20 * MINUTE).size).toBe(0);
 });
 
 it('ranks the traffic of an archived record without leading to it', () => {

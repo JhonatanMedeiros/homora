@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { NetworkEventEntry } from '@homora/contracts';
+import type { NetworkEventEntry, NetworkEvents } from '@homora/contracts';
 import type { Incident } from '@homora/shared';
 import { useOpenerFocus } from '@/hooks/use-opener-focus';
 import { dates, t } from '@/i18n';
@@ -18,9 +18,11 @@ const hourOf = (entry: NetworkEventEntry) =>
 
 export function Timeline({
   entries,
+  devices,
   onChanged,
 }: {
   entries: readonly NetworkEventEntry[];
+  devices: NetworkEvents['devices'];
   /** An update was written to an incident, which may have closed it. */
   onChanged: () => void;
 }) {
@@ -42,7 +44,14 @@ export function Timeline({
           const own = hourOf(entry);
           const hour = before && hourOf(before) === own ? undefined : own;
           if (entry.type === 'change')
-            return <ChangeEntry key={entry.id} entry={entry} hour={hour} />;
+            return (
+              <ChangeEntry
+                key={entry.id}
+                entry={entry}
+                hour={hour}
+                device={devices.find((item) => item.uid === entry.client?.deviceUid)}
+              />
+            );
           if (entry.type === 'gap') return <GapEntry key={entry.id} entry={entry} hour={hour} />;
           if (entry.type === 'measurement')
             return <MeasurementEntry key={entry.id} entry={entry} hour={hour} />;

@@ -4,7 +4,7 @@
  * one that measured latest.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { and, eq, gte, inArray } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNotNull } from 'drizzle-orm';
 import type { DeviceUsage } from '@homora/contracts';
 import {
   integrationInstances,
@@ -39,6 +39,17 @@ function together(clients: Iterable<Block>) {
   return sum;
 }
 
+const ratesOf = (block: ReturnType<typeof together>) => ({
+  downloadBps: Math.round(block.downloadBps),
+  uploadBps: Math.round(block.uploadBps),
+});
+
+/** The block being filled may have nothing yet, so the one before it still counts as latest. */
+function latestOf(blocks: ReadonlyMap<number, ReturnType<typeof together>>, current: number) {
+  const at = [current, current - BUCKET_MS].find((start) => blocks.has(start));
+  return at === undefined ? null : { ...ratesOf(blocks.get(at)!), at };
+}
+
 /** `current` is the start of the block being filled. */
 function usageOf({ connectionId, name, blocks: held }: Source, current: number): DeviceUsage {
   const blocks = new Map([...held].map(([start, clients]) => [start, together(clients.values())]));
@@ -48,21 +59,12 @@ function usageOf({ connectionId, name, blocks: held }: Source, current: number):
     total.uploadBytes += block.uploadBytes;
     total.coveredMs += block.coveredMs;
   }
-  // The block being filled may have nothing yet, so the one before it still counts as latest.
-  const at = [current, current - BUCKET_MS].find((start) => blocks.has(start));
-  const latest = at === undefined ? undefined : blocks.get(at)!;
   return {
     source: { connectionId, name },
-    rate: latest
-      ? {
-          downloadBps: Math.round(latest.downloadBps),
-          uploadBps: Math.round(latest.uploadBps),
-          at: at!,
-        }
-      : null,
+    rate: latestOf(blocks, current),
     hour: Array.from({ length: DEVICE_USAGE_POINTS }, (_, index) => {
       const block = blocks.get(current - (DEVICE_USAGE_POINTS - 1 - index) * BUCKET_MS);
-      return block ? Math.round(block.downloadBps + block.uploadBps) : null;
+      return block ? ratesOf(block) : null;
     }),
     dayDownloadBytes: total.downloadBytes,
     dayUploadBytes: total.uploadBytes,
@@ -72,14 +74,11 @@ function usageOf({ connectionId, name, blocks: held }: Source, current: number):
 
 const newest = (source: Source) => Math.max(...source.blocks.keys());
 
-/** By asset id; a record no source counted has no entry. */
-export function deviceUsage(
-  db: DatabaseSync,
-  assetIds: readonly number[],
-  now: number,
-): Map<number, DeviceUsage> {
-  if (assetIds.length === 0) return new Map();
-  const current = Math.floor(now / BUCKET_MS) * BUCKET_MS;
+/**
+ * The blocks kept since `from`, grouped by record and source, for one set of records or for every
+ * linked one. One query however many records there are.
+ */
+function heldBlocks(db: DatabaseSync, from: number, assetIds?: readonly number[]) {
   const rows = syncDatabase(db)
     .select({
       assetId: sightings.assetId,
@@ -96,8 +95,8 @@ export function deviceUsage(
     .innerJoin(integrationInstances, eq(integrationInstances.id, sightings.connectionId))
     .where(
       and(
-        inArray(sightings.assetId, [...assetIds]),
-        gte(traffic.startAt, current + BUCKET_MS - DEVICE_LIMITS.historyMs),
+        assetIds ? inArray(sightings.assetId, [...assetIds]) : isNotNull(sightings.assetId),
+        gte(traffic.startAt, from),
       ),
     )
     .all();
@@ -126,7 +125,39 @@ export function deviceUsage(
       const [chosen] = [...sources.values()].sort(
         (a, b) => newest(b) - newest(a) || a.connectionId - b.connectionId,
       );
-      return [assetId, usageOf(chosen!, current)];
+      return [assetId, chosen!];
+    }),
+  );
+}
+
+const blockAt = (now: number) => Math.floor(now / BUCKET_MS) * BUCKET_MS;
+
+/** By asset id; a record no source counted has no entry. */
+export function deviceUsage(
+  db: DatabaseSync,
+  assetIds: readonly number[],
+  now: number,
+): Map<number, DeviceUsage> {
+  if (assetIds.length === 0) return new Map();
+  const current = blockAt(now);
+  const found = heldBlocks(db, current + BUCKET_MS - DEVICE_LIMITS.historyMs, assetIds);
+  return new Map([...found].map(([assetId, source]) => [assetId, usageOf(source, current)]));
+}
+
+/**
+ * The latest five-minute average of every linked record, by asset id. It reads two blocks and not
+ * the day behind them, so it stays small however many records are asked for.
+ */
+export function latestDeviceRates(db: DatabaseSync, now: number) {
+  const current = blockAt(now);
+  const found = heldBlocks(db, current - BUCKET_MS);
+  return new Map(
+    [...found].flatMap(([assetId, { connectionId, name, blocks }]) => {
+      const summed = new Map(
+        [...blocks].map(([start, clients]) => [start, together(clients.values())]),
+      );
+      const latest = latestOf(summed, current);
+      return latest ? [[assetId, { ...latest, source: { connectionId, name } }] as const] : [];
     }),
   );
 }

@@ -62,6 +62,8 @@ export const deviceProfileInput = z.strictObject({
   icon: deviceIcon.default(''),
   tags: z.array(tag).max(TAGS_MAX_PER_SERVICE).default([]),
   linkType: linkType.default('unknown'),
+  /** What a person says the thing is. Omitted keeps what is stored; null clears it. */
+  deviceType: z.enum(DEVICE_TYPES).nullable().optional(),
   macs: z.array(mac).max(DEVICE_LIMITS.macs).default([]),
   hostUid: inventoryUid.nullable().default(null),
 });
@@ -90,7 +92,7 @@ export const networkDeviceSchema = z.object({
   icon: z.string(),
   tags: z.array(z.string()),
   linkType,
-  /** What the record says it is, for the icon when nobody chose one; null when it does not say. */
+  /** What it is, for the drawing when nobody chose an icon; null when nothing says. */
   deviceType: z.enum(DEVICE_TYPES).nullable(),
   state,
   /** What the state rests on; null when there is nothing current to rest it on. */
@@ -135,8 +137,10 @@ export const deviceUsageSchema = z.object({
   source: sourceRef,
   /** Average of the latest five-minute block; null when the last minutes were not measured. */
   rate: z.object({ downloadBps: count, uploadBps: count, at: timestamp }).nullable(),
-  /** Average bit/s, both directions, of each five minutes of the last hour, oldest first. */
-  hour: z.array(count.nullable()).length(DEVICE_USAGE_POINTS),
+  /** Average bit/s of each five minutes of the last hour, oldest first; null was not measured. */
+  hour: z
+    .array(z.object({ downloadBps: count, uploadBps: count }).nullable())
+    .length(DEVICE_USAGE_POINTS),
   dayDownloadBytes: count,
   dayUploadBytes: count,
   /** How much of the last day the totals were measured over. */
@@ -180,6 +184,8 @@ export type DeviceSighting = z.output<typeof sightingSchema>;
 export const networkDeviceDetailSchema = listedDeviceSchema.extend({
   version: recordVersion,
   notes: z.string(),
+  /** The type a person chose for this device; null leaves `deviceType` to the record. */
+  statedType: z.enum(DEVICE_TYPES).nullable(),
   /** Registered in Network, rather than equipment that was already in the inventory. */
   standalone: z.boolean(),
   services: z.array(assetMonitorSchema),
@@ -391,8 +397,10 @@ export const wifiClientSchema = z.object({
   band: z.enum(DEVICE_BANDS).nullable(),
   signalDbm: z.number().int().nullable(),
   signalPercent: z.number().int().nullable(),
-  /** The record a person linked it to. */
-  device: inventoryRef.nullable(),
+  /** The record a person linked it to, with how it is drawn. */
+  device: inventoryRef
+    .extend({ icon: z.string(), deviceType: z.enum(DEVICE_TYPES).nullable() })
+    .nullable(),
 });
 export type WifiClient = z.output<typeof wifiClientSchema>;
 

@@ -33,6 +33,7 @@ export function createGraph() {
         band: null,
         signalDbm: null,
         signalPercent: null,
+        traffic: null,
         linkId: null,
         conflicts: [],
         ...link,

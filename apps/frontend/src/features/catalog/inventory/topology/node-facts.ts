@@ -9,7 +9,7 @@ function wirelessText(link: TopologyLink) {
 }
 
 /** How it hangs from its parent, or what it is when it hangs from nothing. */
-export function nodeFacts({ node, link, below }: NodeItem) {
+export function nodeFacts({ node, link, below, folded }: NodeItem) {
   return [
     link
       ? link.kind === 'wireless'
@@ -24,6 +24,8 @@ export function nodeFacts({ node, link, below }: NodeItem) {
         : ''
       : '',
     node.unregistered > 0 ? t('topo.more', { count: node.unregistered }) : '',
+    folded ? t('topo.folded', { count: folded.count }) : '',
+    folded?.offline ? t('topo.group.offline', { count: folded.offline }) : '',
   ]
     .filter(Boolean)
     .join(' · ');

@@ -7,7 +7,7 @@ import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { formatBytes } from '@/lib/data-units';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
-import { CollectionStatus, Consent, devicePath, sourcePollMs } from '../devices/index';
+import { CollectionStatus, Consent, DeviceIcon, devicePath, sourcePollMs } from '../devices/index';
 import { Loaded, Section } from '../section';
 
 const moved = (consumer: Consumer) => consumer.downloadBytes + consumer.uploadBytes;
@@ -18,30 +18,37 @@ function Item({ consumer, max }: { consumer: Consumer; max: number }) {
   const down = formatBytes(consumer.downloadBytes);
   const up = formatBytes(consumer.uploadBytes);
   return (
-    <li className="flex min-w-0 flex-col gap-1">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="min-w-0 break-words">
-          {consumer.device ? (
-            <Link className="underline underline-offset-4" to={devicePath(consumer.device.uid)}>
-              {consumer.device.name}
-            </Link>
-          ) : (
-            name
-          )}
-        </span>
-        <span className="font-mono text-xs tabular-nums">
-          <span aria-hidden="true">
-            ↓ {down} <span className="text-muted-foreground">↑ {up}</span>
+    <li className="flex min-w-0 items-center gap-2.5">
+      <DeviceIcon
+        icon={consumer.device?.icon ?? ''}
+        name={consumer.device?.name ?? name}
+        type={consumer.device?.deviceType ?? null}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span className="min-w-0 break-words">
+            {consumer.device ? (
+              <Link className="underline underline-offset-4" to={devicePath(consumer.device.uid)}>
+                {consumer.device.name}
+              </Link>
+            ) : (
+              name
+            )}
           </span>
-          <span className="sr-only">{t('netconsumers.amounts', { down, up })}</span>
+          <span className="font-mono text-xs tabular-nums">
+            <span aria-hidden="true">
+              ↓ {down} <span className="text-muted-foreground">↑ {up}</span>
+            </span>
+            <span className="sr-only">{t('netconsumers.amounts', { down, up })}</span>
+          </span>
+        </div>
+        <span aria-hidden="true" className="h-1.5 rounded-full bg-muted">
+          <span
+            className="block h-1.5 rounded-full bg-accent-text"
+            style={{ width: `${max === 0 ? 0 : (moved(consumer) / max) * 100}%` }}
+          />
         </span>
       </div>
-      <span aria-hidden="true" className="h-1.5 rounded-full bg-muted">
-        <span
-          className="block h-1.5 rounded-full bg-accent-text"
-          style={{ width: `${max === 0 ? 0 : (moved(consumer) / max) * 100}%` }}
-        />
-      </span>
     </li>
   );
 }

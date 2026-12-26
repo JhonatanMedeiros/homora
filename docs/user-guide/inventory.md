@@ -87,21 +87,28 @@ A device can have an icon from the built-in set, tags, a connection type (wired,
 **host**. The host is something you confirm; Homora never guesses it. A host you archive later stays on the device, and
 editing the device keeps it. Open a device for its sheet.
 
-In the list, on the topology map and in **Top consumers**, the icon you chose comes first. Without one, Homora draws
-what the record says it is: an access point you identified in [Topology](#topology), or the **Server**, **Mini PC**,
-**NAS** or **UPS** category. Otherwise it draws the connection type you recorded. It does not guess from a name or a
-maker, and the **Networking equipment** category gives no icon, because every new device starts in it.
+**Type and drawing.** Under **Type** in the device form you can say what the thing is: router, switch, access point,
+server, mini PC, NAS, UPS, computer, laptop, phone, tablet, watch, TV, speaker, game console, camera, doorbell,
+printer, smart plug, thermostat or robot vacuum. Every screen of **Network** draws it accordingly. An icon you chose
+comes first; then the type you stated; then what the record already says, which is an access point you identified in
+[Topology](#topology) or the **Server**, **Mini PC**, **NAS** or **UPS** category; otherwise a neutral drawing. Homora
+never guesses a type from a name or a maker, and the **Networking equipment** category gives none, because every new
+device starts in it. A client linked to no record also gets the neutral drawing.
 
 Search by name, tag, address, MAC or host. The quick filters **All**, **Online**, **Wi-Fi**, **Wired** and
 **Attention** show how many devices each holds; **More filters** has state, connection type and source. A device needs
 **Attention** when it does not answer, has a difference to review or reports a signal of -70 dBm or weaker.
 
-The table shows where each device is connected, its signal, its rate, the last hour and the volume of the last 24 hours.
-On a phone it keeps the device, its rate and the 24-hour volume. **—** means no source reports the value, which is not
-zero. Rates are averages of a five-minute block, not live. When two clients linked to one device are measured in the
-same block, such as a laptop on its cable and on Wi-Fi, their rates are added; a block where it only switched from one
-to the other can therefore read higher than it was. Rate and volume need individual collection and a source that counts
-per client, and include local traffic.
+The table shows where each device is connected, its signal, its average rate, the last hour and the volume of the last
+24 hours. The last hour is twelve five-minute blocks, received above the line and sent below it; a block nobody measured
+is left empty, which is not zero. On a phone the table keeps the device, its rate and the 24-hour volume. **—** means no
+source reports the value, which is not zero. Rates are averages of a five-minute block, not live. When two clients linked
+to one device are measured in the same block, such as a laptop on its cable and on Wi-Fi, their rates are added; a block
+where it only switched from one to the other can therefore read higher than it was. Rate and volume need individual
+collection and a source that counts per client, and include local traffic.
+
+A right click, a long press or the context menu key (or Shift+F10) on a row offers **Open record**, **See on the map**,
+**Copy address** and **Edit device**. All of them are also on the device's page or on the topology map.
 
 | State             | What it rests on                                                                                                                                                                                         |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -136,7 +143,7 @@ devices are connected, that count is unknown rather than zero.
 
 **Wi-Fi.** **Network → Wi-Fi** (`/network/wifi`) shows, for each connection with collection on, its Wi-Fi clients, access
 points, weak signals and, for Omada, the controller's unresolved alerts of the last 24 hours. Each access point has its
-clients per band and by signal: **good** above -60 dBm, **fair** from -60 to -69, **weak** at -70 dBm or weaker. A client
+clients per band and by signal, each drawn as its record says: **good** above -60 dBm, **fair** from -60 to -69, **weak** at -70 dBm or weaker. A client
 whose signal the source states only as a percentage, or not at all, is in none of the three. An access point that is not
 connected and lists nobody shows `—`, not zero. What each connection reports about its equipment, and the switch that
 turns collection on or off, are below. A client that is not in the latest reading is not shown, and Homora does not guess
@@ -215,10 +222,18 @@ then lists incidents only.
 - **Failures**: an access point a controller reports offline, incidents of your services
   and probes, times Homora could not measure, and times a source could not be read.
 
-Entries are grouped by day and hour. **When it happened** shows how they spread over the period: red marks an
-incident, and shading marks time a source did not fully read. With a category or device filter, the bars count only
-what matches it, as the list does. Under **Incidents** and **Internet** they count incidents alone, and the shading
-marks time Homora could not measure.
+Entries are grouped by day and hour. With the **24 hours** period, **Last 24 hours** beside the list (above it on a
+narrow screen) has one row per hour, newest first, with a mark for each entry: a filled square connected, an empty
+square disconnected, a circle moved to another access point, a diamond a failure, a dashed ring not measured. **no
+reading** means no source read that hour, **partial reading** that one did not read all of it, and **not loaded** that
+the hour is older than the list shown, so none of the three is a quiet hour. Select an hour to see only its entries;
+**Whole day** returns to all. Under **Incidents** and **Internet**, partial reading marks time Homora could not
+measure.
+
+With 7 or 30 days, **When it happened** shows how the entries spread over the period: red marks an incident, and shading
+marks time a source did not fully read. With a category or device filter, the bars count only what matches it, as the
+list does. Under **Incidents** and **Internet** they count incidents alone, and the shading marks time Homora could not
+measure.
 
 Filter by period (24 hours, 7 or 30 days), category and device. **Incidents** shows the incidents Homora recorded,
 with the times it could not measure. **Internet** narrows that to the probes marked today as
@@ -268,6 +283,24 @@ in the physical view. That is a link you added, dashed on the map, listed in **L
 others. Nothing detects or checks it, and you can record more than one, for two providers for example. The state the
 node shows still comes from the connectivity references; if they cannot be read, it stays on the map as unknown. Items without a link are listed under the drawing. In a large network, the many items under one node fold into a
 group such as **40 items**; select it to show them. Items that do not answer or need review stay outside the group.
+
+**Traffic on the map.** Where Homora can tell what one link carried, two bands run beside its line, received above and
+sent below, thicker for more traffic, and the node shows both figures. The line keeps its own stroke, so who vouches for
+the link still reads the same. Only two kinds of link get them:
+
+- the one physical link of a device whose source counts its traffic, as the average of the latest five-minute block.
+  The device must have exactly one physical neighbour, not be an access point and not be where the internet enters,
+  because anything that forwards for others moves more than its own counters say;
+- the internet link, as the average of the last measured minute of the router's WAN interface, when there is one internet
+  entry and one WAN interface with recording on.
+
+A link without bands has no reading or measured zero; a zero is written as 0. Local and internet traffic are never added
+together. These figures are not in the list's internet entry: see **Internet** and **Traffic**.
+
+**Folding.** The **−** and **+** button at the right of a node collapses and expands what hangs from it, and **Collapse
+all** and **Expand all** do it everywhere; a collapsed node says how many items it hides and how many of them do not
+answer. A search opens everything. A right click, a long press or the context menu key on a node offers **Open record**,
+**Collapse group** or **Expand group**, **Add a link from here** (physical view) and **Edit device**.
 
 Select a node to see everything recorded about it under the drawing, with the way to its record. **Map** and
 **List** show the same links; the list also says
@@ -339,8 +372,8 @@ present are left as they are, monitors are linked only when name and address bot
 own), and external sources have to be connected again. An inventory too large for the 1 MB file limit cannot be exported
 this way.
 
-Files with an inventory use format version 13, 14 when it holds network devices, or 15 when it holds manual
-[topology](#topology) links; older releases refuse a version they
+Files with an inventory use format version 13, 14 when it holds network devices, 15 when it holds manual
+[topology](#topology) links, or 16 when a network device has a type you chose; older releases refuse a version they
 do not know, and files without an inventory are unchanged. The file carries the out-of-use periods of each record, so
 estimates stay the same after an import. It carries what you typed about network devices, and never what a source
 collected or your consent to collect. A record that is already here does not receive the network data in the file; the
@@ -348,7 +381,7 @@ import preview names each one whose stored data differs, so you can add it by ha
 
 ## Upgrade and rollback
 
-The upgrade only adds tables; your cards, settings and history are kept. As with any upgrade,
+The upgrade only adds tables and columns; your cards, settings and history are kept. As with any upgrade,
 [back up the database and its keys first](import-export-backup.md#backup-and-restore). To go back, restore that backup
 and run the previous image with it: the older version does not understand the upgraded database, and what you recorded
 after the backup is lost.

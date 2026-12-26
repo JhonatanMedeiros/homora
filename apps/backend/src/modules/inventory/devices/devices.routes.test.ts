@@ -684,6 +684,33 @@ describe('what a record says it is', () => {
     await lab.send('POST', `/api/inventory/topology/links/${Number(id)}/end`);
     expect((await device(uid)).deviceType).toBeNull();
   });
+
+  it('is what the person stated, over the category, until they clear it', async () => {
+    const uid = await register('Box', { categoryUid: 'category-nas', deviceType: 'camera' });
+    expect((await device(uid)).statedType).toBe('camera');
+    expect((await list()).items[0]!.deviceType).toBe('camera');
+    const body = async (more: object) => ({
+      name: 'Box',
+      version: (await device(uid)).version,
+      ...more,
+    });
+    const save = async (more: object) =>
+      lab.send('PUT', `/api/inventory/network-devices/${uid}`, await body(more));
+    // Left out of a change, it stays as it is.
+    await save({ tags: ['lab'] });
+    expect((await device(uid)).statedType).toBe('camera');
+    await save({ deviceType: null });
+    expect(await device(uid)).toMatchObject({ statedType: null, deviceType: 'nas' });
+    expect(
+      (
+        await lab.call(
+          'PUT',
+          `/api/inventory/network-devices/${uid}`,
+          await body({ deviceType: 'fridge' }),
+        )
+      ).statusCode,
+    ).toBe(400);
+  });
 });
 
 describe('consent and history', () => {
@@ -1002,5 +1029,41 @@ describe('portable file', () => {
     expect(await skipped('preview')).toEqual([notice]);
     // A copy receives the file's profile, so there is nothing to report.
     expect(await skipped('apply', { copyInventory: [nas.uid] })).toEqual([]);
+  });
+
+  it('carries the stated type, and a file without one keeps what is here', async () => {
+    const uid = await register('Box');
+    const read = async () =>
+      (await lab.call('GET', '/api/config/export?format=json&inventory=true')).body;
+    const without = await read();
+    expect(JSON.parse(without).inventory.devices[0]).not.toHaveProperty('deviceType');
+    const { version } = await device(uid);
+    await lab.send('PUT', `/api/inventory/network-devices/${uid}`, {
+      name: 'Box',
+      version,
+      deviceType: 'tv',
+    });
+    const content = await read();
+    // Older releases are told the file is newer than they are, not that it is broken.
+    expect(JSON.parse(content)).toMatchObject({
+      version: 16,
+      inventory: { devices: [{ deviceType: 'tv' }] },
+    });
+
+    const target = await inventoryApp();
+    try {
+      await target.send('POST', '/api/config/import/apply', { content });
+      const sheet = () => target.send('GET', `/api/inventory/network-devices/${uid}`);
+      expect(await sheet()).toMatchObject({ statedType: 'tv' });
+      // An older file says nothing about it, which is not the same as saying there is none.
+      const preview = await target.send<ImportPreview>('POST', '/api/config/import/preview', {
+        content: without,
+      });
+      expect(preview.plan.inventory!.notices).toEqual([]);
+      await target.send('POST', '/api/config/import/apply', { content: without });
+      expect(await sheet()).toMatchObject({ statedType: 'tv' });
+    } finally {
+      await target.close();
+    }
   });
 });

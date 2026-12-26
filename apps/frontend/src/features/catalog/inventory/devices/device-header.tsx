@@ -1,11 +1,11 @@
 import { Button } from '@homora/ui/button';
 import { Link } from 'react-router';
 import type { NetworkDeviceDetail } from '@homora/contracts';
-import { ServiceIcon } from '@/components/service-icon';
 import { t } from '@/i18n';
 import { assetPath } from '../paths';
 import { DeviceBadges } from './device-badges';
 import { DeviceDialog } from './device-dialog';
+import { DeviceIcon } from './device-icon';
 import { RemoveDevice } from './remove-device';
 
 /** Why the state is what it is; an unknown one asks for an indicator only when none is linked. */
@@ -26,9 +26,12 @@ export function DeviceHeader({ device }: { device: NetworkDeviceDetail }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-md border">
-          <ServiceIcon icon={device.icon} name={device.name} />
-        </span>
+        <DeviceIcon
+          icon={device.icon}
+          name={device.name}
+          type={device.deviceType}
+          className="size-20 rounded-xl sm:size-28 [&_img]:size-12 [&>svg]:size-12 [&>svg[data-art]]:size-4/5"
+        />
         <div className="min-w-0">
           <h2 className="text-xl break-words">{device.name}</h2>
           <div className="flex flex-wrap items-center gap-2">

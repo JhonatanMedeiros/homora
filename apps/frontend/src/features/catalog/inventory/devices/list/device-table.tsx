@@ -3,6 +3,7 @@ import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from
 import { EmptyNote } from '@/components/empty-note';
 import { t } from '@/i18n';
 import { Pager } from '../../pager';
+import { TrafficKey } from '../../traffic-key';
 import { DeviceRow, WIDE } from './device-row';
 
 export function DeviceTable({
@@ -20,6 +21,11 @@ export function DeviceTable({
         <p role="status">{t('netdev.noMatch')}</p>
       ) : (
         <div className="min-w-0 rounded-xl border bg-card px-1">
+          {data.items.some((device) => device.usage) ? (
+            <div className="px-2 pt-2">
+              <TrafficKey />
+            </div>
+          ) : null}
           <Table>
             <TableCaption className="sr-only">{t('netdev.list')}</TableCaption>
             <TableHeader>
@@ -27,7 +33,8 @@ export function DeviceTable({
                 <TableHead>{t('netdev.col.device')}</TableHead>
                 <TableHead className={WIDE}>{t('netdev.col.where')}</TableHead>
                 <TableHead className={WIDE}>{t('netdev.col.signal')}</TableHead>
-                <TableHead>{t('netdev.col.rate')}</TableHead>
+                {/* Wraps on a phone, so that the name keeps the width. */}
+                <TableHead className="max-md:whitespace-normal">{t('netdev.col.rate')}</TableHead>
                 <TableHead className={WIDE}>{t('netdev.col.hour')}</TableHead>
                 <TableHead>{t('netdev.col.day')}</TableHead>
               </TableRow>

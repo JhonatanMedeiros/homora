@@ -8,11 +8,12 @@ import {
   integrationInstances,
   inventoryAssets,
   inventoryCategories,
+  inventoryDevices,
   inventoryDeviceSources,
   inventoryTopologyLinks,
   syncDatabase,
 } from '@homora/db';
-import { recordedDeviceType, type DeviceType } from '@homora/shared';
+import { deviceTypeOf, recordedDeviceType, type DeviceType } from '@homora/shared';
 import { collectionView } from './collection-report.js';
 
 export type ReportedPoint = {
@@ -67,7 +68,10 @@ export function accessPointReports(db: DatabaseSync, now: number) {
   return map;
 }
 
-/** What each record says it is, by row id, from its category or the access point it was named. */
+/**
+ * What each record is, by row id: the type a person chose on its network device, or else what its
+ * category or the access point it was named says.
+ */
 export function deviceTypes(db: DatabaseSync): ReadonlyMap<number, DeviceType | null> {
   // A person's statement, so it holds whether or not the controller is answering now.
   const points = new Set(
@@ -85,10 +89,18 @@ export function deviceTypes(db: DatabaseSync): ReadonlyMap<number, DeviceType | 
   );
   return new Map(
     syncDatabase(db)
-      .select({ id: inventoryAssets.id, category: inventoryCategories.key })
+      .select({
+        id: inventoryAssets.id,
+        category: inventoryCategories.key,
+        stated: inventoryDevices.deviceType,
+      })
       .from(inventoryAssets)
       .innerJoin(inventoryCategories, eq(inventoryCategories.id, inventoryAssets.categoryId))
+      .leftJoin(inventoryDevices, eq(inventoryDevices.assetId, inventoryAssets.id))
       .all()
-      .map((row) => [row.id, recordedDeviceType(row.category, points.has(row.id))]),
+      .map((row) => [
+        row.id,
+        deviceTypeOf(row.stated) ?? recordedDeviceType(row.category, points.has(row.id)),
+      ]),
   );
 }

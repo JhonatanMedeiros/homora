@@ -319,7 +319,9 @@ it('filters by category and device, and keeps gaps visible under either', async 
   expect(summary({ device: 'asset-phone' })).toEqual([['roamed', 'My phone', 1]]);
   for (const query of [{ category: 'presence' as const }, { device: 'asset-phone' }])
     expect(entries('gap', query)).toHaveLength(1);
-  expect(list().devices).toEqual([{ uid: 'asset-phone', name: 'My phone' }]);
+  expect(list().devices).toEqual([
+    { uid: 'asset-phone', name: 'My phone', icon: '', deviceType: null },
+  ]);
   expect(() => list({ device: 'nothing' })).toThrow('inventory-not-found');
 });
 

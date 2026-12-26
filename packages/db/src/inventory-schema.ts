@@ -520,6 +520,11 @@ export const inventoryDevices = sqliteTable(
       .default('unknown'),
     /** JSON array of hardware addresses a person typed. */
     macs: text('macs').notNull().default('[]'),
+    /**
+     * What a person said the thing is, for its drawing. Null leaves it to the record's category.
+     * Not checked here: a check would rebuild the table, and reads drop what they do not know.
+     */
+    deviceType: text('device_type'),
     /** The equipment a person confirmed this device runs on. */
     hostId: integer('host_id').references(() => inventoryAssets.id, { onDelete: 'set null' }),
     /** Since when it has run there. Null before dates were kept, when only `updatedAt` bounds it. */

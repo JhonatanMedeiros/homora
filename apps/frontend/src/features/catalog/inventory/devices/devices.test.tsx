@@ -76,6 +76,7 @@ const detail = {
   lastSeen: { at: seenAt, origin: 'source', name: controller.name },
   version: 1,
   notes: 'Under the desk',
+  statedType: null,
   standalone: true,
   services: [],
   sightings: [reading],
@@ -179,14 +180,36 @@ it('lists devices with no controller and says that nothing reports them', async 
 });
 
 it.each([
-  ['the chosen icon first', { icon: 'lucide:printer', deviceType: 'nas' }, 'printer'],
-  ['what the record says it is next', { icon: '', deviceType: 'nas' }, 'hard-drive'],
-  ['and otherwise how it connects', { icon: '', deviceType: null }, 'cable'],
+  ['the chosen icon first', { icon: 'lucide:printer', deviceType: 'nas' }, 'svg.lucide-printer'],
+  ['what the record says it is next', { icon: '', deviceType: 'nas' }, 'svg[data-art="nas"]'],
+  ['and otherwise a neutral one', { icon: '', deviceType: null }, 'svg[data-art="unknown"]'],
 ] as const)('draws a device with %s', async (_, change, drawn) => {
   serve({ list: { ...listed, ...change } });
   show();
   const row = (await screen.findByRole('link', { name: 'Office box' })).closest('tr')!;
-  await waitFor(() => expect(row.querySelector(`svg.lucide-${drawn}`)).toBeTruthy());
+  await waitFor(() => expect(row.querySelector(drawn)).toBeTruthy());
+});
+
+it('offers the actions of a row in a menu that the keyboard can open', async () => {
+  serve();
+  show();
+  const name = await screen.findByRole('link', { name: 'Office box' });
+  // The context menu key and Shift+F10 reach the focused link as this event.
+  fireEvent.contextMenu(name);
+  const menu = await screen.findByRole('menu', { name: 'Office box' });
+  const actions = within(menu).getAllByRole('menuitem');
+  expect(actions.map((item) => item.textContent)).toEqual([
+    'Open record',
+    'See on the map',
+    'Copy address',
+    'Edit device',
+  ]);
+  expect(actions[1]!.getAttribute('href')).toBe('/network/topology?q=Office+box');
+  fireEvent.click(actions[3]!);
+  const dialog = await screen.findByRole('dialog', { name: 'Edit device' });
+  expect(await within(dialog).findByRole('form', { name: 'Edit device' })).toBeTruthy();
+  // Choosing an item of the menu is not a click on the row under it.
+  expect(screen.getByRole('link', { name: 'Office box', hidden: true })).toBeTruthy();
 });
 
 it('searches from the address bar and clears back to the whole list', async () => {
@@ -406,7 +429,11 @@ it('shows what a source measured and marks what nobody reported', async () => {
     usage: {
       source: controller,
       rate: { downloadBps: 8_000_000, uploadBps: 0, at: seenAt },
-      hour: [null, null, null, null, null, null, null, null, null, null, 4_000_000, 8_000_000],
+      hour: [
+        ...Array.from({ length: 10 }, () => null),
+        { downloadBps: 4_000_000, uploadBps: 1_000_000 },
+        { downloadBps: 8_000_000, uploadBps: 0 },
+      ],
       dayDownloadBytes: 3_000_000_000,
       dayUploadBytes: 0,
       dayCoveredMs: 600_000,

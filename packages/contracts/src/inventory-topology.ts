@@ -88,6 +88,21 @@ export const topologyLinkSchema = z.object({
   /** The signal of the reading behind a wireless link a source reports; null when it states none. */
   signalDbm: z.number().int().nullable(),
   signalPercent: z.number().int().nullable(),
+  /**
+   * The counters of the device at one end, as the latest five-minute average, only when this is
+   * the one physical link it has, so nothing else could be carrying them. Download is what that
+   * device received. Null is not measured. It includes local traffic.
+   */
+  traffic: z
+    .object({
+      /** The id of the node the counters belong to. */
+      node: z.string(),
+      downloadBps: z.number().int().nonnegative(),
+      uploadBps: z.number().int().nonnegative(),
+      at: timestamp,
+      source: z.object({ connectionId: z.number(), name: z.string() }),
+    })
+    .nullable(),
   /** The manual link to end, when this is one. */
   linkId: z.number().nullable(),
   conflicts: z.array(z.enum(TOPOLOGY_CONFLICTS)),

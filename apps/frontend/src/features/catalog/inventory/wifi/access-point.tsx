@@ -1,12 +1,12 @@
 /** An access point: clients, their bands and signal, and who they were in the last reading. */
 import { Link } from 'react-router';
-import { Wifi } from 'lucide-react';
 import type { NetworkReading, WifiClient } from '@homora/contracts';
 import { DEVICE_BANDS } from '@homora/shared';
 import { Disclosure } from '@homora/ui/disclosure';
 import { cn } from '@homora/ui/lib/utils';
+import { DeviceArt } from '@/components/device-art';
 import { t } from '@/i18n';
-import { bandName, devicePath, signalText } from '../devices/index';
+import { bandName, DeviceIcon, devicePath, signalText } from '../devices/index';
 import { signalBands } from './reading-counts';
 
 type AccessPoint = NetworkReading['accessPoints'][number];
@@ -14,27 +14,34 @@ type AccessPoint = NetworkReading['accessPoints'][number];
 function Client({ client }: { client: WifiClient }) {
   const name = client.hostname ?? client.address ?? client.mac ?? t('netdev.unnamed');
   return (
-    <li className="py-2">
-      <p className="font-medium break-words">
-        {client.device ? (
-          <Link to={devicePath(client.device.uid)} className="underline underline-offset-4">
-            {client.device.name}
-          </Link>
-        ) : (
-          name
-        )}
-      </p>
-      <p className="text-sm break-words text-muted-foreground">
-        {[
-          client.device && client.hostname ? client.hostname : '',
-          client.band ? bandName(client.band) : t('netwifi.unknownBand'),
-          signalText(client),
-          client.address ?? '',
-          client.mac ?? '',
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
+    <li className="flex min-w-0 items-center gap-2.5 py-2">
+      <DeviceIcon
+        icon={client.device?.icon ?? ''}
+        name={client.device?.name ?? name}
+        type={client.device?.deviceType ?? null}
+      />
+      <div className="min-w-0">
+        <p className="font-medium break-words">
+          {client.device ? (
+            <Link to={devicePath(client.device.uid)} className="underline underline-offset-4">
+              {client.device.name}
+            </Link>
+          ) : (
+            name
+          )}
+        </p>
+        <p className="text-sm break-words text-muted-foreground">
+          {[
+            client.device && client.hostname ? client.hostname : '',
+            client.band ? bandName(client.band) : t('netwifi.unknownBand'),
+            signalText(client),
+            client.address ?? '',
+            client.mac ?? '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      </div>
     </li>
   );
 }
@@ -143,9 +150,9 @@ export function AccessPointCard({ point, clients, counted, atLeast }: Props) {
         <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted"
+            className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted"
           >
-            <Wifi className="size-4" />
+            <DeviceArt kind="access-point" className="size-10" />
           </span>
           <div className="min-w-0">
             <h3 className="m-0 font-medium break-words">{point.name}</h3>

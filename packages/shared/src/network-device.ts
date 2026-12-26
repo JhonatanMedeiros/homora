@@ -5,17 +5,43 @@ export const DEVICE_LINK_TYPES = ['unknown', 'wired', 'wifi', 'virtual'] as cons
 export type DeviceLinkType = (typeof DEVICE_LINK_TYPES)[number];
 
 /**
- * What the record says a thing is, for the icon it gets when nobody chose one. The starter
- * category `network` is left out: every new device starts in it, so it says nothing.
+ * What a thing is, for the drawing it gets when nobody chose an icon. A person states it on the
+ * device, or the record's category or access point says it; a name or a maker never does. The
+ * starter category `network` is left out: every new device starts in it, so it says nothing.
  */
-export const DEVICE_TYPES = ['access-point', 'server', 'mini-pc', 'nas', 'ups'] as const;
+export const DEVICE_TYPES = [
+  'router',
+  'switch',
+  'access-point',
+  'server',
+  'mini-pc',
+  'nas',
+  'ups',
+  'desktop',
+  'laptop',
+  'phone',
+  'tablet',
+  'watch',
+  'tv',
+  'speaker',
+  'console',
+  'camera',
+  'doorbell',
+  'printer',
+  'plug',
+  'thermostat',
+  'vacuum',
+] as const;
 export type DeviceType = (typeof DEVICE_TYPES)[number];
+
+/** A stored or typed text as a type, or null when it is not one this version knows. */
+export const deviceTypeOf = (value: string | null): DeviceType | null =>
+  DEVICE_TYPES.find((type) => type === value) ?? null;
 
 export const recordedDeviceType = (
   category: string | null,
   accessPoint: boolean,
-): DeviceType | null =>
-  accessPoint ? 'access-point' : (DEVICE_TYPES.find((type) => type === category) ?? null);
+): DeviceType | null => (accessPoint ? 'access-point' : deviceTypeOf(category));
 
 /** `stale` had evidence that is no longer current; `unknown` never had any. */
 export const DEVICE_STATES = ['online', 'offline', 'stale', 'unknown'] as const;

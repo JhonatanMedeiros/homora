@@ -1,8 +1,8 @@
 /** One access point on the overview: how many are on it and how many hear it weakly. */
-import { Radio } from 'lucide-react';
 import type { WifiSource } from '@homora/contracts';
 import { cn } from '@homora/ui/lib/utils';
 import { WEAK_SIGNAL_DBM } from '@homora/shared';
+import { DeviceArt } from '@/components/device-art';
 import { t } from '@/i18n';
 import { countsOf } from '../wifi/index';
 
@@ -41,8 +41,8 @@ export function AccessPointRow({ source, point }: { source: WifiSource; point: P
   return (
     <li className="flex items-center justify-between gap-3">
       <span className="flex min-w-0 items-center gap-2.5">
-        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted">
-          <Radio aria-hidden="true" className="size-4" />
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted">
+          <DeviceArt kind="access-point" className="size-8" />
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="break-words">{point.name}</span>

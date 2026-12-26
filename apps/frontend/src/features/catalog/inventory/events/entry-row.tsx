@@ -26,6 +26,7 @@ export function EntryRow({
   title,
   details,
   origin,
+  art,
   children,
 }: {
   at: number;
@@ -36,6 +37,8 @@ export function EntryRow({
   title: ReactNode;
   details: (string | null)[];
   origin: string;
+  /** What the entry is about, drawn beside its title. */
+  art?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -71,6 +74,7 @@ export function EntryRow({
           )}
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
+            {art}
             <p className="min-w-0 flex-1 font-medium break-words">{title}</p>
             <Badge variant={variant}>{badge}</Badge>
           </div>

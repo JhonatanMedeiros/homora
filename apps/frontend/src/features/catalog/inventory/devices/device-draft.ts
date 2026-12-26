@@ -8,6 +8,7 @@ export type DeviceDraft = {
   icon: string;
   tags: string[];
   linkType: DeviceProfileInput['linkType'];
+  deviceType: NetworkDeviceDetail['statedType'];
   /** One address per line, as typed. */
   macs: string;
   hostUid: string;
@@ -24,6 +25,7 @@ export function initialDraft(device?: NetworkDeviceDetail, sighting?: DeviceSigh
       icon: device.icon,
       tags: device.tags,
       linkType: device.linkType,
+      deviceType: device.statedType,
       macs: device.macs
         .filter((item) => item.origin === 'typed')
         .map((item) => item.mac)
@@ -37,6 +39,7 @@ export function initialDraft(device?: NetworkDeviceDetail, sighting?: DeviceSigh
     icon: '',
     tags: [],
     linkType: sighting?.linkType ?? 'unknown',
+    deviceType: null,
     macs: '',
     hostUid: '',
   };
@@ -56,6 +59,7 @@ export const profileOf = (draft: DeviceDraft): DeviceProfileInput => ({
   icon: draft.icon,
   tags: draft.tags,
   linkType: draft.linkType,
+  deviceType: draft.deviceType,
   macs: typedMacs(draft.macs),
   hostUid: draft.hostUid || null,
 });

@@ -8,6 +8,7 @@ import {
   LATER_MIGRATIONS,
   UNDO_DEVICES,
   UNDO_EVENTS,
+  UNDO_DEVICE_TYPE,
   UNDO_LINK_DATES,
   UNDO_TOPOLOGY,
   UNDO_TRAFFIC,
@@ -137,12 +138,12 @@ it('opens a stoppage from ended_on for each record already out of use, and inven
     DROP INDEX monitors_public_slug_unique;
     ALTER TABLE monitors DROP COLUMN public_slug;
     ALTER TABLE monitors DROP COLUMN connectivity_reference;
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 11);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 12);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(11);
+  expect(upgraded.migrations.appliedNow).toBe(12);
   expect(
     db
       .prepare(
@@ -175,12 +176,12 @@ it('adds the network device tables to a filled inventory without changing its re
     INSERT INTO inventory_addresses(id,uid,network_id,subnet_id,address,address_key,asset_id,status,created_at,updated_at)
       VALUES(1,'a',1,1,'192.0.2.10','4:000000000000000000000000c000020a',1,'assigned',1,1);
     ${UNDO_DEVICES}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 8);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 9);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(8);
+  expect(upgraded.migrations.appliedNow).toBe(9);
   expect(db.prepare('SELECT name,notes,version FROM inventory_assets').all()).toEqual([
     { name: 'Office NAS', notes: 'Kept', version: 3 },
   ]);
@@ -215,12 +216,12 @@ it('adds the Wi-Fi columns to kept readings without changing them or the consent
     ALTER TABLE inventory_device_sightings DROP COLUMN signal_percent;
     ALTER TABLE inventory_device_sources DROP COLUMN collection;
     ALTER TABLE inventory_device_sightings DROP COLUMN unlinked_at;
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 7);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 8);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(7);
+  expect(upgraded.migrations.appliedNow).toBe(8);
   expect(db.prepare('SELECT * FROM inventory_device_sources').all()).toEqual([
     { connection_id: 7, individual: 1, generation: 3, consented_at: 100, collection: null },
   ]);
@@ -254,12 +255,12 @@ it('adds the moment of unlinking without dating the readings already waiting', (
       VALUES(1,7,1,'a','ended',1,10,20,30,40),(2,7,1,'a','waiting',1,20,20,30,NULL);
     ${UNDO_TRAFFIC}
     ALTER TABLE inventory_device_sightings DROP COLUMN unlinked_at;
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 6);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 7);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(6);
+  expect(upgraded.migrations.appliedNow).toBe(7);
   expect(
     db
       .prepare(
@@ -284,12 +285,12 @@ it('adds the traffic tables to a database with devices and consent without chang
     INSERT INTO inventory_device_sightings(id,connection_id,generation,external_id,hostname,presence,band,first_seen_at,last_seen_at,valid_until)
       VALUES(1,7,3,'a','phone',1,'5',10,20,30);
     ${UNDO_TRAFFIC}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 6);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(5);
+  expect(upgraded.migrations.appliedNow).toBe(6);
   expect(db.prepare('SELECT * FROM inventory_device_sources').all()).toEqual([
     { connection_id: 7, individual: 1, generation: 3, consented_at: 100, collection: '{}' },
   ]);
@@ -320,12 +321,12 @@ it('adds the network change tables without changing devices, consent or traffic'
     INSERT INTO network_client_traffic(sighting_id,start_at,download_bytes,upload_bytes,covered_ms)
       VALUES(1,0,5,6,7);
     ${UNDO_EVENTS}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 4);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(4);
+  expect(upgraded.migrations.appliedNow).toBe(5);
   expect(db.prepare('SELECT * FROM inventory_device_sources').all()).toEqual([
     { connection_id: 7, individual: 1, generation: 3, consented_at: 100, collection: '{}' },
   ]);
@@ -356,12 +357,12 @@ it('adds the topology links to a database with devices and a plan without changi
     INSERT INTO network_events(connection_id,kind,present,at,since,last_at)
       VALUES(7,'ap-online',1,10,9,10);
     ${UNDO_TOPOLOGY}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 4);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(3);
+  expect(upgraded.migrations.appliedNow).toBe(4);
   expect(db.prepare('SELECT asset_id,host_id,updated_at FROM inventory_devices').all()).toEqual([
     { asset_id: 1, host_id: 2, updated_at: 5 },
   ]);
@@ -400,12 +401,12 @@ it('dates no existing link or host when the dates arrive, and changes nothing el
       VALUES(1,'device',2,1,5);
     INSERT INTO inventory_monitor_links(asset_id,monitor_id,is_primary) VALUES(1,100,1);
     ${UNDO_LINK_DATES}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(2);
+  expect(upgraded.migrations.appliedNow).toBe(3);
   expect(db.prepare('SELECT * FROM inventory_monitor_links').all()).toEqual([
     { asset_id: 1, monitor_id: 100, is_primary: 1, linked_at: null, primary_since: null },
   ]);
@@ -441,12 +442,13 @@ it('adds the internet entry to existing topology links without changing any of t
     INSERT INTO inventory_topology_links(id,asset_id,vlan_id,created_at) VALUES(6,1,4,30);
     INSERT INTO inventory_topology_links(id,asset_id,connection_id,access_point_key,created_at)
       VALUES(8,2,7,'synthetic-point',40);
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1);
+    ${UNDO_DEVICE_TYPE}
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(upgraded.migrations.appliedNow).toBe(2);
   expect(db.prepare('SELECT * FROM inventory_topology_links ORDER BY id').all()).toMatchObject([
     { id: 5, asset_id: 1, peer_asset_id: 2, medium: 'cable', label: 'port 2', ended_at: 20 },
     { id: 6, asset_id: 1, vlan_id: 4, created_at: 30, ended_at: null },
@@ -471,6 +473,43 @@ it('adds the internet entry to existing topology links without changing any of t
   expect(insert('asset_id,vlan_id,created_at', '1,4,70')).toThrow(/UNIQUE/u);
   db.exec('DELETE FROM inventory_assets WHERE id=1');
   expect(db.prepare('SELECT id FROM inventory_topology_links').all()).toEqual([{ id: 8 }]);
+  expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+  upgraded.close();
+});
+
+it('adds the stated device type without changing a device or guessing one', () => {
+  const other = join(directory, 'device-type.sqlite');
+  const first = createDatabase(other);
+  getSqliteHandle(first.db).exec(`
+    INSERT INTO inventory_assets(id,uid,kind,category_id,name,created_at,updated_at)
+      SELECT 1,'synthetic-phone','equipment',id,'Synthetic phone',1,1
+      FROM inventory_categories WHERE key='network';
+    INSERT INTO inventory_devices(asset_id,origin,icon,tags,link_type,macs,created_at,updated_at)
+      VALUES(1,'device','lucide:box','["home"]','wifi','[]',1,5);
+    ${UNDO_DEVICE_TYPE}
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1);
+  `);
+  first.close();
+  const upgraded = createDatabase(other);
+  const db = getSqliteHandle(upgraded.db);
+  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(
+    db
+      .prepare(
+        'SELECT asset_id,origin,icon,tags,link_type,device_type,updated_at FROM inventory_devices',
+      )
+      .all(),
+  ).toEqual([
+    {
+      asset_id: 1,
+      origin: 'device',
+      icon: 'lucide:box',
+      tags: '["home"]',
+      link_type: 'wifi',
+      device_type: null,
+      updated_at: 5,
+    },
+  ]);
   expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
   upgraded.close();
 });

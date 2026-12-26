@@ -61,7 +61,7 @@ const answer = (more: Partial<NetworkEvents> = {}): NetworkEvents => ({
   entries: [change(), gap, incident],
   truncated: false,
   sources: [{ ...source, consented: true, since: now - 60 * minute }],
-  devices: [{ uid: 'device-1', name: 'Synthetic phone' }],
+  devices: [{ uid: 'device-1', name: 'Synthetic phone', icon: '', deviceType: null }],
   ...more,
 });
 
@@ -207,7 +207,7 @@ it('dates each row by the moment that places it in the list', async () => {
 
 it('says that the bars count only what the filters chose', async () => {
   serve(answer({ entries: [incident] }));
-  show('/network/events?category=connectivity');
+  show('/network/events?category=connectivity&period=7d');
   const note = /Only the chosen category and device are counted/u;
   expect(await screen.findByRole('img', { name: note })).toBeTruthy();
   expect(screen.getByText(note)).toBeTruthy();
@@ -215,7 +215,7 @@ it('says that the bars count only what the filters chose', async () => {
 
 it('says nothing about filters when none is chosen', async () => {
   serve(answer());
-  show();
+  show('/network/events?period=7d');
   await screen.findByRole('img', { name: /entries in the period/u });
   expect(screen.queryByText(/Only the chosen category and device/u)).toBeNull();
 });
@@ -242,7 +242,7 @@ it.each([
       sources: [{ ...source, consented: true, since: now - 60 * minute }],
     }),
   );
-  show();
+  show('/network/events?period=7d');
   fireEvent.click(await screen.findByRole('radio', { name }));
   await waitFor(() => expect(searches.at(-1)!.get('category')).toBe(category));
   const strip = await screen.findByRole('img', { name: /1 incidents in the period, with 1/u });
@@ -272,4 +272,39 @@ it('asks for an external reference under the Internet filter when none is marked
     '/manage/probes',
   );
   expect(screen.queryByRole('heading', { name: /Nenhuma fonte/u })).toBeNull();
+});
+
+it('shows the day by the hour beside the list and narrows the list to one', async () => {
+  serve(answer({ entries: [change(), { ...incident, at: now - 180 * minute }] }));
+  show();
+  const hours = await screen.findByRole('list', { name: 'Events by hour, newest first' });
+  expect(within(hours).getAllByRole('listitem')).toHaveLength(24);
+  expect(screen.queryByRole('img', { name: /entries in the period/u })).toBeNull();
+  const all = rows().length;
+  // The change is two minutes old; the incident falls three hours earlier.
+  const chosen = within(hours).getAllByRole('button')[0]!;
+  fireEvent.click(chosen);
+  expect(chosen.getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByText(/^Showing the hour that starts at/u)).toBeTruthy();
+  expect(rows().length).toBeLessThan(all);
+  fireEvent.click(screen.getByRole('button', { name: 'Whole day' }));
+  expect(rows()).toHaveLength(all);
+});
+
+it('draws a client as its record says, and an unlinked one with the neutral drawing', async () => {
+  serve(
+    answer({
+      entries: [
+        change(),
+        change({ id: 'change-2', client: { name: 'synthetic-guest', deviceUid: null } }),
+      ],
+      devices: [{ uid: 'device-1', name: 'Synthetic phone', icon: '', deviceType: 'phone' }],
+    }),
+  );
+  show();
+  await screen.findByText(/synthetic-guest/u);
+  expect(rows().map((row) => row.querySelector<SVGElement>('svg[data-art]')!.dataset.art)).toEqual([
+    'phone',
+    'unknown',
+  ]);
 });

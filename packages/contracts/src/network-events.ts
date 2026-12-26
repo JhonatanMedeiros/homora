@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import {
+  DEVICE_TYPES,
   NETWORK_EVENT_CATEGORIES,
   NETWORK_EVENT_KINDS,
   NETWORK_EVENT_LIMITS,
@@ -99,7 +100,14 @@ export const networkEventsSchema = z.object({
   truncated: z.boolean(),
   /** Connections that can report clients, or did. */
   sources: z.array(networkEventSourceSchema),
-  devices: z.array(z.object({ uid: z.string(), name: z.string() })),
+  devices: z.array(
+    z.object({
+      uid: z.string(),
+      name: z.string(),
+      icon: z.string(),
+      deviceType: z.enum(DEVICE_TYPES).nullable(),
+    }),
+  ),
 });
 export type NetworkEvents = z.output<typeof networkEventsSchema>;
 

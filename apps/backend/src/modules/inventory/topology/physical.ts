@@ -10,11 +10,20 @@ import { inventoryDeviceSightings, inventoryDeviceSources, syncDatabase } from '
 import type { AccessPointState, TopologyNodeStatus } from '@homora/shared';
 import {
   collectionView,
+  latestDeviceRates,
   readSightings,
   type DeviceSummaryRow,
   type HeldSighting,
 } from '../devices/index.js';
-import { assetNode, bare, INTERNET_NODE_ID, markLink, type Assets, type Graph } from './graph.js';
+import {
+  assetNode,
+  assetNodeId,
+  bare,
+  INTERNET_NODE_ID,
+  markLink,
+  type Assets,
+  type Graph,
+} from './graph.js';
 import type { LinkRow } from './links.js';
 
 const apStatus: Record<AccessPointState, TopologyNodeStatus> = {
@@ -196,6 +205,51 @@ export function physicalView(
     }
   }
   markDisagreements(graph);
+  measureLinks(graph, db, summaries, now);
+}
+
+/** The links a device's own traffic can cross; a virtual machine's goes through its host. */
+const CARRIES = new Set<TopologyLink['kind']>(['cable', 'wireless', 'other']);
+
+/**
+ * Puts each device's counters on its link, only where nothing else could be carrying them: it has
+ * one physical neighbour, is not an access point and is not where the internet enters. Anything
+ * that forwards for others moves more than its own counters say, and adding theirs up would mix
+ * local traffic into a figure nobody measured.
+ */
+function measureLinks(
+  graph: Graph,
+  db: DatabaseSync,
+  summaries: readonly DeviceSummaryRow[],
+  now: number,
+) {
+  const touching = new Map<string, TopologyLink[]>();
+  const gateways = new Set<string>();
+  for (const link of graph.links) {
+    if (link.kind === 'internet') gateways.add(link.from);
+    if (!CARRIES.has(link.kind)) continue;
+    for (const end of [link.from, link.to]) {
+      const list = touching.get(end);
+      if (list) list.push(link);
+      else touching.set(end, [link]);
+    }
+  }
+  if (touching.size === 0) return;
+  const rates = latestDeviceRates(db, now);
+  for (const { assetId } of summaries) {
+    const rate = rates.get(assetId);
+    const id = assetNodeId(assetId);
+    const links = touching.get(id);
+    if (!rate || !links || gateways.has(id) || graph.nodes.get(id)!.accessPoints.length > 0)
+      continue;
+    const neighbours = new Set(links.map((link) => (link.from === id ? link.to : link.from)));
+    if (neighbours.size !== 1) continue;
+    // A reported link says more than a recorded one about where the bytes were counted.
+    const carrier =
+      links.find((link) => link.origin === 'source' && !link.stale) ??
+      links.find((link) => !link.stale);
+    if (carrier) carrier.traffic = { node: id, ...rate };
+  }
 }
 
 /**

@@ -207,7 +207,31 @@ Bordered card, 16px padding; whole card is the link. Icon tile turns ember-tinte
 
 ### Network page
 
-The overview opens with four `StatCard`s (`src/components/stat-card.tsx`): a label that is the link to the screen behind it, stretched over the card, one value in mono and one line of detail; a dot only when the figure is a state. Charts draw received and sent mirrored around one axis in data colors, shade what was not measured and keep the numbers in a table behind a disclosure. The device table drops its secondary columns under `md` instead of scrolling sideways. The topology is a left-to-right tree of bordered nodes (dashed line: added by a person; dotted: worked out; red: needs review), an indented outline on a narrow screen, with the chosen node's record under the drawing. An absent value is "—" or words, never zero. Traffic, Internet and Wi-Fi follow the same shape: a row of figures, then the drawing, then the list and the actions. A figure that leads nowhere is a `StatCard` without a link. Reference checks are the uptime bars, grey where nothing was checked; received and download are ember text, sent and upload are `info`, and Wi-Fi bands use `info`, ember and ink, never the status colors.
+The overview opens with one card that says what is happening in a sentence and draws it as a path: internet, router and
+devices as three `StatCard`s with art (`art` prop of `src/components/stat-card.tsx`), stacked on a phone, joined by
+pipes. Only the measured stretch has thickness; a missing or old reading is a thin dashed line. Under it, one mark per
+hour of the references, told apart by shape (solid, "!", "×", dashed outline) as well as color.
+
+**Device art** (`src/components/device-art.tsx`) is our own flat SVG on a 64 grid, drawn with the `--art-*` tokens and
+ember for details, never the status colors, and hidden from assistive technology because the name is beside it. The
+kind is what the person stated; without it the drawing is neutral. An icon the person chose replaces it. No gradients, no
+made-up readings inside a drawing, no motion.
+
+Charts draw received and sent mirrored around one axis in data colors, shade what was not measured and keep the numbers
+in a table behind a disclosure. Proportion tiles fill from the bottom with an ember tint under a 2px edge. The signal
+ruler places drawings in 5 dBm columns over three zones that are also named. The device table drops its secondary
+columns under `md` instead of scrolling sideways.
+
+The topology is a left-to-right tree of bordered nodes (dashed line: added by a person; dotted: worked out; red: needs
+review), an indented outline on a narrow screen, with the chosen node's record under the drawing. Traffic is two bands
+offset from a link's line, so that width never replaces the stroke that says who vouches for it. A round button at a
+node's right edge collapses it. Context menus (right click, long press, menu key) only repeat actions found elsewhere.
+
+The day of events is one row per hour with a shape per kind of entry, beside the list from `lg` up; an hour nobody read
+says so in words and has a dashed rule. An absent value is "—" or words, never zero. Traffic, Internet and Wi-Fi follow
+the same shape: a row of figures, then the drawing, then the list and the actions. A figure that leads nowhere is a
+`StatCard` without a link. Reference checks are the uptime bars, grey where nothing was checked; received and download
+are ember text, sent and upload are `info`, and Wi-Fi bands use `info`, ember and ink, never the status colors.
 
 ### Brand mark
 

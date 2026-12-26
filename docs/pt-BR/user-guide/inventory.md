@@ -88,23 +88,30 @@ Um dispositivo pode ter um ícone do conjunto incluído, tags, um tipo de conex�
 e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Um host arquivado depois continua no
 dispositivo, e editar o dispositivo o mantém. Abra um dispositivo para ver sua ficha.
 
-Na lista, no mapa da topologia e em **Maiores consumidores**, o ícone que você escolheu vem primeiro. Sem ele, o Homora
-desenha o que o cadastro diz que aquilo é: um ponto de acesso que você identificou na [Topologia](#topologia), ou a
-categoria **Servidor**, **Mini PC**, **NAS** ou **Nobreak**. Fora isso, desenha o tipo de conexão que você registrou.
-Ele não adivinha por nome ou fabricante, e a categoria **Equipamento de rede** não define ícone, porque todo dispositivo novo começa
-nela.
+**Tipo e desenho.** Em **Tipo**, no formulário do dispositivo, você pode dizer o que aquilo é: roteador, switch, ponto
+de acesso, servidor, mini PC, NAS, nobreak, computador de mesa, notebook, celular, tablet, relógio, TV, caixa de som,
+videogame, câmera, campainha, impressora, tomada inteligente, termostato ou robô aspirador. Todas as telas de **Rede**
+o desenham assim. Um ícone que você escolheu vem primeiro; depois o tipo que você informou; depois o que o cadastro já
+diz, que é um ponto de acesso identificado na [Topologia](#topologia) ou a categoria **Servidor**, **Mini PC**, **NAS**
+ou **Nobreak**; fora isso, um desenho neutro. O Homora nunca adivinha o tipo por nome ou fabricante, e a categoria
+**Equipamento de rede** não define nenhum, porque todo dispositivo novo começa nela. Um cliente sem cadastro vinculado
+também recebe o desenho neutro.
 
 Busque por nome, tag, endereço, MAC ou host. Os filtros rápidos **Todos**, **Online**, **Wi-Fi**, **Cabo** e
 **Atenção** mostram quantos dispositivos cada um reúne; **Mais filtros** tem estado, tipo de conexão e fonte. Um
 dispositivo precisa de **Atenção** quando não responde, tem uma diferença para revisar ou informa sinal de -70 dBm ou
 pior.
 
-A tabela mostra onde cada dispositivo está conectado, o sinal, a taxa, a última hora e o volume das últimas 24 horas. No
-celular ficam o dispositivo, a taxa e o volume de 24 horas. **—** significa que nenhuma fonte informa o valor, o que não
-é zero. As taxas são médias de um bloco de cinco minutos, não são ao vivo. Quando dois clientes vinculados a um
-dispositivo são medidos no mesmo bloco, como um notebook no cabo e no Wi-Fi, as taxas são somadas; por isso um bloco em
-que ele só passou de um para o outro pode marcar mais do que foi. Taxa e volume exigem a coleta individual e uma fonte
-que conte por cliente, e incluem o tráfego local.
+A tabela mostra onde cada dispositivo está conectado, o sinal, a taxa média, a última hora e o volume das últimas 24
+horas. A última hora são doze blocos de cinco minutos, recebido acima da linha e enviado abaixo; um bloco que ninguém
+mediu fica vazio, o que não é zero. No celular ficam o dispositivo, a taxa e o volume de 24 horas. **—** significa que
+nenhuma fonte informa o valor, o que não é zero. As taxas são médias de um bloco de cinco minutos, não são ao vivo.
+Quando dois clientes vinculados a um dispositivo são medidos no mesmo bloco, como um notebook no cabo e no Wi-Fi, as
+taxas são somadas; por isso um bloco em que ele só passou de um para o outro pode marcar mais do que foi. Taxa e volume
+exigem a coleta individual e uma fonte que conte por cliente, e incluem o tráfego local.
+
+Botão direito, toque longo ou a tecla de menu (ou Shift+F10) numa linha oferece **Abrir ficha**, **Ver no mapa**,
+**Copiar endereço** e **Editar dispositivo**. Tudo isso também está na página do dispositivo ou no mapa da topologia.
 
 | Estado           | Em que se baseia                                                                                                                                                                                      |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -140,7 +147,7 @@ aparelhos com cabo estão conectados, essa contagem é desconhecida, e não zero
 
 **Wi-Fi.** **Rede → Wi-Fi** (`/network/wifi`) mostra, para cada conexão com a coleta ligada, os clientes Wi-Fi, os
 pontos de acesso, os sinais fracos e, no Omada, os alertas não resolvidos do controlador nas últimas 24 horas. Cada ponto
-de acesso traz os clientes por banda e por sinal: **bom** acima de -60 dBm, **regular** de -60 a -69, **fraco** em
+de acesso traz os clientes por banda e por sinal, cada um desenhado como o cadastro diz: **bom** acima de -60 dBm, **regular** de -60 a -69, **fraco** em
 -70 dBm ou pior. Um cliente cujo sinal a fonte informa só em porcentagem, ou não informa, não entra em nenhum dos três.
 Um ponto de acesso que não está conectado e não lista ninguém mostra `—`, e não zero. Abaixo ficam o que cada conexão
 informa sobre os equipamentos e o botão que liga ou desliga a coleta. Um cliente que não está na última leitura não
@@ -220,10 +227,18 @@ nenhuma integração e, nesse caso, lista apenas os incidentes.
   incidentes dos seus serviços e verificações, períodos em que o Homora não conseguiu medir e períodos
   em que uma fonte não pôde ser lida.
 
-As entradas são agrupadas por dia e hora. **Quando aconteceu** mostra como elas se distribuem no período: vermelho
-marca um incidente, e o sombreado marca o tempo que uma fonte não leu por completo. Com um filtro de categoria ou
-dispositivo, as barras contam só o que corresponde a ele, como a lista. Em **Incidentes** e **Internet** elas contam só
-incidentes, e o sombreado marca o tempo que o Homora não conseguiu medir.
+As entradas são agrupadas por dia e hora. No período de **24 horas**, **Últimas 24 horas**, ao lado da lista (acima dela
+numa tela estreita), tem uma linha por hora, das mais novas às mais antigas, com uma marca por entrada: quadrado cheio
+conectou, quadrado vazado desconectou, círculo trocou de ponto de acesso, losango é uma falha, anel tracejado é sem
+medição. **sem leitura** significa que nenhuma fonte leu aquela hora, **leitura parcial** que alguma não a leu por
+inteiro, e **não carregada** que a hora é mais antiga que a lista mostrada, então nenhuma das três é uma hora
+tranquila. Selecione uma hora para ver só as entradas dela; **Dia inteiro** volta a todas. Em **Incidentes** e
+**Internet**, leitura parcial marca o tempo que o Homora não conseguiu medir.
+
+Com 7 ou 30 dias, **Quando aconteceu** mostra como as entradas se distribuem no período: vermelho marca um incidente, e
+o sombreado marca o tempo que uma fonte não leu por completo. Com um filtro de categoria ou dispositivo, as barras
+contam só o que corresponde a ele, como a lista. Em **Incidentes** e **Internet** elas contam só incidentes, e o
+sombreado marca o tempo que o Homora não conseguiu medir.
 
 Filtre por período (24 horas, 7 ou 30 dias), categoria e dispositivo. **Incidentes** mostra os incidentes que o
 Homora registrou, com os períodos que ele não conseguiu medir. **Internet** reduz isso às verificações marcadas hoje
@@ -280,6 +295,24 @@ provedores, por exemplo. O estado que o nó mostra continua vindo das referênci
 ser lidas, ele continua no mapa como desconhecido. Itens sem vínculo são listados abaixo do desenho. Em uma rede
 grande, os muitos itens de um mesmo nó são recolhidos em um grupo como **40 itens**; selecione-o para mostrá-los. Os
 que não respondem ou precisam de revisão ficam fora do grupo.
+
+**Tráfego no mapa.** Onde o Homora consegue dizer o que um vínculo carregou, duas faixas correm ao lado da linha,
+recebido acima e enviado abaixo, mais grossas quanto maior o tráfego, e o nó mostra os dois números. A linha mantém o
+próprio traço, então quem responde pelo vínculo continua se lendo igual. Só dois tipos de vínculo as recebem:
+
+- o único vínculo físico de um dispositivo cuja fonte conta o tráfego, como média do último bloco de cinco minutos. O
+  dispositivo precisa ter exatamente um vizinho físico, não ser um ponto de acesso e não ser por onde a internet entra,
+  porque o que repassa tráfego de outros movimenta mais do que os próprios contadores dizem;
+- o vínculo da internet, como média do último minuto medido da interface WAN do roteador, quando há uma única entrada de
+  internet e uma única interface WAN com registro ligado.
+
+Um vínculo sem faixas está sem leitura ou mediu zero; o zero aparece escrito como 0. Tráfego local e de internet nunca
+são somados. Esses números não aparecem na entrada de internet da lista: veja **Internet** e **Tráfego**.
+
+**Recolher.** O botão **−** e **+** à direita de um nó recolhe e abre o que depende dele, e **Recolher tudo** e **Abrir
+tudo** fazem isso no mapa inteiro; um nó recolhido diz quantos itens esconde e quantos deles não respondem. Uma busca
+abre tudo. Botão direito, toque longo ou a tecla de menu num nó oferece **Abrir ficha**, **Recolher grupo** ou **Abrir
+grupo**, **Adicionar ligação a partir daqui** (visão física) e **Editar dispositivo**.
 
 Selecione um nó para ver abaixo do desenho tudo o que está registrado sobre ele, com o caminho até a ficha.
 **Mapa** e **Lista** mostram os mesmos vínculos; a lista também diz desde quando cada um é conhecido (para o que uma fonte informa, desde quando ela lista o
@@ -355,9 +388,9 @@ importação, registros já presentes ficam como estão, monitores só são vinc
 (monitores avulsos nunca são vinculados sozinhos) e as fontes externas precisam ser conectadas de novo. Um inventário
 grande demais para o limite de 1 MB não pode ser exportado assim.
 
-Arquivos com inventário usam a versão 13 do formato, 14 quando há dispositivos de rede ou 15 quando há vínculos
-manuais de [topologia](#topologia); versões anteriores recusam
-uma versão que não conhecem, e arquivos sem inventário não mudam. O arquivo leva os períodos fora de uso de cada
+Arquivos com inventário usam a versão 13 do formato, 14 quando há dispositivos de rede, 15 quando há vínculos
+manuais de [topologia](#topologia) ou 16 quando um dispositivo de rede tem um tipo escolhido por você; versões
+anteriores recusam uma versão que não conhecem, e arquivos sem inventário não mudam. O arquivo leva os períodos fora de uso de cada
 registro, então as estimativas continuam iguais após uma importação. Ele leva o que você digitou sobre os dispositivos
 de rede e nunca o que uma fonte coletou nem o seu consentimento para coletar. Um registro que já existe aqui não recebe
 os dados de rede do arquivo; a prévia da importação nomeia cada um cujos dados guardados são diferentes, para você
@@ -365,7 +398,7 @@ informá-los manualmente ou importar uma cópia.
 
 ## Atualização e retorno
 
-A atualização só acrescenta tabelas; cartões, configurações e histórico são preservados. Como em qualquer atualização,
+A atualização só acrescenta tabelas e colunas; cartões, configurações e histórico são preservados. Como em qualquer atualização,
 [faça antes o backup do banco e das chaves](import-export-backup.md#backup-e-restauração). Para voltar, restaure esse
 backup e execute a imagem anterior com ele: a versão antiga não entende o banco atualizado, e o que foi registrado depois
 do backup se perde.

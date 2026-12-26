@@ -25,6 +25,7 @@ import {
 } from '@homora/db';
 import {
   DEVICE_LIMITS,
+  deviceTypeOf,
   isRandomizedMac,
   WEAK_SIGNAL_DBM,
   type DeviceAttention,
@@ -519,6 +520,7 @@ export function getDevice(
     usage: deviceUsage(db, [asset.id], now).get(asset.id) ?? null,
     version: asset.version,
     notes: asset.notes,
+    statedType: deviceTypeOf(row.profile.deviceType),
     standalone: row.profile.origin === 'device',
     services: assetMonitors(db, uid, states),
     sightings: history,

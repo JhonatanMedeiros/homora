@@ -1,6 +1,9 @@
 /** How many devices answer now and which need a look, from the same list the Devices view shows. */
+import { Link } from 'react-router';
 import { networkDeviceRoutes, networkImpactRoutes } from '@homora/contracts';
+import { cn } from '@homora/ui/lib/utils';
 import { DetailsSkeleton } from '@/components/skeletons';
+import { DeviceArt } from '@/components/device-art';
 import { StatCard } from '@/components/stat-card';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
@@ -37,6 +40,7 @@ export function DevicesStat() {
   };
   return (
     <StatCard
+      art={<DeviceArt kind="laptop" className="size-12" />}
       label={t('netdash.devicesNow')}
       to="/network/devices?state=online"
       value={
@@ -57,7 +61,10 @@ export function DevicesStat() {
   );
 }
 
-export function AttentionStat() {
+const DOTS = { destructive: 'bg-destructive', warning: 'bg-warning' } as const;
+
+/** The records that ask for a look and the checks that fail, in one line under the headline. */
+export function AttentionLine() {
   const { data, isError } = useDevices();
   const impact = useApiQuery(networkImpactRoutes.get, { query: {} }, { refetchInterval: 60_000 });
   const devices = data?.counts.attention ?? 0;
@@ -65,12 +72,16 @@ export function AttentionStat() {
   const failing = (impact.data?.failing ?? 0) - unconfirmed;
   const offline = data?.attention.some((item) => item.reasons.includes('offline'));
   const names = data?.attention.slice(0, NAMED).map((item) => item.name) ?? [];
-  if (!data && !isError) return loading();
+  if (!data && !isError)
+    return <DetailsSkeleton label={t('common.loading')} className="max-w-xs" />;
   const detail = () => {
     if (!data) return t('netdev.loadError');
     const shown = names.join(', ') + (devices > NAMED ? ` +${devices - NAMED}` : '');
     return (
       [
+        devices > 0
+          ? `${t('netdash.attention')}: ${devices} ${t('netdash.devicesUnit', { count: devices })}`
+          : '',
         shown,
         failing > 0 ? t('netdash.failingChecks', { count: failing }) : '',
         unconfirmed > 0 ? t('netdash.unconfirmedChecks', { count: unconfirmed }) : '',
@@ -80,25 +91,22 @@ export function AttentionStat() {
         .join(' · ') || t(data.counts.observed > 0 ? 'netdash.nothingKnown' : 'netdash.noReading')
     );
   };
+  const dot = offline || failing > 0 ? 'destructive' : devices > 0 ? 'warning' : null;
   return (
-    <StatCard
-      label={t('netdash.attention')}
-      to="/network/devices?attention=1"
-      dot={offline || failing > 0 ? 'destructive' : devices > 0 ? 'warning' : undefined}
-      value={
-        data && (devices > 0 || data.counts.observed > 0) ? (
-          <>
-            {devices}{' '}
-            <span className="text-sm font-normal text-muted-foreground">
-              {t('netdash.devicesUnit', { count: devices })}
-            </span>
-          </>
-        ) : (
-          '—'
-        )
-      }
-    >
-      {detail()}
-    </StatCard>
+    <p className="m-0 flex items-start gap-2 text-sm text-muted-foreground">
+      {dot ? (
+        <span aria-hidden="true" className={cn('mt-1.5 size-2 shrink-0 rounded-full', DOTS[dot])} />
+      ) : null}
+      {devices > 0 ? (
+        <Link
+          to="/network/devices?attention=1"
+          className="min-w-0 rounded-sm break-words underline underline-offset-4 pointer-coarse:py-2"
+        >
+          {detail()}
+        </Link>
+      ) : (
+        <span className="min-w-0 break-words">{detail()}</span>
+      )}
+    </p>
   );
 }

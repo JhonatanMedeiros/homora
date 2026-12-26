@@ -1,4 +1,5 @@
 import { formatAgo, t } from '@/i18n';
+import { DeviceArt } from '@/components/device-art';
 import { DetailsSkeleton } from '@/components/skeletons';
 import { StatCard } from '@/components/stat-card';
 import { internetStateText, useInternetStatus } from './internet-status';
@@ -34,6 +35,7 @@ export function InternetStat() {
   };
   return (
     <StatCard
+      art={<DeviceArt kind="internet" className="size-12" />}
       label={t('network.internet')}
       // A state that could not be read again is not said to be the state now.
       dot={isError ? 'unknown' : status && DOTS[status.state]}

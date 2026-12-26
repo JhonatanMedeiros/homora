@@ -34,6 +34,7 @@ import { connectivityReferences } from '../../devices/index.js';
 import { incidentsBetween, measurementFailuresBetween } from '../../monitoring/index.js';
 import { InventoryError } from '../errors.js';
 import { assetRow } from '../lookups.js';
+import { deviceTypes } from './access-points.js';
 import type { Collects } from './device-sources.js';
 import { deviceProfile } from './device-writes.js';
 import { purgeSightings } from './sightings.js';
@@ -321,14 +322,22 @@ function monitoring(
   ];
 }
 
-const devices = (db: DatabaseSync) =>
-  syncDatabase(db)
-    .select({ uid: inventoryAssets.uid, name: inventoryAssets.name })
+function devices(db: DatabaseSync) {
+  const types = deviceTypes(db);
+  return syncDatabase(db)
+    .select({
+      id: inventoryAssets.id,
+      uid: inventoryAssets.uid,
+      name: inventoryAssets.name,
+      icon: inventoryDevices.icon,
+    })
     .from(inventoryDevices)
     .innerJoin(inventoryAssets, eq(inventoryAssets.id, inventoryDevices.assetId))
     .where(isNull(inventoryAssets.archivedAt))
     .orderBy(inventoryAssets.name, inventoryAssets.uid)
-    .all();
+    .all()
+    .map(({ id, ...row }) => Object.assign(row, { deviceType: types.get(id) ?? null }));
+}
 
 function deviceId(db: DatabaseSync, uid: string) {
   const row = assetRow(db, uid);

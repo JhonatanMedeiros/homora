@@ -6,7 +6,7 @@ import { TOPOLOGY_MEDIA, type TopologyMedium } from '@homora/shared';
 import { api } from '@/lib/api-client';
 import { invalidate } from '@/lib/server-state';
 import { t } from '@/i18n';
-import { FormDialog } from '../form-dialog';
+import { FormDialog, FormModal } from '../form-dialog';
 import type { FieldSpec, FieldValues } from '../record-fields';
 import { useChoices } from '../use-choices';
 import { useFocusHeadingWhenGone } from './use-focus-heading';
@@ -62,28 +62,53 @@ function AddDialog({
   );
 }
 
-export function AddPhysicalLink() {
+function usePhysicalLinkForm(from: string) {
   const equipment = useEquipmentOptions();
+  return {
+    fields: [
+      select('from', t('topo.from'), choose(equipment)),
+      select('to', t('topo.to'), choose(equipment)),
+      select(
+        'medium',
+        t('topo.medium'),
+        TOPOLOGY_MEDIA.map((value) => ({ value, label: t(`topo.medium.${value}`) })),
+      ),
+      note(),
+    ],
+    initial: { from, to: '', medium: 'cable', label: '' },
+    submit: (values: FieldValues) =>
+      create({
+        fromUid: values.from!,
+        to: { type: 'device', uid: values.to!, medium: values.medium as TopologyMedium },
+        label: values.label!,
+      }),
+  };
+}
+
+export function AddPhysicalLink() {
+  return <AddDialog {...usePhysicalLinkForm('')} />;
+}
+
+/** The same form, opened from a node, which is then where the link starts. */
+export function AddPhysicalLinkFrom({
+  uid,
+  onClose,
+  onCloseAutoFocus,
+}: {
+  uid: string;
+  onClose: () => void;
+  onCloseAutoFocus: (event: Event) => void;
+}) {
   return (
-    <AddDialog
-      fields={[
-        select('from', t('topo.from'), choose(equipment)),
-        select('to', t('topo.to'), choose(equipment)),
-        select(
-          'medium',
-          t('topo.medium'),
-          TOPOLOGY_MEDIA.map((value) => ({ value, label: t(`topo.medium.${value}`) })),
-        ),
-        note(),
-      ]}
-      initial={{ from: '', to: '', medium: 'cable', label: '' }}
-      submit={(values) =>
-        create({
-          fromUid: values.from!,
-          to: { type: 'device', uid: values.to!, medium: values.medium as TopologyMedium },
-          label: values.label!,
-        })
-      }
+    <FormModal
+      {...usePhysicalLinkForm(uid)}
+      open
+      onClose={onClose}
+      onCloseAutoFocus={onCloseAutoFocus}
+      title={t('topo.add')}
+      description={t('topo.addHint')}
+      submitLabel={t('topo.save')}
+      success={t('topo.added')}
     />
   );
 }

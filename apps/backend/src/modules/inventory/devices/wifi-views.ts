@@ -6,7 +6,13 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { ResponseOf, networkWifiRoutes } from '@homora/contracts';
-import { inventoryAssets, inventoryDeviceSightings, syncDatabase } from '@homora/db';
+import {
+  inventoryAssets,
+  inventoryDevices,
+  inventoryDeviceSightings,
+  syncDatabase,
+} from '@homora/db';
+import { deviceTypes } from './access-points.js';
 import { listDeviceSources, type Collects } from './device-sources.js';
 import { readSightings } from './sighting-status.js';
 
@@ -18,12 +24,27 @@ export function listWifi(
   now = Date.now(),
 ): ResponseOf<typeof networkWifiRoutes.list> {
   const { sources } = listDeviceSources(db, collects, now);
+  const types = deviceTypes(db);
   const assets = new Map(
     syncDatabase(db)
-      .select({ id: inventoryAssets.id, uid: inventoryAssets.uid, name: inventoryAssets.name })
+      .select({
+        id: inventoryAssets.id,
+        uid: inventoryAssets.uid,
+        name: inventoryAssets.name,
+        icon: inventoryDevices.icon,
+      })
       .from(inventoryAssets)
+      .leftJoin(inventoryDevices, eq(inventoryDevices.assetId, inventoryAssets.id))
       .all()
-      .map((row) => [row.id, { uid: row.uid, name: row.name }]),
+      .map((row) => [
+        row.id,
+        {
+          uid: row.uid,
+          name: row.name,
+          icon: row.icon ?? '',
+          deviceType: types.get(row.id) ?? null,
+        },
+      ]),
   );
   const accessPointKeys = new Map(
     syncDatabase(db)

@@ -99,15 +99,28 @@ Por padrão, o Resumo começa com os fixados, as contagens por estado e o que pr
 **Rede**, na barra lateral (em **Mais** no celular), reúne o que o Homora já sabe sobre a sua rede.
 A **Visão geral** funciona sem nenhuma integração e se lê de cima para baixo:
 
-- **Quatro números**: se as suas [referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline)
-  respondem, quantos dispositivos cadastrados estão online, o último teste de velocidade e o que precisa de atenção,
-  com os dispositivos que não respondem citados primeiro. Cada um abre a tela correspondente.
-- **Tráfego da internet** da última hora, quando uma conexão OpenWrt o registra: recebido acima, enviado abaixo,
-  uma barra por minuto. Os números ao lado são a média de um minuto, com o horário, e não o tráfego neste instante.
-  O trecho sombreado não foi medido. **Valores por minuto** traz os mesmos números em tabela. Sem tráfego
+- **Uma frase** sobre o que as suas
+  [referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline) respondem e se uma
+  leitura atual diz que um ponto de acesso está desconectado; depois o que precisa de atenção, com os dispositivos que
+  não respondem citados primeiro, e o último teste de velocidade.
+- **O caminho** internet → roteador → dispositivos. A parada da internet diz o que as referências respondem; a do
+  roteador nomeia o cadastro por onde você disse que a internet entra (em [Topologia](inventory.md#topologia)) ou, sem
+  isso, a fonte de tráfego; a dos dispositivos diz quantos estão online. Cada uma abre a tela correspondente. Entre a
+  internet e o roteador, duas faixas com a espessura da média do último minuto medido da interface WAN, com o horário.
+  Uma linha tracejada significa sem leitura, ou leitura antiga demais para ser a de agora. O trecho até os dispositivos
+  não tem espessura, porque nada mede o total dele.
+- **Internet nas últimas 24 h**: uma marca por hora. Cheia respondeu, **!** algumas verificações falharam, **×**
+  nenhuma respondeu, e contorno tracejado significa que nada foi verificado.
+- **Tráfego da internet** das últimas 24 horas, quando uma conexão OpenWrt o registra: recebido acima, enviado abaixo,
+  uma barra por intervalo. O trecho sombreado não foi medido, e as taxas também estão em tabela. Sem tráfego
   registrado, as referências de conectividade e o teste de velocidade ocupam esse lugar. Se as fontes de tráfego não
   puderem ser lidas, a tela avisa e oferece tentar novamente.
-- **Quem mais usou em 24 h**, por fonte, quando alguma fonte conta o tráfego por cliente. Inclui o tráfego local.
+- **Quem mais usou em 24 h**, por fonte, quando alguma fonte conta o tráfego por cliente: até seis blocos, cada um
+  preenchido em proporção ao primeiro. Inclui o tráfego local.
+- **Força do sinal Wi-Fi**: cada cliente de uma leitura atual que informa o sinal, posicionado de -90 a -30 dBm em
+  passos de 5, com -70 ou pior contado como fraco. Uma coluna desenha três e conta o restante; **Sinal de cada
+  cliente** traz todos em tabela, com um link para cada dispositivo cadastrado. Em tela larga os desenhos também são
+  links.
 - **O que está falhando agora**, com a [causa provável](#impacto-das-falhas), e os **pontos de acesso** com os
   clientes e os sinais fracos. Como em **Wi-Fi**, **≥** marca a contagem de uma leitura parcial e **—** uma que a
   fonte não conseguiu fazer.

@@ -71,7 +71,7 @@ it('filters incidents by category and by the probes of a device', async () => {
   const own = await events(`?device=${device}`);
   expect(own.entries).toMatchObject([{ type: 'incident', incident: { serviceId: nas } }]);
   expect((await events('?limit=1')).truncated).toBe(true);
-  expect(own.devices).toEqual([{ uid: device, name: 'Synthetic NAS' }]);
+  expect(own.devices).toEqual([{ uid: device, name: 'Synthetic NAS', icon: '', deviceType: null }]);
 });
 
 const listedKinds = async (query: string) =>

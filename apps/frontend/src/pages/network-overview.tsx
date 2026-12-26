@@ -1,21 +1,17 @@
-/** The overview: the figures first, then the traffic, then what to look at. */
+/** The overview: what is happening as a path, then the traffic, then who and how well. */
 import { Link } from 'react-router';
 import { LoadErrorAlert } from '@/components/load-error-alert';
 import {
   AccessPoints,
-  AttentionStat,
-  DevicesStat,
+  NetworkHero,
+  SignalRuler,
   TopUsage,
   TrafficHighlight,
   useInternetTraffic,
 } from '@/features/catalog/inventory/index';
 import { NetworkSources, SpeedStat } from '@/features/integrations/network/index';
 import { FailureNotice } from '@/features/monitoring/impact/index';
-import {
-  InternetStat,
-  NetworkIncidents,
-  NetworkReferences,
-} from '@/features/monitoring/network/index';
+import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
 import { t } from '@/i18n';
 
 export function NetworkOverview() {
@@ -28,12 +24,8 @@ export function NetworkOverview() {
   );
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <InternetStat />
-        <DevicesStat />
-        <SpeedStat />
-        <AttentionStat />
-      </div>
+      <NetworkHero speed={<SpeedStat />} />
+      <FailureNotice />
       {traffic.found ? <TrafficHighlight {...traffic.found} /> : null}
       {traffic.failed ? (
         <LoadErrorAlert message={t('nettraffic.loadError')} onRetry={traffic.retry} />
@@ -47,16 +39,9 @@ export function NetworkOverview() {
           </Link>
         </p>
       ) : null}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        {/* On a phone a failure comes before the ranking. */}
-        <div className="order-last min-w-0 lg:order-first">
-          <TopUsage />
-        </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <FailureNotice />
-          <AccessPoints />
-        </div>
-      </div>
+      <TopUsage />
+      <SignalRuler />
+      <AccessPoints />
       <section aria-label={t('netdash.more')} className="flex min-w-0 flex-col gap-4">
         {traffic.none ? null : references}
         <NetworkSources kind="controller" />

@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { eq } from 'drizzle-orm';
 import { deviceProfileInput, type InventorySection } from '@homora/contracts';
 import { inventoryAssets, inventoryDevices, syncDatabase } from '@homora/db';
+import { deviceTypeOf } from '@homora/shared';
 import { storedList } from '../devices/index.js';
 
 export function readDevices(db: DatabaseSync): Pick<InventorySection, 'devices'> {
@@ -25,6 +26,8 @@ export function readDevices(db: DatabaseSync): Pick<InventorySection, 'devices'>
         icon: row.icon,
         tags: storedList(row.tags),
         linkType: row.linkType,
+        // Left out when nobody chose one, so such a file stays readable by earlier releases.
+        deviceType: deviceTypeOf(row.deviceType) ?? undefined,
         macs: storedList(row.macs),
         hostUid: uids.get(row.hostId ?? 0) ?? null,
       });

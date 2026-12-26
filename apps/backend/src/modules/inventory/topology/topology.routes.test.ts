@@ -735,3 +735,72 @@ it('does not import a link in force onto an archived record', async () => {
     await target.close();
   }
 });
+
+/** Which links show traffic, and whose counters each one carries. */
+const carried = (topology: Topology) =>
+  topology.links.flatMap((link) =>
+    link.traffic ? [`${sentence(topology, link)}: ${named(topology, link.traffic.node)}`] : [],
+  );
+
+describe('the traffic of a link', () => {
+  const BLOCK = 300_000;
+  /** Gives a record a sighting whose counters moved 7.5 MB in the block under way. */
+  async function measured(uid: string, source: number, key: string) {
+    collect(source, [wifi(key, 'hall')]);
+    await claim(uid, key, source);
+    const { id } = lab.sqlite
+      .prepare('SELECT id FROM inventory_device_sightings WHERE external_id = ?')
+      .get(key)!;
+    lab.sqlite
+      .prepare('INSERT INTO network_client_traffic VALUES (?, ?, ?, ?, ?)')
+      .run(Number(id), Math.floor(Date.now() / BLOCK) * BLOCK, 7_500_000, 750_000, 60_000);
+  }
+  it('puts a record own counters on its one physical link, while the source may say so', async () => {
+    const source = connection('Controller');
+    await consent(source);
+    const desk = await register('Desk');
+    await measured(desk, source, 'desk-nic');
+    expect(carried(await view('physical'))).toEqual(['Desk wireless AP hall: Desk']);
+
+    await consent(source, false);
+    expect(carried(await view('physical'))).toEqual([]);
+  });
+
+  it('draws nothing when a second link could be carrying the bytes', async () => {
+    const source = connection('Controller');
+    await consent(source);
+    const hub = await register('Hub');
+    const desk = await register('Desk');
+    await cable(desk, hub);
+    await measured(desk, source, 'desk-nic');
+    const topology = await view('physical');
+    expect(topology.links).toHaveLength(2);
+    expect(carried(topology)).toEqual([]);
+  });
+
+  it('leaves out whatever forwards for others and where the internet enters', async () => {
+    const source = connection('Controller');
+    await consent(source);
+    const router = await register('Router');
+    const hub = await register('Hub');
+    const desk = await register('Desk');
+    await cable(hub, router);
+    await cable(desk, hub);
+    await addLink(router, { type: 'internet' });
+    const insert = async (uid: string, key: string) => {
+      await measured(uid, source, key);
+      // Forget what the source says it hangs from: only the recorded cables are left.
+      lab.sqlite.exec('UPDATE inventory_device_sightings SET access_point_key = NULL');
+    };
+    await insert(desk, 'desk-nic');
+    await insert(hub, 'hub-nic');
+    await insert(router, 'router-nic');
+    const topology = await view('physical');
+    expect(carried(topology)).toEqual(['Desk cable Hub: Desk']);
+    expect(topology.links.find((link) => link.traffic)!.traffic).toMatchObject({
+      downloadBps: 1_000_000,
+      uploadBps: 100_000,
+      source: { connectionId: source, name: 'Controller' },
+    });
+  });
+});

@@ -6,3 +6,4 @@ export * from './source-polling';
 export { Consent } from './sources-panel';
 export * from './device-figures';
 export * from './device-icon';
+export * from './edit-device-dialog';

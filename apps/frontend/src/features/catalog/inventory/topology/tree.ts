@@ -94,6 +94,8 @@ export type NodeItem = {
   link: TopologyLink | null;
   /** How many hang from it, drawn or folded. */
   below: number;
+  /** Set while a person has collapsed it: what it hides, so that a problem is not hidden. */
+  folded?: { count: number; offline: number };
 };
 
 export type GroupItem = {
@@ -117,10 +119,38 @@ export const LEAVES_SHOWN = 8;
 const troubled = ({ node, link }: Branch) =>
   node.status === 'offline' || node.conflicts.length > 0 || (link?.conflicts.length ?? 0) > 0;
 
-type Fold = { above: number; open: ReadonlySet<string>; room: number };
+type Fold = {
+  above: number;
+  open: ReadonlySet<string>;
+  room: number;
+  closed: ReadonlySet<string>;
+};
+
+/** Everything under a branch, counted without recursion so that a long chain is safe. */
+function under({ children }: Branch) {
+  const queue = [...children];
+  for (let index = 0; index < queue.length; index++) queue.push(...queue[index]!.children);
+  return {
+    count: queue.length,
+    offline: queue.filter(({ node }) => node.status === 'offline').length,
+  };
+}
+
+/** The lowest hubs: what collapsing everything closes, leaving how the network is built. */
+export function lowestHubs(forest: Forest) {
+  const found = new Set<string>();
+  const queue = [...forest.roots];
+  for (let index = 0; index < queue.length; index++) {
+    const { node, children } = queue[index]!;
+    queue.push(...children);
+    if (children.length > 0 && children.every((child) => child.children.length === 0))
+      found.add(node.id);
+  }
+  return found;
+}
 
 /** Parents before children, in the order they are read. */
-function walk(roots: readonly Branch[], { above, open, room }: Fold) {
+function walk(roots: readonly Branch[], { above, open, room, closed }: Fold) {
   const items: Item[] = [];
   let left = room;
   type Step =
@@ -153,6 +183,7 @@ function walk(roots: readonly Branch[], { above, open, room }: Fold) {
     }
     const { branch, parent, depth } = step;
     const id = branch.node.id;
+    const collapsed = closed.has(id) && branch.children.length > 0;
     items.push({
       kind: 'node',
       id,
@@ -161,7 +192,9 @@ function walk(roots: readonly Branch[], { above, open, room }: Fold) {
       node: branch.node,
       link: branch.link,
       below: branch.children.length,
+      ...(collapsed ? { folded: under(branch) } : {}),
     });
+    if (collapsed) continue;
     const inner = branch.children.filter((child) => child.children.length > 0);
     const leaves = branch.children.filter((child) => child.children.length === 0);
     const folds = leaves.length > above;
@@ -203,15 +236,19 @@ export function visibleItems(
   open: ReadonlySet<string>,
   unfolded = false,
   limit: number = TOPOLOGY_LIMITS.drawnNodes,
+  /** Nodes a person collapsed; a search opens them all. */
+  closed: ReadonlySet<string> = new Set<string>(),
 ): Item[] | null {
-  const closed = new Set<string>();
-  const count = walk(forest.roots, { above: Infinity, open: closed, room: 0 }).length;
-  if (unfolded && count <= limit) return walk(forest.roots, { above: Infinity, open, room: 0 });
+  const groups = new Set<string>();
+  const kept = unfolded ? new Set<string>() : closed;
+  const fold = (above: number, shown: ReadonlySet<string>, room: number) =>
+    walk(forest.roots, { above, open: shown, room, closed: kept });
+  const count = fold(Infinity, groups, 0).length;
+  if (unfolded && count <= limit) return fold(Infinity, open, 0);
   const attempts = count <= FOLD_ABOVE ? [Infinity, LEAVES_SHOWN, 1] : [LEAVES_SHOWN, 1];
   for (const above of attempts) {
-    const folded = walk(forest.roots, { above, open: closed, room: 0 });
-    if (folded.length <= limit)
-      return walk(forest.roots, { above, open, room: limit - folded.length });
+    const folded = fold(above, groups, 0);
+    if (folded.length <= limit) return fold(above, open, limit - folded.length);
   }
   return null;
 }
@@ -220,8 +257,6 @@ export function visibleItems(
 export const NODE = { width: 172, height: 44 } as const;
 const GAP = { x: 28, y: 8 } as const;
 export const column = (depth: number) => depth * (NODE.width + GAP.x);
-const row = (index: number) => index * (NODE.height + GAP.y);
-
 export type Point = { x: number; y: number };
 
 /** How far below its first child a parent may sit, so that a long list does not hide its start. */
@@ -231,7 +266,8 @@ const DROP = 6;
  * Leaves take a row each in reading order, and a parent sits halfway between its first and last
  * child, or near the first one when the list is long.
  */
-export function layout(items: readonly Item[], shift = 0) {
+export function layout(items: readonly Item[], shift = 0, height: number = NODE.height) {
+  const row = (index: number) => index * (height + GAP.y);
   const children = new Map<string, string[]>();
   for (const item of items) {
     if (item.parent === null) continue;
@@ -256,7 +292,7 @@ export function layout(items: readonly Item[], shift = 0) {
   return {
     at,
     width: Math.max(0, ...points.map((point) => point.x + NODE.width)),
-    height: Math.max(0, ...points.map((point) => point.y + NODE.height)),
+    height: Math.max(0, ...points.map((point) => point.y + height)),
   };
 }
 

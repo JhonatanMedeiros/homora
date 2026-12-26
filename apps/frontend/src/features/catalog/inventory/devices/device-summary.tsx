@@ -62,6 +62,7 @@ export function DeviceSummary({ device }: { device: NetworkDeviceDetail }) {
     <Section title={t('netdev.summary')}>
       <Details
         items={[
+          [t('netdev.type'), device.deviceType ? t(`netdev.type.${device.deviceType}`) : null],
           [t('netdev.link'), linkName(device.linkType)],
           [t('netdev.tags'), device.tags.map((tag) => `#${tag}`).join(' ')],
           [t('netdev.host'), host],

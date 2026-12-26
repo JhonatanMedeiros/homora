@@ -7,6 +7,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@homora/ui/table';
 import { formatMbps } from '@/lib/data-units';
 import { t } from '@/i18n';
+import { TrafficKey } from '../traffic-key';
 import type { Bar } from './traffic-series';
 
 const SLOT = 10;
@@ -32,19 +33,7 @@ export function TrafficBars({ bars, formatAt, label, tableLabel, className }: Pr
   const [inset, width] = bars.length > SPACED ? [0, SLOT] : [1, SLOT - 3];
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <ul
-        aria-hidden="true"
-        className="m-0 flex list-none flex-wrap justify-end gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground"
-      >
-        <li className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-xs bg-accent-text" />
-          {t('nettraffic.received')}
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-xs bg-info" />
-          {t('nettraffic.sent')}
-        </li>
-      </ul>
+      <TrafficKey />
       <svg
         role="img"
         aria-label={label}

@@ -276,7 +276,12 @@ it('lists a linked client under its record, and drops everything with consent or
     'POST',
     `/api/inventory/network-devices/${uid}/sightings/${read.clients[0]!.id}/link`,
   );
-  expect((await lab.source(id)).clients[0]!.device).toEqual({ uid, name: 'My phone' });
+  expect((await lab.source(id)).clients[0]!.device).toEqual({
+    uid,
+    name: 'My phone',
+    icon: '',
+    deviceType: null,
+  });
   const sheet = await lab.send<{ state: string; sightings: object[] }>(
     'GET',
     `/api/inventory/network-devices/${uid}`,

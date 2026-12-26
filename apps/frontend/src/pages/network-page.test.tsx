@@ -211,8 +211,8 @@ it('leads with the internet traffic when a source records it, and says it is an 
   show();
   expect(await screen.findByRole('heading', { name: 'Internet traffic' })).toBeTruthy();
   expect(await screen.findByText(/average of the minute from/)).toBeTruthy();
-  expect(screen.getByRole('img', { name: /1 minute not measured/ })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Values by minute' })).toBeTruthy();
+  expect(screen.getByRole('img', { name: /1 interval not measured/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Show the rates as a table' })).toBeTruthy();
 });
 
 const at = Date.parse('2026-01-01T10:00:00.000Z');
