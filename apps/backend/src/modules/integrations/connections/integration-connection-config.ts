@@ -69,23 +69,24 @@ export function publicConnection(row: Row) {
 
 /**
  * Short, stable reason for a failed test. The service's own message is never stored or shown:
- * it can echo addresses or details of the internal network.
+ * it can echo addresses or details of the internal network. Adapters name the cause on
+ * `networkFailure`. A timeout stays `timeout`: that property collapses it to `unavailable`, and
+ * the message or `kind` still says which one it was.
  */
 export function testFailureReason(error: unknown): string {
   const message = error instanceof Error ? error.message : '';
-  if ((error as { privateNetwork?: unknown } | null)?.privateNetwork === true)
-    return 'private-network';
-  if (error instanceof Error && error.name === 'MikroTikError') {
-    const kind = (error as { kind?: unknown }).kind;
-    if (kind === 'auth') return 'rejected';
-    if (kind === 'refused') return 'http-error';
-    if (kind === 'certificate') return 'certificate';
-    if (kind === 'timeout') return 'timeout';
-    return 'failed';
-  }
+  const recorded = error as {
+    networkFailure?: unknown;
+    kind?: unknown;
+    privateNetwork?: unknown;
+  } | null;
+  if (recorded?.privateNetwork === true) return 'private-network';
+  if (recorded?.networkFailure === 'auth') return 'rejected';
+  if (recorded?.networkFailure === 'refused') return 'http-error';
+  if (recorded?.networkFailure === 'certificate') return 'certificate';
+  if (recorded?.kind === 'timeout' || /time(d)? ?out|exceeded/i.test(message)) return 'timeout';
   if (/HTTP response (401|403)\b/.test(message)) return 'rejected';
   if (/HTTP response/.test(message)) return 'http-error';
-  if (/time(d)? ?out|exceeded/i.test(message)) return 'timeout';
   if (/temporarily unavailable/i.test(message)) return 'unavailable';
   if (/invalid .*(json|response)|JSON/i.test(message)) return 'invalid-response';
   return 'failed';
