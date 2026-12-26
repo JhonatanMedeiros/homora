@@ -1052,7 +1052,7 @@ than ask for the policy.
 | `/rest/system/resource`                       | Version and uptime.                                                     |
 | `/rest/interface`                             | Whether each interface is up, and `rx-byte` / `tx-byte`.                |
 | `/rest/interface/wifi/registration-table`     | Wi-Fi stations: band, signal, bytes, authorization.                     |
-| `/rest/interface/wireless/registration-table` | Same, only when the `wifi` menu is absent.                              |
+| `/rest/interface/wireless/registration-table` | Connected clients when `wifi` is absent. `ap` true is skipped.          |
 | `/rest/ip/dhcp-server/lease`                  | Hostname and IPv4 address for a station already listed. Never presence. |
 
 Interface `rx-byte` and `tx-byte` stay the router's received and sent counts. They feed Homora's
@@ -1079,10 +1079,16 @@ Operation. Homora keeps the row and leaves the band unknown when more than one b
 when any token is not recognized. A measured zero stays zero. A missing byte count is omitted, not
 stored as zero. Values Homora cannot read stay unknown.
 
-`authorized` true or yes is online; false or no is offline. A missing or unreadable flag is presence
-unknown. Membership of the table is not treated as online. The wireless print does not request
-`authorized`, so those stations stay presence-unknown unless the body happens to include a readable
-flag.
+On the `wifi` menu, `authorized` true or yes is online; false or no is offline. A missing or
+unreadable flag is presence unknown. Membership of that table is not treated as online.
+
+The
+[wireless registration table](https://manual.mikrotik.com/docs/cli-reference/interface/wireless/registration-table/)
+is "the clients connected to an access point and, on a station, the access point it is connected
+to." A row whose `ap` is false is a connected client. A row whose `ap` is true is another access
+point and is skipped. That menu has no `authorized`, and Homora does not ask for one. The same page
+describes `802.1x-port-enabled` as whether data exchange is allowed; Homora does not read it, so a
+station still completing 802.1x is shown connected because it is in the table.
 
 A DHCP lease supplements a station that is already in a registration table. It never creates a
 client and never marks anyone online. Only `bound` leases are used. DHCPv6 is not read.

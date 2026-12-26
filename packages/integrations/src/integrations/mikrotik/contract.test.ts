@@ -337,13 +337,13 @@ describe('gaps', () => {
     expect(reading.clients).toEqual([
       expect.objectContaining({
         mac: '00:00:5e:00:53:20',
-        online: false,
+        online: true,
         band: null,
         signalDbm: -52,
         traffic: { downloadBytes: 100, uploadBytes: 40, connectedSeconds: 300 },
       }),
     ]);
-    expect(reading.gaps).toEqual(['unreadable-items', 'presence-unknown']);
+    expect(reading.gaps).toEqual(['unreadable-items']);
     expect(menus(calls)).not.toContain('interface/wifi/registration-table'.repeat(2));
     expect(calls.filter((call) => call.path.includes('wifi/registration-table'))).toHaveLength(1);
   });

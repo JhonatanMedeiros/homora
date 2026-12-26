@@ -232,17 +232,18 @@ it('uses the wireless table when wifi is absent, and does not call wifi again', 
   const found = await lab.collect();
   expect(found.collection).toMatchObject({
     failure: null,
-    reading: { wired: null, wireless: 0, gaps: ['presence-unknown'] },
+    reading: { wired: null, wireless: 1, gaps: [] },
   });
-  // Authorization is not on the wireless print, so the station stays out of the public list.
-  expect(found.clients).toEqual([]);
+  expect(found.clients).toEqual([
+    expect.objectContaining({ mac: '00:00:5e:00:53:20', signalDbm: -52, band: null }),
+  ]);
   const rows = getSqliteHandle(lab.database.db)
     .prepare(
       'SELECT mac, presence, link_type, signal_dbm, band FROM inventory_device_sightings ORDER BY mac',
     )
     .all();
   expect(rows).toEqual([
-    { mac: '00:00:5e:00:53:20', presence: 0, link_type: 'wifi', signal_dbm: -52, band: null },
+    { mac: '00:00:5e:00:53:20', presence: 1, link_type: 'wifi', signal_dbm: -52, band: null },
   ]);
   const wifiCalls = lab.paths().filter((path) => path.includes('wifi/registration-table'));
   const wirelessCalls = lab.paths().filter((path) => path.includes('wireless/registration-table'));

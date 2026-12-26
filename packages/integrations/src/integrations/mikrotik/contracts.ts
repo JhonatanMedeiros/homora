@@ -259,9 +259,12 @@ export function parseInterfaceCounters(body: unknown): NetworkInterfaceCounters[
 export type MikroTikStation = {
   mac: string;
   interfaceName: string | null;
-  /** True only when the row says `authorized` is true or yes. */
+  /**
+   * Wifi: true only when `authorized` is true or yes. Wireless: true for a row that is not another
+   * access point, because that table lists clients connected now.
+   */
   online: boolean;
-  /** The row does not say whether the station is authorized. */
+  /** Wifi row with no readable `authorized`. Wireless rows do not use this. */
   presenceUnknown: boolean;
   band: '2.4' | '5' | '6' | null;
   signalDbm: number | null;
@@ -287,12 +290,16 @@ function stationFrom(
   const mac = parseMac(row['mac-address']);
   if (!mac) return null;
   const bytes = Object.hasOwn(row, 'bytes') ? parseBytes(row.bytes) : null;
-  const authorized = Object.hasOwn(row, 'authorized') ? flag(row.authorized) : null;
+  // Wifi does not treat table membership as online. Wireless does: the registration table is "the
+  // clients connected to an access point" (RouterOS 7.26 wireless registration-table). `ap` true
+  // was already skipped. That menu has no `authorized`.
+  const authorized =
+    kind === 'wifi' && Object.hasOwn(row, 'authorized') ? flag(row.authorized) : null;
   return {
     mac,
     interfaceName: interfaceName(row.interface),
-    online: authorized === true,
-    presenceUnknown: authorized === null,
+    online: kind === 'wireless' || authorized === true,
+    presenceUnknown: kind === 'wifi' && authorized === null,
     band: kind === 'wifi' ? parseBand(row.band) : null,
     signalDbm: parseSignal(kind === 'wifi' ? row.signal : row['signal-strength']),
     connectedSeconds: parseDuration(row.uptime),

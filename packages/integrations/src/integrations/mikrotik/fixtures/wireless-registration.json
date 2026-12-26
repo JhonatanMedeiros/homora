@@ -2,7 +2,7 @@
   "source": {
     "kind": "hand-written",
     "docs": "https://manual.mikrotik.com/docs/cli-reference/interface/wireless/registration-table/",
-    "note": "Synthetic. Field names are the wireless registration-table print, which differs from wifi. `signal-strength` uses the CLI shape `-52dBm@6Mbps`; the REST encoding was not captured. `ap` true is a peer access point, not a client. Not a recording."
+    "note": "Synthetic, not a recording. The page says this table is the clients connected to an access point and, on a station, the access point it is connected to: https://manual.mikrotik.com/docs/cli-reference/interface/wireless/registration-table/ Field names differ from wifi. `signal-strength` uses the CLI shape `-52dBm@6Mbps`; the REST encoding was not captured. `ap` false is a connected client. `ap` true is a peer access point, not a client. A row without `ap` is unreadable."
   },
   "body": [
     {
