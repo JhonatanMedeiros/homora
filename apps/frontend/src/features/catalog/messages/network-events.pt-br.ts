@@ -61,7 +61,7 @@ export const ptBR = {
   'netevents.emptyFiltered': 'Nada registrado com esses filtros neste período.',
   'netevents.noSourceTitle': 'Nenhuma fonte informa clientes',
   'netevents.noSource':
-    'Mudanças de presença e de ponto de acesso exigem uma conexão Omada, OpenWrt ou MikroTik. Os incidentes dos monitores aparecem mesmo sem ela.',
+    'Mudanças de presença e de ponto de acesso exigem uma conexão Omada, OpenWrt, MikroTik ou UniFi. Os incidentes dos monitores aparecem mesmo sem ela.',
   'netevents.addConnection': 'Adicionar conexão',
   'netevents.offTitle': 'A coleta de clientes está desligada',
   'netevents.off':

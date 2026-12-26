@@ -46,7 +46,9 @@ export type NetworkReadingGap =
   | 'access-points-unavailable'
   | 'collection-disabled'
   | 'collection-unknown'
-  | 'leases-unavailable';
+  | 'leases-unavailable'
+  /** Signal and band from an optional undocumented read were missing or cut short. */
+  | 'measures-unavailable';
 
 export type NetworkClientsReading = {
   clients: NetworkClientReading[];
@@ -70,4 +72,6 @@ export type NetworkReadFailure =
   | 'certificate'
   | 'rate-limited'
   | 'site'
-  | 'unavailable';
+  | 'unavailable'
+  /** The reading exists for the type, and this connection has not turned it on. */
+  | 'turned-off';

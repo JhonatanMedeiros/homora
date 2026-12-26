@@ -151,6 +151,15 @@ and they feed the traffic history Homora already keeps, because any integration 
 is a traffic source. On a virtual CHR 7.25.3 with no radio, the Wi-Fi table was empty, the DHCP
 client was not listed as a device, and the interface counters matched the router.
 
+A UniFi console can too, under the same consent. It lists connected clients from the official local
+API. The access point of a wireless client is the device named by its uplink when that device is an
+access point. VPN and Teleport clients are not treated as wired or Wi-Fi. The official API does
+not include band, signal, bytes per client or interface counters. With **Undocumented readings**
+on, off by default, a station joined by MAC can add band and signal, and the traffic page can read
+WAN counters. Client bytes stay unknown. On virtual UniFi OS Server 6.0.24 with Network 10.6.109
+and no adopted devices (2026-12-26), the official lists and the optional paths were empty. Signal,
+band and counters were not present. No hardware was used.
+
 **Router ports.** **Network → Overview** lists, for an OpenWrt connection, the ports its system declares: each one's
 name, **Link up** (with the speed, when the driver reports it), **No link**, **Port disabled; cable unknown** or **No
 reading**. **No link** does not mean the port is free: the cable may lead to a device that is off. **WAN** and **LAN**
@@ -172,8 +181,8 @@ whether it moved, left or disconnected. When a reading is incomplete, old or fai
 be low are marked with `≥`, and `—` means the source gave no usable answer, which is not zero.
 
 The fields depend on the Controller version and on what the credential may see. See the
-[Omada reference](../integrations.md#tp-link-omada-controller), the [OpenWrt reference](../integrations.md#openwrt)
-and the [MikroTik reference](../integrations.md#mikrotik), which also list what has not been verified on real equipment.
+[Omada reference](../integrations.md#tp-link-omada-controller), the [OpenWrt reference](../integrations.md#openwrt),
+the [MikroTik reference](../integrations.md#mikrotik) and the [UniFi reference](../integrations.md#unifi-network), which also list what has not been verified on real equipment.
 
 The individual consent also covers how much data each client moved, when the source counts it
 (see [Traffic](#traffic)). A connection whose collection was already on before this was added is not
@@ -186,8 +195,10 @@ only loses its network profile and readings. Services and probes stay in both ca
 ## Traffic
 
 **Network → Traffic** (`/network/traffic`) shows how much each network interface of your router
-received and sent over time. It needs an [OpenWrt connection](../integrations.md#openwrt); other
-connections do not report interface counters yet.
+received and sent over time. It needs an [OpenWrt connection](../integrations.md#openwrt), or a
+UniFi connection with **Undocumented readings** turned on. Other connections do not report
+interface counters. The official UniFi API does not publish them; the optional read uses paths
+Ubiquiti does not document and can stop after an update.
 
 Recording is **off** until you turn it on for a connection. Homora then reads the byte counters about
 once a minute and keeps totals per minute for 24 hours, per 5 minutes for 7 days and per hour for 90
@@ -214,7 +225,8 @@ where one ends. Use **Erase history** if you do not want them together.
 
 **Top consumers** lists, per connection, the clients that moved the most data in the last hour or 24
 hours. It needs individual collection turned on for that connection, and a source that counts per
-client: OpenWrt for its Wi-Fi stations, or an Omada Controller 6.2 or later. The figures include
+client: OpenWrt for its Wi-Fi stations, or an Omada Controller 6.2 or later. UniFi does not
+publish bytes per client, even with undocumented readings on. The figures include
 traffic inside your network, so they are not internet usage. They are kept for 24 hours. Turning
 collection off or editing the connection removes them, and a backup made with `bun run backup`
 does not carry them.
@@ -238,7 +250,7 @@ Homora's monitoring recorded. Each entry says where it came from. It works with 
 then lists incidents only.
 
 - **Presence**: a client connected, or is no longer listed as connected. These need an Omada,
-  OpenWrt or MikroTik connection with individual collection on.
+  OpenWrt, MikroTik or UniFi connection with individual collection on.
 - **Wi-Fi moves**: a client moved from one access point to another.
 - **Failures**: an access point a controller reports offline, incidents of your services
   and probes, times Homora could not measure, and times a source could not be read.

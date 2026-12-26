@@ -6,7 +6,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netwifi.loadError': 'Não foi possível ler os clientes por ponto de acesso.',
   'netwifi.noSourceTitle': 'Nenhuma origem para esta visão',
   'netwifi.noSource':
-    'Nenhuma conexão daqui informa clientes por ponto de acesso. Uma conexão Omada, OpenWrt ou MikroTik informa. O restante de Rede funciona sem ela.',
+    'Nenhuma conexão daqui informa clientes por ponto de acesso. Uma conexão Omada, OpenWrt, MikroTik ou UniFi informa. O restante de Rede funciona sem ela.',
   'netwifi.addConnection': 'Gerenciar integrações',
   'netwifi.off':
     'A coleta individual está desligada. Ligue-a para ver os clientes por ponto de acesso, com banda e sinal.',

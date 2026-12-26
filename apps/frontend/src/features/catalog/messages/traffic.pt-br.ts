@@ -7,7 +7,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'nettraffic.loadError': 'Não foi possível ler as fontes de tráfego.',
   'nettraffic.noSourceTitle': 'Sem fonte para esta visão',
   'nettraffic.noSource':
-    'Nenhuma conexão aqui informa contadores de interface. Uma conexão OpenWrt informa. Testes de velocidade medem o que o seu link consegue, não o que o está usando agora.',
+    'Nenhuma conexão aqui informa contadores de interface. Uma conexão OpenWrt informa. Uma conexão UniFi informa depois que as leituras não documentadas são ligadas. Testes de velocidade medem o que o seu link consegue, não o que o está usando agora.',
   'nettraffic.addConnection': 'Gerenciar integrações',
   'nettraffic.speedTests': 'Histórico de testes de velocidade',
   'nettraffic.off':
@@ -90,7 +90,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     'A coleta individual está desligada. Ligue para ver quais clientes mais trafegaram.',
   'netconsumers.waiting': 'Aguardando duas leituras do mesmo cliente.',
   'netconsumers.unreported':
-    'Esta fonte ainda não informou contadores por cliente. O Omada os publica a partir da versão 6.2, o OpenWrt para clientes Wi-Fi, e o MikroTik quando uma estação informa bytes. Sem clientes, isto fica vazio.',
+    'Esta fonte ainda não informou contadores por cliente. O Omada os publica a partir da versão 6.2, o OpenWrt para clientes Wi-Fi, e o MikroTik quando uma estação informa bytes. O UniFi não publica bytes por cliente. Sem clientes, isto fica vazio.',
   'netconsumers.list': 'Maiores consumidores de {name}',
   'netconsumers.amounts': '{down} baixados · {up} enviados',
   'netconsumers.more': 'Mostrando os {shown} maiores de {total} clientes.',

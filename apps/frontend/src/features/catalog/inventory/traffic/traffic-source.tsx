@@ -102,6 +102,12 @@ export function SourceStatus({
       </p>
     );
   const time = formatDateTime(attemptedAt);
+  if (failure === 'turned-off')
+    return (
+      <p role="status" className="text-sm break-words">
+        {t('netdev.collection.failure.turned-off')}
+      </p>
+    );
   if (failure)
     return (
       <p role="alert" className="text-sm break-words">

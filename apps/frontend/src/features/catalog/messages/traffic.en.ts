@@ -6,7 +6,7 @@ export const en = {
   'nettraffic.loadError': 'Traffic sources could not be read.',
   'nettraffic.noSourceTitle': 'No source for this view',
   'nettraffic.noSource':
-    'No connection here reports interface counters. An OpenWrt connection can. Speed tests measure what your link can do, not what is using it now.',
+    'No connection here reports interface counters. An OpenWrt connection can. A UniFi connection can after its undocumented readings are turned on. Speed tests measure what your link can do, not what is using it now.',
   'nettraffic.addConnection': 'Manage integrations',
   'nettraffic.speedTests': 'Speed test history',
   'nettraffic.off':
@@ -89,7 +89,7 @@ export const en = {
     'Individual collection is off. Turn it on to see which clients moved the most data.',
   'netconsumers.waiting': 'Waiting for two readings of the same client.',
   'netconsumers.unreported':
-    'This source has not reported per-client counters. Omada publishes them from version 6.2, OpenWrt for Wi-Fi clients, and MikroTik when a station reports bytes. No clients leaves this empty.',
+    'This source has not reported per-client counters. Omada publishes them from version 6.2, OpenWrt for Wi-Fi clients, and MikroTik when a station reports bytes. UniFi does not publish bytes per client. No clients leaves this empty.',
   'netconsumers.list': 'Top consumers of {name}',
   'netconsumers.amounts': '{down} downloaded · {up} uploaded',
   'netconsumers.more': 'Showing the {shown} largest of {total} clients.',

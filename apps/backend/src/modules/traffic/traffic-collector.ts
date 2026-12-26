@@ -47,7 +47,8 @@ export function createTrafficCollector({ db, read, onFailure, clock = Date.now }
       const failure = networkReadFailureOf(error);
       if (stopped || failure === 'changed') return;
       saveFailure(connectionId, failure, startedAt);
-      onFailure(connectionId, failure);
+      // Turned off is the connection's own setting, not a failed attempt.
+      if (failure !== 'turned-off') onFailure(connectionId, failure);
       return;
     }
     if (sample && !stopped) recordTrafficSample(db, connectionId, sample);

@@ -49042,7 +49042,8 @@
                                           "certificate",
                                           "rate-limited",
                                           "site",
-                                          "unavailable"
+                                          "unavailable",
+                                          "turned-off"
                                         ]
                                       },
                                       {
@@ -49074,6 +49075,7 @@
                                                 "collection-disabled",
                                                 "collection-unknown",
                                                 "leases-unavailable",
+                                                "measures-unavailable",
                                                 "waiting-limit"
                                               ]
                                             }
@@ -51718,7 +51720,8 @@
                                       "certificate",
                                       "rate-limited",
                                       "site",
-                                      "unavailable"
+                                      "unavailable",
+                                      "turned-off"
                                     ]
                                   },
                                   {
@@ -52597,7 +52600,8 @@
                                           "certificate",
                                           "rate-limited",
                                           "site",
-                                          "unavailable"
+                                          "unavailable",
+                                          "turned-off"
                                         ]
                                       },
                                       {
@@ -52629,6 +52633,7 @@
                                                 "collection-disabled",
                                                 "collection-unknown",
                                                 "leases-unavailable",
+                                                "measures-unavailable",
                                                 "waiting-limit"
                                               ]
                                             }
@@ -54019,7 +54024,8 @@
                                   "certificate",
                                   "rate-limited",
                                   "site",
-                                  "unavailable"
+                                  "unavailable",
+                                  "turned-off"
                                 ]
                               },
                               {
@@ -54466,7 +54472,8 @@
                                           "certificate",
                                           "rate-limited",
                                           "site",
-                                          "unavailable"
+                                          "unavailable",
+                                          "turned-off"
                                         ]
                                       },
                                       {
@@ -54498,6 +54505,7 @@
                                                 "collection-disabled",
                                                 "collection-unknown",
                                                 "leases-unavailable",
+                                                "measures-unavailable",
                                                 "waiting-limit"
                                               ]
                                             }

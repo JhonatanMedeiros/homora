@@ -74,7 +74,7 @@ export const en = {
   'netdash.accessPoints': 'Access points',
   'netdash.openWifi': 'Wi-Fi details',
   'netdash.noAccessPoints':
-    'No access point has been read. An Omada, OpenWrt or MikroTik connection with individual collection lists them.',
+    'No access point has been read. An Omada, OpenWrt, MikroTik or UniFi connection with individual collection lists them.',
   'netdash.clients': '{count} clients',
   'netdash.clients_one': '{count} client',
   'netdash.clients_other': '{count} clients',

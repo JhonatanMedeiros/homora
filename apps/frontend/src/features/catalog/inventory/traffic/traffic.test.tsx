@@ -231,6 +231,17 @@ it('says that nothing was measured in the last hour rather than showing an old r
   expect(detail('Sent, last measured minute')).toBe('Nothing measured in the last hour.');
 });
 
+it('says undocumented counters are off without calling the attempt a failure', async () => {
+  serve({
+    sources: [source({ failure: 'turned-off', devices: [] })],
+    history,
+  });
+  show();
+  const status = await screen.findByText(/not supported until undocumented readings are turned on/);
+  expect(status.getAttribute('role')).toBe('status');
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
 it('explains what traffic needs when no source can report it', async () => {
   serve({ sources: [] });
   show();

@@ -43,6 +43,7 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 | **TP-Link Omada**     | One site: clients (Wi-Fi and wired), access points, switches and gateways, unresolved alerts in 24 hours | Client credential with the Viewer role, HTTPS |
 | **OpenWrt**           | One router: version, uptime, interfaces and the bytes counted on each                                    | A read-only rpcd login, HTTPS                 |
 | **MikroTik**          | One router: RouterOS version, uptime, interfaces and the bytes counted on each                           | Group `read`, `api`, `rest-api` only, HTTPS   |
+| **UniFi Network**     | One site: version, device state and client total. With consent, clients and their access point.          | An API key, HTTPS                             |
 
 ::: warning Check each one in your environment
 TP-Link Omada was validated through Homora on a 6.3 Controller with a single gateway and no access points or
@@ -68,10 +69,21 @@ and `wireless` was not installed, so no radio client was seen; a DHCP lease did 
 client, and wired clients stay unknown. Follow the
 [MikroTik reference](../integrations.md#mikrotik).
 
+UniFi Network was read on 2026-12-26 against virtual UniFi OS Server 6.0.24 with Network 10.6.109,
+with no adopted devices and no hardware. It uses the official local integration API over HTTPS, not
+the cloud connector. The OpenAPI that was read is 11.1.65; this Network build reported 10.6.109. A
+local administrator created the key with no Ubiquiti account. UniFi does not document a read-only
+key, and on this console the key copied the owner's permissions; Homora only sends GET. Attach the
+console certificate when it is private or self-signed, including one that is not marked as a CA.
+VPN and Teleport clients are not counted as wired or Wi-Fi. **Undocumented readings**, off by
+default, were accepted on the same key for empty station and device lists. They can stop after an
+update. Client bytes stay unknown. With the switch off, Homora does not request those paths.
+
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
 2026-12-03. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7 ran as real software in a virtual setup on 2026-12-25,
-and MikroTik RouterOS 7.25.3 on 2026-12-26, without hardware; the other integrations were validated with mocks
-and sample responses, and Pi-hole has a user report only. Verify each connection in your environment. Exact limits and status are in the
+and MikroTik RouterOS 7.25.3 and UniFi OS Server 6.0.24 (Network 10.6.109) on 2026-12-26, without hardware; the other integrations
+were validated with mocks and sample responses, and Pi-hole has a user report only. Verify each connection
+in your environment. Exact limits and status are in the
 [integration reference](../integrations.md#integration-status).
 :::
 

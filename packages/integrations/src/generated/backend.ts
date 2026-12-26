@@ -21,6 +21,8 @@ import { openWrtDefinition as definition9 } from '../integrations/openwrt/defini
 import { createOpenWrtRegistration as factory9 } from '../integrations/openwrt/registration.js';
 import { mikroTikDefinition as definition10 } from '../integrations/mikrotik/definition.js';
 import { createMikroTikRegistration as factory10 } from '../integrations/mikrotik/registration.js';
+import { unifiDefinition as definition11 } from '../integrations/unifi/definition.js';
+import { createUnifiRegistration as factory11 } from '../integrations/unifi/registration.js';
 export const backendFactories = [
   { type: 'home-assistant', definition: definition0, create: factory0 },
   { type: 'speedtest-tracker', definition: definition1, create: factory1 },
@@ -33,4 +35,5 @@ export const backendFactories = [
   { type: 'frigate', definition: definition8, create: factory8 },
   { type: 'openwrt', definition: definition9, create: factory9 },
   { type: 'mikrotik', definition: definition10, create: factory10 },
+  { type: 'unifi', definition: definition11, create: factory11 },
 ];

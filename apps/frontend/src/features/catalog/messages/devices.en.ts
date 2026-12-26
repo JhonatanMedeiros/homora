@@ -181,6 +181,8 @@ export const en = {
     'the source is limiting requests. It will be tried again.',
   'netdev.collection.failure.site': 'the site was not found or is not accessible.',
   'netdev.collection.failure.unavailable': 'the source could not be read.',
+  'netdev.collection.failure.turned-off':
+    'Interface counters are not supported until undocumented readings are turned on in the connection settings.',
   'netdev.collection.partial': 'This reading is incomplete:',
   'netdev.collection.gap.truncated': 'there are more clients than Homora reads at once.',
   'netdev.collection.gap.page-failed': 'part of the list could not be read.',
@@ -196,6 +198,8 @@ export const en = {
     'the source did not say whether it records clients, so an empty list is not a zero.',
   'netdev.collection.gap.leases-unavailable':
     'the DHCP leases could not be read, so names and devices that are not on Wi-Fi are missing.',
+  'netdev.collection.gap.measures-unavailable':
+    'Signal and band from the undocumented read are missing or were cut short. The client list still comes from the official API.',
   'netdev.collection.gap.waiting-limit':
     'only {limit} unlinked readings are kept. The counts include everyone, the lists do not.',
   'netdev.waiting': 'Seen by a source, not linked',

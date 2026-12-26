@@ -5,7 +5,7 @@ export const en = {
   'netwifi.loadError': 'Clients per access point could not be read.',
   'netwifi.noSourceTitle': 'No source for this view',
   'netwifi.noSource':
-    'No connection here reports clients per access point. An Omada, OpenWrt or MikroTik connection can. The rest of Network works without one.',
+    'No connection here reports clients per access point. An Omada, OpenWrt, MikroTik or UniFi connection can. The rest of Network works without one.',
   'netwifi.addConnection': 'Manage integrations',
   'netwifi.off':
     'Individual collection is off. Turn it on to see clients per access point, with their band and signal.',

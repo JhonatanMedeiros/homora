@@ -147,7 +147,7 @@ A MikroTik connection adds the RouterOS version, how long the router has been up
 
 **Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
 **Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada, OpenWrt or MikroTik connection
-where you turned individual collection on. **Events** shows
+where you turned individual collection on. A UniFi console can list those clients and their access point too; band and signal appear only when undocumented readings are turned on. **Events** shows
 [what changed and when](inventory.md#events-and-incidents), beside Homora's incidents. **Topology** shows
 [how things are joined](inventory.md#topology). **Traffic** shows
 [what your router's interfaces moved](inventory.md#traffic), once you turn recording on, and the top consumers. The page

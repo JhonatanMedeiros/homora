@@ -13,7 +13,11 @@ export function CollectionStatus({ collection }: { collection: DeviceCollection 
   const { failure, reading, current } = collection;
   return (
     <div className="flex flex-col gap-1">
-      {failure ? (
+      {failure === 'turned-off' ? (
+        <p role="status" className="text-sm break-words">
+          {t('netdev.collection.failure.turned-off')}
+        </p>
+      ) : failure ? (
         <p role="alert" className="text-sm break-words">
           {t('netdev.collection.failed', {
             reason: t(`netdev.collection.failure.${failure}`),

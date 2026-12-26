@@ -13,6 +13,7 @@ import { ptBR as pt9 } from '../integrations/beszel/messages.pt-br.js';
 import { ptBR as pt10 } from '../integrations/frigate/messages.pt-br.js';
 import { ptBR as pt11 } from '../integrations/openwrt/messages.pt-br.js';
 import { ptBR as pt12 } from '../integrations/mikrotik/messages.pt-br.js';
+import { ptBR as pt13 } from '../integrations/unifi/messages.pt-br.js';
 export const integrationPortuguese: Record<keyof typeof integrationEnglish, string> = {
   ...pt0,
   ...pt1,
@@ -27,4 +28,5 @@ export const integrationPortuguese: Record<keyof typeof integrationEnglish, stri
   ...pt10,
   ...pt11,
   ...pt12,
+  ...pt13,
 };

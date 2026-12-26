@@ -233,11 +233,14 @@ adicionar o que você já roda no Docker ou deixar um assistente de IA arrumar o
 ## Integrações compatíveis
 
 Proxmox VE · Jellyfin · Home Assistant · Uptime Kuma · AdGuard Home · Pi-hole · Speedtest Tracker · Portainer ·
-NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · OpenWrt · Beszel · Frigate · MikroTik
+NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · OpenWrt · Beszel · Frigate · MikroTik · UniFi Network
 
 Todas são **somente leitura**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale e TP-Link Omada foram validadas
-com instalações reais; as demais, com mocks e respostas de exemplo, e o Speedtest Tracker e o OpenWrt também rodaram
-como software real em ambiente virtual, sem hardware. Veja
+com instalações reais; as demais, com mocks e respostas de exemplo. O Speedtest Tracker, o OpenWrt e a UniFi Network
+também rodaram como software real em ambiente virtual, sem hardware. A UniFi foi o UniFi OS Server 6.0.24 com Network
+10.6.109 e sem aparelhos adotados (2026-12-26). Um interruptor opcional, desligado por padrão, também lê banda, sinal e
+contadores WAN em caminhos que a Ubiquiti não documenta; nesse console a mesma chave foi aceita e as listas vieram
+vazias. Os bytes por cliente continuam desconhecidos. Veja
 a [referência de integrações](docs/integrations.md#integration-status) e [como escrever uma](docs/adapters.md).
 O MikroTik está implementado e não validado: as fixtures foram escritas à mão a partir do manual do RouterOS 7.26, e nenhum roteador foi contatado.
 

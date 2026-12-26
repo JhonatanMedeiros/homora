@@ -186,6 +186,8 @@ export const ptBR: Record<keyof typeof en, string> = {
     'a origem está limitando as requisições. Haverá nova tentativa.',
   'netdev.collection.failure.site': 'o site não foi encontrado ou não está acessível.',
   'netdev.collection.failure.unavailable': 'não foi possível ler a origem.',
+  'netdev.collection.failure.turned-off':
+    'Os contadores de interface não são suportados enquanto as leituras não documentadas estiverem desligadas. Ligue-as nas configurações da conexão.',
   'netdev.collection.partial': 'Esta leitura está incompleta:',
   'netdev.collection.gap.truncated': 'há mais clientes do que o Homora lê de uma vez.',
   'netdev.collection.gap.page-failed': 'parte da lista não pôde ser lida.',
@@ -201,6 +203,8 @@ export const ptBR: Record<keyof typeof en, string> = {
     'a origem não informou se registra clientes, então uma lista vazia não é zero.',
   'netdev.collection.gap.leases-unavailable':
     'as concessões DHCP não puderam ser lidas, então faltam nomes e aparelhos que não estão no Wi-Fi.',
+  'netdev.collection.gap.measures-unavailable':
+    'Sinal e banda da leitura não documentada faltam ou foram cortados. A lista de clientes continua vindo da API oficial.',
   'netdev.collection.gap.waiting-limit':
     'só {limit} leituras sem vínculo são guardadas. As contagens incluem todos, as listas não.',
   'netdev.waiting': 'Visto por uma fonte, sem vínculo',

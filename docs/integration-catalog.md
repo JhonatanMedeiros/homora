@@ -32,7 +32,9 @@ The authoritative status, version details and validation evidence are in
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada have live validation
 evidence; Pi-hole has a user report only and the rest are unvalidated on a live service. Fixtures
 and successful compilation do not prove compatibility. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7
-also ran as real software in a virtual setup (2026-12-25), without hardware.
+also ran as real software in a virtual setup (2026-12-25), without hardware. UniFi Network is
+implemented against the official local OpenAPI 11.1.65 and documented samples, and has not been
+validated on a console.
 
 | Integration       | Current read-only slice                                                 | Potential follow-up, subject to assessment                                                                          | Widget link |
 | ----------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -53,6 +55,7 @@ also ran as real software in a virtual setup (2026-12-25), without hardware.
 | Beszel            | Host counts by state; page widget lists systems that need attention.    | Validate a real readonly user, Bearer login, paused and stale states, and pagination.                               | NEW-02      |
 | Frigate           | Camera availability and 24-hour event counts by label; no media.        | Validate a real viewer user, Bearer from the login cookie, disabled and offline cameras, and TLS.                   | —           |
 | MikroTik          | RouterOS version, uptime and interface counters; Wi-Fi with consent.    | Live validation pending. Minimum group is `read,api,rest-api`, not the built-in read group. CAPsMAN out of scope.   | —           |
+| UniFi Network     | Device state and client total; clients and access point with consent.   | Optional read adds band, signal and WAN counters. Client bytes stay unknown. Not validated.                         | —           |
 
 First consider a real-service validation issue for a connection the maintainer can test with
 authorization and least privilege. If none is available, record that blocker and specific scenarios;

@@ -156,6 +156,16 @@ integração que informa contadores é uma fonte de tráfego. Num CHR 7.25.3 vir
 Wi-Fi estava vazia, o cliente DHCP não apareceu como dispositivo, e os contadores das interfaces
 bateram com o roteador.
 
+Um console UniFi também pode, com o mesmo consentimento. Ele lista os clientes conectados pela API
+local oficial. O ponto de acesso de um cliente Wi-Fi é o equipamento do uplink quando esse
+equipamento é um ponto de acesso. Clientes VPN e Teleport não são tratados como cabo nem como
+Wi-Fi. A API oficial não traz banda, sinal, bytes por cliente nem contadores de interface. Com
+**Leituras não documentadas** ligadas, desligadas por padrão, uma estação unida pelo MAC pode
+acrescentar banda e sinal, e a página de tráfego pode ler os contadores WAN. Os bytes por cliente
+continuam desconhecidos. Num UniFi OS Server 6.0.24 virtual com Network 10.6.109 e sem aparelhos
+adotados (2026-12-26), as listas oficiais e os caminhos opcionais vieram vazios. Sinal, banda e
+contadores não apareceram. Não houve hardware.
+
 **Portas do roteador.** **Rede → Visão geral** lista, para uma conexão OpenWrt, as portas que o sistema dela declara:
 o nome de cada uma e **Com link** (com a velocidade, quando o driver informa), **Sem link**, **Porta desativada; cabo
 desconhecido** ou **Sem leitura**. **Sem link** não quer dizer porta livre: o cabo pode estar ligado a um aparelho
@@ -179,7 +189,7 @@ deu uma resposta utilizável, o que não é zero.
 
 Os campos dependem da versão do Controller e do que a credencial pode ver. Consulte a
 [referência do Omada em inglês](/integrations#tp-link-omada-controller), a
-[do OpenWrt](/integrations#openwrt) e a [do MikroTik](/integrations#mikrotik), que também listam o que não foi verificado em equipamento real.
+[do OpenWrt](/integrations#openwrt), a [do MikroTik](/integrations#mikrotik) e a [da UniFi](/integrations#unifi-network), que também listam o que não foi verificado em equipamento real.
 
 O consentimento individual cobre também quanto cada cliente trafegou, quando a fonte conta isso
 (veja [Tráfego](#trafego)). Uma conexão que já estava com a coleta ligada antes disso existir não é
@@ -192,8 +202,10 @@ inventário perde só o perfil de rede e as leituras. Serviços e monitores fica
 ## Tráfego
 
 **Rede → Tráfego** (`/network/traffic`) mostra quanto cada interface do seu roteador recebeu e enviou
-ao longo do tempo. Exige uma [conexão OpenWrt](/integrations#openwrt); as outras conexões ainda não
-informam contadores de interface.
+ao longo do tempo. Exige uma [conexão OpenWrt](/integrations#openwrt), ou uma conexão UniFi com
+**Leituras não documentadas** ligadas. As outras conexões não informam contadores de interface. A
+API oficial da UniFi não os publica; a leitura opcional usa caminhos que a Ubiquiti não documenta e
+pode parar depois de uma atualização.
 
 O registro fica **desligado** até você ligá-lo em uma conexão. A partir daí o Homora lê os contadores
 de bytes cerca de uma vez por minuto e guarda totais por minuto por 24 horas, a cada 5 minutos por 7
@@ -220,7 +232,8 @@ sem nada marcando onde um termina. Use **Apagar histórico** se não quiser os d
 
 **Maiores consumidores** lista, por conexão, os clientes que mais trafegaram na última hora ou nas
 últimas 24 horas. Exige a coleta individual ligada naquela conexão e uma fonte que conte por cliente:
-o OpenWrt para as suas estações Wi-Fi, ou um Controller Omada 6.2 ou mais recente. Os números incluem
+o OpenWrt para as suas estações Wi-Fi, ou um Controller Omada 6.2 ou mais recente. A UniFi não
+publica bytes por cliente, mesmo com as leituras não documentadas ligadas. Os números incluem
 o tráfego dentro da sua rede, portanto não são o consumo de internet. São guardados por 24 horas.
 Desligar a coleta ou editar a conexão os remove, e um backup feito com `bun run backup` não os leva.
 
@@ -243,7 +256,7 @@ viram mudar e o que o monitoramento do Homora registrou. Cada entrada diz de ond
 nenhuma integração e, nesse caso, lista apenas os incidentes.
 
 - **Presença**: um cliente se conectou ou não aparece mais na lista de conectados. Exige uma conexão
-  Omada, OpenWrt ou MikroTik com a coleta individual ligada.
+  Omada, OpenWrt, MikroTik ou UniFi com a coleta individual ligada.
 - **Trocas de Wi-Fi**: um cliente passou de um ponto de acesso para outro.
 - **Falhas**: um ponto de acesso que o controlador informa como fora do ar,
   incidentes dos seus serviços e verificações, períodos em que o Homora não conseguiu medir e períodos

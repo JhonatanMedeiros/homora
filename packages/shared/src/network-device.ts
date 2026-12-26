@@ -94,6 +94,8 @@ export const NETWORK_READING_GAPS = [
   'collection-unknown',
   /** The source's address leases could not be read: names and unseen clients are missing. */
   'leases-unavailable',
+  /** Signal and band from an optional undocumented read were missing or cut short. */
+  'measures-unavailable',
   /** More unlinked readings than are kept: some clients are counted but not listed. */
   'waiting-limit',
 ] as const;
@@ -108,6 +110,8 @@ export const NETWORK_READ_FAILURES = [
   'rate-limited',
   'site',
   'unavailable',
+  /** The type can read this, and the connection has not turned that read on. */
+  'turned-off',
 ] as const;
 export type NetworkReadFailure = (typeof NETWORK_READ_FAILURES)[number];
 

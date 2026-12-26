@@ -59,7 +59,7 @@ export const en = {
   'netevents.emptyFiltered': 'Nothing recorded for these filters in this period.',
   'netevents.noSourceTitle': 'No source reports clients',
   'netevents.noSource':
-    'Presence and access point changes need an Omada, OpenWrt or MikroTik connection. Monitor incidents are listed without one.',
+    'Presence and access point changes need an Omada, OpenWrt, MikroTik or UniFi connection. Monitor incidents are listed without one.',
   'netevents.addConnection': 'Add a connection',
   'netevents.offTitle': 'Client collection is off',
   'netevents.off':

@@ -259,6 +259,13 @@ it('announces no arrival against an incomplete reading', async () => {
   expect(summary()).toEqual([]);
 });
 
+it('keeps reading departures when only the extra measures are missing', async () => {
+  await at(0, reading([phone, laptop], { gaps: ['measures-unavailable'] }));
+  await at(1, reading([phone], { gaps: ['measures-unavailable'] }));
+  await at(2, reading([phone], { gaps: ['measures-unavailable'] }));
+  expect(summary()).toEqual([['left', 'laptop', 1]]);
+});
+
 it('keeps reading departures when only the address leases are missing', async () => {
   await at(0, reading([phone, laptop], { gaps: ['leases-unavailable'] }));
   await at(1, reading([phone], { gaps: ['leases-unavailable'] }));

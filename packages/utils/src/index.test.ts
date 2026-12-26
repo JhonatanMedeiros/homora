@@ -1,4 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   blend,
@@ -122,5 +126,88 @@ describe('@homora/utils', () => {
     expect(isValidCaPem('not-a-cert')).toBe(false);
     const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
     expect(isValidCaPem(publicKey.export({ type: 'spki', format: 'pem' }).toString())).toBe(false);
+    const directory = mkdtempSync(join(tmpdir(), 'homora-ca-pem-'));
+    const args = [
+      'req',
+      '-x509',
+      '-newkey',
+      'rsa:2048',
+      '-nodes',
+      '-days',
+      '1',
+      '-subj',
+      '/CN=unifi.example.test',
+    ];
+    try {
+      const leaf = join(directory, 'leaf.pem');
+      execFileSync(
+        'openssl',
+        [
+          ...args,
+          '-keyout',
+          join(directory, 'leaf.key'),
+          '-out',
+          leaf,
+          '-addext',
+          'basicConstraints=CA:FALSE',
+        ],
+        { stdio: 'ignore' },
+      );
+      expect(isValidCaPem(readFileSync(leaf, 'utf8'))).toBe(true);
+      const ca = join(directory, 'ca.pem');
+      const signed = join(directory, 'signed.pem');
+      execFileSync(
+        'openssl',
+        [
+          ...args,
+          '-keyout',
+          join(directory, 'ca.key'),
+          '-out',
+          ca,
+          '-addext',
+          'basicConstraints=CA:TRUE',
+        ],
+        { stdio: 'ignore' },
+      );
+      execFileSync(
+        'openssl',
+        [
+          'req',
+          '-newkey',
+          'rsa:2048',
+          '-nodes',
+          '-keyout',
+          join(directory, 'signed.key'),
+          '-subj',
+          '/CN=other.example.test',
+          '-out',
+          join(directory, 'signed.csr'),
+        ],
+        { stdio: 'ignore' },
+      );
+      execFileSync(
+        'openssl',
+        [
+          'x509',
+          '-req',
+          '-in',
+          join(directory, 'signed.csr'),
+          '-CA',
+          ca,
+          '-CAkey',
+          join(directory, 'ca.key'),
+          '-CAcreateserial',
+          '-days',
+          '1',
+          '-out',
+          signed,
+        ],
+        { stdio: 'ignore' },
+      );
+      expect(isValidCaPem(readFileSync(ca, 'utf8'))).toBe(true);
+      expect(isValidCaPem(readFileSync(signed, 'utf8'))).toBe(false);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 });

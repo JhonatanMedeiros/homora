@@ -34,7 +34,10 @@ const MAX_GAP_MS = NETWORK_EVENT_LIMITS.maxGapSeconds * 1000;
 const FLAP_MS = NETWORK_EVENT_LIMITS.flapSeconds * 1000;
 
 /** Missing names leave the client list itself whole; every other gap may hide a client. */
-const HARMLESS_GAPS: ReadonlySet<NetworkReadingGap> = new Set(['leases-unavailable']);
+const HARMLESS_GAPS: ReadonlySet<NetworkReadingGap> = new Set([
+  'leases-unavailable',
+  'measures-unavailable',
+]);
 
 /** An access point that says so cannot speak for its clients: they are unknown, not gone. */
 const UNREACHABLE: ReadonlySet<AccessPointState> = new Set([

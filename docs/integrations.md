@@ -12,8 +12,8 @@ host or resource links must be removed first. The operation is audited and never
 external service. If the proposal becomes stale, create a new one for review.
 
 The following existing integrations use the same static SDK catalog for definitions, forms and
-widgets. Declarative integrations use the shared manifest interpreter; the six code adapters
-(Beszel, Coolify, Frigate, TP-Link Omada, Pi-hole and Proxmox) provide registered backend and presentation factories. Each has a contract test with mocked
+widgets. Declarative integrations use the shared manifest interpreter; code adapters, including Beszel, Coolify, Frigate, TP-Link Omada, Pi-hole, Proxmox and UniFi
+Network, provide registered backend and presentation factories. Each has a contract test with mocked
 transport and sanitized fixtures. This describes the implementation, not live-service validation.
 
 | Integration       | Adapter      |
@@ -35,6 +35,7 @@ transport and sanitized fixtures. This describes the implementation, not live-se
 | Beszel            | Code adapter |
 | Frigate           | Code adapter |
 | MikroTik          | Code adapter |
+| UniFi Network     | Code adapter |
 
 Brand logos used by integrations and service cards live in `packages/icons`; they remain local
 assets and keep their existing URLs. See [the adapter guide](adapters.md) for contribution steps
@@ -558,6 +559,7 @@ Notes / deviations: contract tests and hand-written fixtures only.
 | Frigate           | code     | Implemented, unvalidated                                                                            | Viewer user, HTTPS                    |
 | OpenWrt           | code     | Validated with a virtual 25.12.7 router (2026-12-25); not on hardware                               | Read-only rpcd login, HTTPS           |
 | MikroTik          | code     | Validated on virtual CHR 7.25.3, no hardware (2026-12-26); 7.24.8 image not booted                  | Group `read,api,rest-api`, HTTPS      |
+| UniFi Network     | code     | Virtual OS Server 6.0.24, Network 10.6.109, no devices (2026-12-26); not on hardware                | Local API key, HTTPS                  |
 | TrueNAS           | —        | Skipped (see above)                                                                                 | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
@@ -1164,6 +1166,125 @@ answered 400, so the empty `wifi` list stayed zero; a router whose `wireless` ta
 was not seen. Wireless-package CAPsMAN. DHCPv6. A
 numeric uptime with no unit. TLS 1.0 and 1.1. Real radios, other boards, and RouterOS other than
 7.25.3.
+
+### UniFi Network
+
+**Validated on virtual software, not on hardware.** A read-only source for one site on a local UniFi
+console, over the official Network integration API. The specification used is OpenAPI 3.1.0, title
+"UniFi Network API", version **11.1.65**, fetched on 2026-12-26 from
+<https://developer.ui.com/network/v11.1.65/openapi.json>. That version is the specification, not a
+Network build Homora has read. Homora calls only the local server
+`https://{console}/proxy/network/integration`. It does not call the cloud connector.
+
+**What is read.** Every call is GET, and only these:
+
+| Call                                     | Used for                                                                           | Without consent |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
+| `GET /v1/info`                           | Application version                                                                | Yes             |
+| `GET /v1/sites`                          | Check the site id you typed                                                        | Yes             |
+| `GET /v1/sites/{siteId}/devices`         | Device state and which devices are access points, switches or gateways             | Yes             |
+| `GET /v1/sites/{siteId}/clients?limit=0` | How many clients are connected, and nothing about who they are                     | Yes             |
+| `GET /v1/sites/{siteId}/clients`         | Connected clients and, for a wireless client, the access point in `uplinkDeviceId` | No              |
+
+Paths above are under `/proxy/network/integration`. Names, MAC addresses and IP addresses from the
+summary calls are discarded. With individual collection, off by default, a wireless client's access
+point is that uplink when the device list says the uplink is an access point. A wired uplink is not
+an access point. **VPN and Teleport clients are not called wired or Wi-Fi**: the schema gives them
+no MAC address and no uplink, and a MAC or uplink that still appears is ignored. Listed clients are
+connected. A DHCP lease is not read, and is not presence.
+
+**Not on the official summary.** These four operations do not include signal, band, bytes per
+client or interface counters. The widget says so. Homora does not derive band from an access-point
+radio or bytes from an uplink rate. `GET .../devices/{id}/statistics/latest` is in the same OpenAPI
+and is not called: it has CPU, memory, uplink rates and radios, not a client's signal and not
+interface octet counters. The only `rxBytes` and `txBytes` in that OpenAPI belong to hotspot guest
+authorization, which is not called.
+
+**Optional undocumented reads.** With **Undocumented readings** on, off unless the stored value is
+exactly true, Homora also sends two classic GETs that Ubiquiti does not document, with the same API
+key: `GET /proxy/network/api/s/{site}/stat/sta` and `GET /proxy/network/api/s/{site}/stat/device`.
+`{site}` is that site's `internalReference` from the official site list, not the site UUID.
+`stat/sta` also needs individual consent. It is not part of the cached summary. Stations are joined
+to the official client list by MAC and may add band and signal. Band is only the radio tokens `ng`
+(2.4), `na` (5) and `6e` (6). Signal is the integer `signal` field when it is from -120 to 0.
+Client `tx_bytes` and `rx_bytes` stay unknown: the cited samples do not say whether they count the
+client's bytes or the access point's. `stat/device` adds each of `wan1`..`wan6` that has both
+`rx_bytes` and `tx_bytes`, stored under the official device UUID. A port table and an uplink are
+not added to those WAN counters. With the field off, neither path is requested, and interface
+counters say they are not supported until the field is turned on. That status is not a failed
+attempt and not a zero sample. A refusal, a redirect, an HTML page or an unexpected shape leaves
+only that part unavailable. It does not mark the key as rejected and does not pause the official
+connection. An update can remove these paths. The key may still be allowed to change settings;
+Homora only sends GET.
+
+**Pages.** `offset` starts at 0 and `limit` is at most 200. One read walks at most five pages, 1,000
+rows. A device list longer than that is incomplete, and no partial total is shown. A client list
+longer than that keeps the pages already read and says it was cut. A total that changes while the
+pages are read is a declared gap. The site list is walked until the configured id appears or the
+list ends. Past the page cap, the site is not reported missing: the unread part might hold it. A
+duplicate site id fails the read.
+
+**The key may be allowed to write.** The published Getting Started for Network 11.1.65 and for
+10.4.57 (both read on 2026-12-26) say to sign in at unifi.ui.com, open **Settings → API Keys**,
+choose **Create New API Key**, and copy the key once. Neither page says the key is read-only.
+[Site Manager v1.0.0](https://developer.ui.com/site-manager/v1.0.0/gettingstarted) does document
+**Read Only** and **Read & Write**, for `https://api.ui.com` only. That choice is not in the Network
+steps, and a Site Manager Read Only key is not a limit on this local API. The local OpenAPI
+publishes writes, including `POST` on devices, and declares no read-only scheme. **Homora only sends
+GET** to the calls in the table. Create the key as the Getting Started describes, then paste it
+here. Prefer a key you can revoke. Do not paste a Site Manager key and expect it to be read-only on
+the console.
+
+On virtual UniFi OS Server 6.0.24, with no internet and no Ubiquiti account, a local owner created
+the key in the console. A permission list on that create request was ignored: the key copied the
+owner's full permissions. The owner could not create a key for another user. A local read-only
+administrator, with network management set to read-only and without permission to view or edit API
+keys, could neither list nor create a key and was not given one. That account's console session is
+not accepted by the official integration API. Writes from that session were refused
+(`api.err.NoPermission`). A write with the owner's key was authenticated and then refused because
+the body was incomplete (`api.err.ApGroupMissing`, `api.err.NoEdit`). No setting was changed.
+
+**Connection.** HTTPS only, origin only, no path. Type the site UUID; Homora checks it against the
+site list and there is no picker. For a private certificate, attach its CA. A self-signed server
+certificate can be attached itself, including one that is not marked `CA:TRUE`. UniFi OS Server
+6.0.24 signs its own certificate that way, and Node trusts it when it is the configured anchor. A
+certificate that is neither a CA nor self-signed is still refused. Allow the private network when
+the address is private. The name in the address must be one the certificate lists. On this UniFi OS
+Server the calls need the `/proxy/network` prefix. The same path without it returns the console's
+web page, not the API. A standalone Network Application (the `.deb`) was not tested and may omit
+that prefix. Homora still sends it.
+
+**Fixtures.** `info`, `sites`, `devices` and the client count are the documented page shape with
+synthetic identifiers (RFC 7042 documentation MAC addresses and TEST-NET-1). The consented client
+list is hand-written from the same schema, plus `rssi`, `signal`, `tx_bytes` and `rx_bytes` on one
+row, which the official parser must ignore. `stat/sta` and `stat/device` are hand-written from the
+third-party notes cited in [ADR 0084](decisions/0084-unifi-internal-read.md). The empty classic
+envelope from the virtual console matches that hand-written shape. The fixture
+`applicationVersion` of `11.1.65` is the OpenAPI version, not the Network build that was read. No
+station, signal, band or counter was present, so those rows were not replaced with a recording.
+Identifiers from the console were not saved.
+
+**Virtual software, no hardware (2026-12-26).** UniFi OS Server 6.0.24 (ucore 6.0.132) with Network
+10.6.109 ran in QEMU, with no adopted device and no Ubiquiti account. Homora saved the connection,
+tested it and read the official summary: application version `10.6.109`, the one configured site,
+and zero devices and clients. With undocumented readings off, the Network access log showed only
+the official `/integration/v1` paths. The log records those paths after the OS proxy strips
+`/proxy/network`; Homora still sends the prefix. With the switch on, `stat/device` appeared only
+after traffic recording was turned on, and `stat/sta` only after individual consent. Both returned
+HTTP 200 `{"meta":{"rc":"ok"},"data":[]}`. An empty `stat/device` list is a successful counter read
+with no interfaces: nothing is stored as zero, and the traffic page does not call it a failed
+attempt. A list that contains devices but no WAN counters stays unavailable. A wrong CA failed the
+test. After the console service restarted, the next successful read returned the same empty
+summary. A missing or wrong key, after
+setup, is HTTP 401 `{"error":{"code":401,"message":"Unauthorized"}}` on both the official and the
+classic paths. A device or client path for a site id that does not exist is HTTP 404
+`api.resource-not-found`. A classic site name that does not exist is HTTP 401
+`api.err.NoSiteContext`, and that refusal does not fail the official summary.
+
+**Not verified.** No hardware. No adopted device, so no client, signal, band, byte counter, VPN or
+Teleport row was seen. No other UniFi OS or Network version. The standalone Network Application
+was not installed. A key that is actually read-only was not available on this console.
+[ADR 0084](decisions/0084-unifi-internal-read.md) is accepted.
 
 ## Home page widgets
 
