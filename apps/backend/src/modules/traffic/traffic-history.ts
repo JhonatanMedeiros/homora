@@ -23,14 +23,21 @@ const MAX_GAP_MS = TRAFFIC_LIMITS.maxGapSeconds * 1000;
 /** Rows one expiry step deletes before letting other work run. */
 export const PURGE_BATCH = 5000;
 
-const rank = (name: string) => (name.startsWith('wan') ? 0 : 1);
+const rank = (name: string) => (name.toLowerCase().startsWith('wan') ? 0 : 1);
 
 /** The devices kept from a sample: the ones a WAN interface uses come first. */
-function bounded(sample: NetworkCountersSample): NetworkCountersSample {
+function bounded(sample: NetworkCountersSample): {
+  sample: NetworkCountersSample;
+  truncated: boolean;
+} {
+  const allDevices = new Set(sample.interfaces.map((item) => item.device));
   const kept = new Set<string>();
   for (const item of Array.from(sample.interfaces).sort((a, b) => rank(a.name) - rank(b.name)))
     if (kept.size < TRAFFIC_LIMITS.devices) kept.add(item.device);
-  return { ...sample, interfaces: sample.interfaces.filter((item) => kept.has(item.device)) };
+  return {
+    sample: { ...sample, interfaces: sample.interfaces.filter((item) => kept.has(item.device)) },
+    truncated: allDevices.size > kept.size,
+  };
 }
 
 /**
@@ -58,7 +65,7 @@ export function recordTrafficSample(
       before - reading.observedAt <= MAX_GAP_MS
     )
       return 'duplicate';
-    const sample = bounded(reading);
+    const { sample, truncated } = bounded(reading);
     const skipped: Record<string, TrafficSkip> = {};
     if (held && before !== null)
       for (const delta of compareNetworkCounters(
@@ -98,7 +105,7 @@ export function recordTrafficSample(
     store
       .update(sources)
       .set({
-        sample: JSON.stringify({ ...sample, skipped }),
+        sample: JSON.stringify({ ...sample, skipped, truncated }),
         attemptedAt: sample.observedAt,
         failure: null,
       })

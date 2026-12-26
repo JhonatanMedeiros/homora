@@ -33,6 +33,7 @@ const sampleSchema = z.object({
     }),
   ),
   skipped: z.record(z.string(), z.enum(TRAFFIC_SKIPS)),
+  truncated: z.boolean().optional(),
 });
 export type StoredSample = z.output<typeof sampleSchema>;
 
@@ -151,6 +152,7 @@ export function listTrafficSources(db: DatabaseSync, collects: CollectsTraffic):
       const policy = policies.get(connection.id);
       const history = recorded.get(connection.id) ?? [];
       if (!able && !policy && history.length === 0) return [];
+      const sample = storedSample(policy?.sample ?? null);
       return [
         {
           connectionId: connection.id,
@@ -158,7 +160,8 @@ export function listTrafficSources(db: DatabaseSync, collects: CollectsTraffic):
           provider: connection.type,
           collects: able,
           recording: policy?.recording ?? false,
-          devices: devicesOf(storedSample(policy?.sample ?? null), history),
+          devices: devicesOf(sample, history),
+          truncated: sample?.truncated === true,
           attemptedAt: policy?.attemptedAt ?? null,
           failure: NETWORK_READ_FAILURES.find((reason) => reason === policy?.failure) ?? null,
         },

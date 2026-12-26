@@ -21,6 +21,7 @@ const source = (more: Partial<TrafficSource> = {}): TrafficSource => ({
     { device: 'br-lan', names: ['lan'], skipped: null },
     { device: 'eth1', names: ['wan', 'wan6'], skipped: null },
   ],
+  truncated: false,
   attemptedAt: now,
   failure: null,
   ...more,
@@ -308,4 +309,24 @@ it.each([
   show(<TopConsumers />);
   expect(await screen.findByText(text)).toBeTruthy();
   expect(screen.queryByRole('list', { name: /Top consumers of/ })).toBeNull();
+});
+
+it('shows a notice in English and Brazilian Portuguese when the device limit cuts interfaces', async () => {
+  serve({ sources: [source({ truncated: true })], history });
+  show();
+  expect(
+    await screen.findByText(
+      'This source reported more than 16 interfaces. Only the first 16 are recorded (WAN interfaces first).',
+    ),
+  ).toBeTruthy();
+  cleanup();
+  setLocale('pt-BR');
+  queryClient.clear();
+  serve({ sources: [source({ truncated: true })], history });
+  show();
+  expect(
+    await screen.findByText(
+      'Esta fonte informou mais de 16 interfaces. Só as 16 primeiras são registradas (interfaces WAN primeiro).',
+    ),
+  ).toBeTruthy();
 });

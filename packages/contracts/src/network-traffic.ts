@@ -33,6 +33,8 @@ export const trafficSourceSchema = z.object({
   collects: z.boolean(),
   recording: z.boolean(),
   devices: z.array(trafficDeviceSchema),
+  /** True when the last sample had more devices than Homora records and some were left out. */
+  truncated: z.boolean().default(false),
   /** When the last attempt ran, and why it read nothing. */
   attemptedAt: timestamp.nullable(),
   failure: z.enum(NETWORK_READ_FAILURES).nullable(),

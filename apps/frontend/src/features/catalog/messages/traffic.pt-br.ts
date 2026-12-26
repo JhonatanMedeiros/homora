@@ -39,6 +39,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'nettraffic.period.90d': '90 d',
   'nettraffic.wan':
     'Na interface da internet (WAN), o recebido é o que você baixa e o enviado é o que você sobe.',
+  'nettraffic.truncated':
+    'Esta fonte informou mais de {limit} interfaces. Só as {limit} primeiras são registradas (interfaces WAN primeiro).',
   'nettraffic.historyError': 'Não foi possível ler o histórico de tráfego.',
   'nettraffic.stale': 'Histórico antigo: a última tentativa de leitura falhou.',
   'nettraffic.nothing':

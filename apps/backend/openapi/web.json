@@ -54001,6 +54001,10 @@
                               "additionalProperties": false
                             }
                           },
+                          "truncated": {
+                            "default": false,
+                            "type": "boolean"
+                          },
                           "attemptedAt": {
                             "anyOf": [
                               {
@@ -54041,6 +54045,7 @@
                           "collects",
                           "recording",
                           "devices",
+                          "truncated",
                           "attemptedAt",
                           "failure"
                         ],

@@ -38,6 +38,8 @@ export const en = {
   'nettraffic.period.90d': '90 d',
   'nettraffic.wan':
     'On the internet (WAN) interface, received is what you download and sent is what you upload.',
+  'nettraffic.truncated':
+    'This source reported more than {limit} interfaces. Only the first {limit} are recorded (WAN interfaces first).',
   'nettraffic.historyError': 'The traffic history could not be read.',
   'nettraffic.stale': 'Old history: the last attempt to read it failed.',
   'nettraffic.nothing':

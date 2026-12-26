@@ -241,4 +241,27 @@ it('keeps at most sixteen devices of a source, the WAN ones first', () => {
     .map((row) => row.device);
   expect(devices).toHaveLength(16);
   expect(devices).toContain('eth1');
+  expect(listTrafficSources(db, collects)[0]!.truncated).toBe(true);
+});
+
+const opnsenseSample = (minutes: number): NetworkCountersSample => ({
+  observedAt: START + (minutes + 2) * MINUTE,
+  uptimeSeconds: 1000 + (minutes + 2) * 60,
+  interfaces: [
+    ...Array.from({ length: 17 }, (_, i) => ({
+      name: `VLAN${i + 1}`,
+      device: `igb0_vlan${i + 1}`,
+    })),
+    { name: 'WAN', device: 'pppoe0' },
+  ].map((item) => Object.assign(item, { upSeconds: null, rxBytes: minutes * 10, txBytes: 0 })),
+});
+
+it('prioritizes WAN case-insensitively and marks truncation only when devices are cut', () => {
+  record(0, 100);
+  expect(listTrafficSources(db, collects)[0]!.truncated).toBe(false);
+  recordTrafficSample(db, id, opnsenseSample(0));
+  const listed = listTrafficSources(db, collects)[0]!;
+  expect(listed.devices).toHaveLength(16);
+  expect(listed.devices.some((d) => d.device === 'pppoe0' && d.names.includes('WAN'))).toBe(true);
+  expect(listed.truncated).toBe(true);
 });

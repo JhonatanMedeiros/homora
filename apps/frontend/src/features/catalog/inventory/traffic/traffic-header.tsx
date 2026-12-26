@@ -1,6 +1,6 @@
 /** The source, the interface and period on screen, and what is wrong with the reading. */
 import type { TrafficDevice, TrafficSource } from '@homora/contracts';
-import { TRAFFIC_PERIODS, type TrafficPeriod } from '@homora/shared';
+import { TRAFFIC_LIMITS, TRAFFIC_PERIODS, type TrafficPeriod } from '@homora/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@homora/ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
@@ -65,6 +65,11 @@ export function TrafficHeader(props: Props) {
         <SourceStatus source={source} readAt={readAt} problemsOnly />
         {isWan(device) ? (
           <p className="text-xs text-muted-foreground">{t('nettraffic.wan')}</p>
+        ) : null}
+        {source.truncated ? (
+          <p role="status" className="text-xs text-muted-foreground">
+            {t('nettraffic.truncated', { limit: String(TRAFFIC_LIMITS.devices) })}
+          </p>
         ) : null}
         {source.recording && device.skipped ? (
           <p className="text-sm">{t(`nettraffic.skipped.${device.skipped}`)}</p>
