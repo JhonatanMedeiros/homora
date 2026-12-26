@@ -38,7 +38,7 @@ const MAC =
   /^([0-9a-f]{2})([:-])([0-9a-f]{2})\2([0-9a-f]{2})\2([0-9a-f]{2})\2([0-9a-f]{2})\2([0-9a-f]{2})$/i;
 const OCTET = '(?:0|[1-9]\\d?|1\\d\\d|2[0-4]\\d|25[0-5])';
 const IPV4 = new RegExp(`^${OCTET}(?:\\.${OCTET}){3}$`);
-const INTERFACE_NAME = /^(?!.*\p{Cc})[\s\S]{1,64}$/u;
+const INTERFACE_NAME = /^\P{Cc}{1,64}$/u;
 const SESSION_TYPE = /-in$/i;
 const sessionInterface = (row: Record<string, unknown>) =>
   (typeof row.type === 'string' && SESSION_TYPE.test(row.type)) ||

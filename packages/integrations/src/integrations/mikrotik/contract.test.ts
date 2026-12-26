@@ -179,6 +179,8 @@ describe('parsing', () => {
       { '.id': '*B', name: 'ether1 Rede', type: 'ether', 'rx-byte': '5', 'tx-byte': '5' },
       { '.id': '*C', name: 'Conexão', type: 'pppoe-out', 'rx-byte': '5', 'tx-byte': '5' },
       { '.id': '*D', name: 'bad\nname', type: 'ether', 'rx-byte': '5', 'tx-byte': '5' },
+      { '.id': '*E', name: 'bad\u2028\u0001name', type: 'ether', 'rx-byte': '5', 'tx-byte': '5' },
+      { '.id': '*F', name: 'bad\u2029\u0001name', type: 'ether', 'rx-byte': '5', 'tx-byte': '5' },
     ];
     expect(parseInterfaceSummary(rows).map((row) => row.name)).toEqual(['ether1 Rede', 'Conexão']);
     expect(parseInterfaceCounters(rows).map((row) => row.name)).toEqual(['ether1 Rede', 'Conexão']);
