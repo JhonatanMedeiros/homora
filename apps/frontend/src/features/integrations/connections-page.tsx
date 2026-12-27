@@ -15,9 +15,16 @@ import { useConnectionsPage } from './use-connections-page';
 import { WidgetDialog } from './widget-dialog';
 import { WidgetsSection } from './widgets-section';
 
-export function Connections({ initialDraft }: { initialDraft?: ConnectionFormState | null } = {}) {
+export function Connections({
+  initialDraft,
+  onConnected,
+}: {
+  initialDraft?: ConnectionFormState | null;
+  /** Called with a new connection saved, and tested when asked, instead of opening its details. */
+  onConnected?: () => void | Promise<void>;
+} = {}) {
   const playground = isPlaygroundMode();
-  const state = useConnectionsPage(initialDraft);
+  const state = useConnectionsPage(initialDraft, onConnected);
   const { items, widgets, tab, setTab, removingWidget, setRemovingWidget } = state;
   useLinkedItem(items !== null, (id) => {
     const item = items?.find((entry) => String(entry.id) === id);

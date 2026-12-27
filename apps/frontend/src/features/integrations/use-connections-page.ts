@@ -17,7 +17,10 @@ import { useIntegrationWidgets } from './use-integration-widgets';
 
 const snapshot = (form: ConnectionFormState | null) => (form ? JSON.stringify(form) : '');
 
-export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
+export function useConnectionsPage(
+  initialDraft?: ConnectionFormState | null,
+  onConnected?: () => void | Promise<void>,
+) {
   const [items, setItems] = useState<Connection[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [widgets, setWidgets] = useState<IntegrationWidget[]>([]);
@@ -194,6 +197,7 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
       setSelectedId(saved.id);
       if (!testAfterSave) toast.success(t('connections.saved'));
       else if (testFailed) toast.message(t('connections.saved'));
+      if (editing === null && !testFailed) await onConnected?.();
     } catch (error) {
       const failure = error instanceof Error ? error.message : t('connections.saveFailed');
       setMessage(failure);

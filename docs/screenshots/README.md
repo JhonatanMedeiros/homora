@@ -52,6 +52,7 @@ network.
 | `knowledge.png`                    | Runbook library                                                |
 | `theme-studio.png`                 | Theme Studio with its preview                                  |
 | `network-overview.png`             | Network overview                                               |
+| `network-guide.png`                | Network guide, at the equipment step                           |
 | `network-devices.png`              | Network devices                                                |
 | `network-topology.png`             | Physical topology, one access point collapsed                  |
 | `network-traffic.png`              | A day of traffic of the internet interface                     |

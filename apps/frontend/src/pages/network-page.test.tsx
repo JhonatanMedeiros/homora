@@ -81,6 +81,41 @@ it('works with no integration and says how to add a reference', async () => {
   expect(await screen.findByText('Nothing is failing right now.')).toBeTruthy();
 });
 
+const guideWith = (done: string[], dismissed = false) => ({
+  dismissed,
+  steps: ['internet', 'source', 'devices', 'names', 'entry', 'house'].map((id) => ({
+    id,
+    done: done.includes(id),
+    skipped: false,
+  })),
+});
+
+it('opens a page with nothing set up on the guide, with what is failing still in sight', async () => {
+  answer({ ...base, '/api/connections': [], '/api/inventory/network-guide': guideWith([]) });
+  show();
+  expect(await screen.findByRole('region', { name: 'Set up your network' })).toBeTruthy();
+  expect(await screen.findByText('Nothing is failing right now.')).toBeTruthy();
+  expect(screen.queryByText('No connectivity reference yet')).toBeNull();
+});
+
+it('keeps the figures below the guide once something is set up, and without it when hidden', async () => {
+  answer({
+    ...base,
+    '/api/connections': [],
+    '/api/inventory/network-guide': guideWith(['internet']),
+  });
+  show();
+  expect(await screen.findByRole('region', { name: 'Set up your network' })).toBeTruthy();
+  expect(await screen.findByText('No connectivity reference yet')).toBeTruthy();
+  cleanup();
+  queryClient.clear();
+  answer({ ...base, '/api/connections': [], '/api/inventory/network-guide': guideWith([], true) });
+  show();
+  expect(await screen.findByText('No connectivity reference yet')).toBeTruthy();
+  expect(screen.queryByRole('region', { name: 'Set up your network' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'How to use' })).toBeTruthy();
+});
+
 it('keeps the healthy source when another one fails', async () => {
   answer({
     ...base,

@@ -99,7 +99,34 @@ Por padrão, o Resumo começa com os fixados, as contagens por estado e o que pr
 ![A visão geral da Rede](../../screenshots/network-overview.png)
 
 **Rede**, na barra lateral (em **Mais** no celular), reúne o que o Homora já sabe sobre a sua rede.
-A **Visão geral** funciona sem nenhuma integração e se lê de cima para baixo:
+
+### Configurar a rede
+
+![O guia da Rede, no passo que conecta o equipamento](../../screenshots/network-guide.png)
+
+Na primeira vez que você abre a área, um guia de seis passos a configura. Cada passo diz para que serve, faz o trabalho
+ali mesmo ou leva você ao formulário, e a maioria mostra um exemplo do que você vai ver:
+
+1. **Internet**: escolha um endereço público, e o Homora o verifica por ping como uma
+   [referência de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline). Nada é verificado
+   antes de você apertar **Começar a verificar**.
+2. **Equipamento**: diga o que você tem. O guia lista o que essa fonte informa, o que não informa e o que você vai
+   precisar, e abre o formulário da conexão; ao salvar, você volta ao guia. Com **Nenhum desses**, você segue à mão.
+3. **Aparelhos**: permita que uma fonte liste os dispositivos individuais, com o mesmo consentimento de
+   [Dispositivos](inventory.md#dispositivos-de-rede), ou cadastre um você mesmo.
+4. **Nomes**: cadastre os aparelhos que você reconhece, para que as telas os chamem pelo nome.
+5. **Entrada da internet**: diga qual aparelho recebe o cabo da operadora. É dali que a
+   [topologia](inventory.md#topologia) começa.
+6. **Planta da casa**: desenhe os cômodos.
+
+Um passo fica concluído quando o que ele pede existe, onde quer que você tenha feito; por isso uma instalação que já
+tem rede começa mais adiante. Todo passo pode ser pulado. **Ocultar** guarda o guia e **Como usar**, no topo da página,
+o traz de volta. As duas escolhas ficam no servidor e valem para todos que usam este Homora.
+
+### Ler a visão geral
+
+Até o primeiro passo ser concluído, a visão geral mostra apenas o guia e o que está falhando. A **Visão geral**
+funciona sem nenhuma integração e se lê de cima para baixo:
 
 - **Uma frase** sobre o que as suas
   [referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline) respondem e se uma

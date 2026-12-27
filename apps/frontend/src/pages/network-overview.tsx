@@ -1,20 +1,24 @@
 /** The overview: what is happening as a path, then the traffic, then who and how well. */
 import { Link } from 'react-router';
+import { SectionSkeleton } from '@/components/skeletons';
 import { LoadErrorAlert } from '@/components/load-error-alert';
 import {
   AccessPoints,
+  NetworkGuide,
   NetworkHero,
   SignalRuler,
   TopUsage,
   TrafficHighlight,
   useInternetTraffic,
+  useNetworkGuide,
 } from '@/features/catalog/inventory/index';
 import { NetworkSources, RouterPortsCards, SpeedStat } from '@/features/integrations/network/index';
 import { FailureNotice } from '@/features/monitoring/impact/index';
 import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
 import { t } from '@/i18n';
 
-export function NetworkOverview() {
+/** The figures and drawings of what is set up. */
+function Figures() {
   const traffic = useInternetTraffic();
   const references = (
     <>
@@ -51,6 +55,19 @@ export function NetworkOverview() {
         <NetworkSources kind="controller" />
         <NetworkIncidents days={7} />
       </section>
+    </>
+  );
+}
+
+/** The guide comes first until it is hidden; with nothing set up yet, there is nothing else to show. */
+export function NetworkOverview() {
+  const { guide, settled } = useNetworkGuide();
+  if (!settled) return <SectionSkeleton label={t('common.loading')} />;
+  if (!guide || guide.dismissed) return <Figures />;
+  return (
+    <>
+      <NetworkGuide guide={guide} />
+      {guide.steps.some((step) => step.done) ? <Figures /> : <FailureNotice />}
     </>
   );
 }

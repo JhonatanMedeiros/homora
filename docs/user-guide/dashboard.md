@@ -107,7 +107,35 @@ By default, the Summary starts with pins, state counts and what needs attention.
 ![The Network overview](../screenshots/network-overview.png)
 
 **Network**, in the sidebar (under **More** on a phone), gathers what Homora already knows about your
-network. Its **Overview** works with no integration and reads from the top:
+network.
+
+### Setting up the network
+
+![The Network guide, at the step that connects the equipment](../screenshots/network-guide.png)
+
+The first time you open it, a guide of six steps sets the area up. Each step says what it is for, does the work right
+there or takes you to the form, and most show an example of what you will see:
+
+1. **Internet**: choose a public address, and Homora checks it by ping as a
+   [connectivity reference](services-and-monitoring.md#when-homora-itself-is-offline). Nothing is checked before you
+   press **Start checking**.
+2. **Equipment**: say what you have. It lists what that source tells, what it does not and what you will need, and opens
+   its connection form; saving brings you back to the guide. With **None of these**, you go on by hand.
+3. **Devices**: allow a source to list individual devices, after the same consent as in
+   [Devices](inventory.md#network-devices), or register one yourself.
+4. **Names**: register the devices you recognize, so that the screens call them by name.
+5. **Internet entry**: say which device receives the cable of your provider. It starts the
+   [topology](inventory.md#topology).
+6. **House plan**: draw the rooms.
+
+A step is marked done when what it asks for exists, wherever you did it, so an installation that already has a network
+starts further ahead. Every step can be skipped. **Hide** puts the guide away and **How to use**, at the top of the
+page, brings it back. Both choices are kept on the server, for everyone who uses this Homora.
+
+### Reading the overview
+
+Until the first step is done, the overview shows only the guide and what is failing. The **Overview** works with no
+integration and reads from the top:
 
 - **One sentence** on what your
   [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline) answer and whether a current
