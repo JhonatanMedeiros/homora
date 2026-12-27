@@ -32,13 +32,19 @@ export async function call<T = unknown>(
  * Past checks and hourly counts, which a new installation does not have. Each monitor repeats its
  * current observation with a varying latency and a few failures, always the same ones.
  */
-export function seedHistory(databasePath: string) {
+export function seedHistory(databasePath: string, onlyMonitor?: number) {
   const db = new DatabaseSync(databasePath);
   db.exec('PRAGMA busy_timeout = 10000');
   const now = Date.now();
   const rows = db
-    .prepare('SELECT service_id AS id, signature, observation FROM service_observations')
-    .all() as { id: number; signature: string; observation: string }[];
+    .prepare(
+      'SELECT service_id AS id, signature, observation FROM service_observations WHERE ? IS NULL OR service_id = ?',
+    )
+    .all(onlyMonitor ?? null, onlyMonitor ?? null) as {
+    id: number;
+    signature: string;
+    observation: string;
+  }[];
   const history = db.prepare(
     'INSERT OR IGNORE INTO service_observation_history(service_id,signature,observed_at,observation) VALUES (?,?,?,?)',
   );

@@ -83,6 +83,8 @@ no integration: you register each one by hand, or start from equipment that is a
 device yet. A device is an inventory record with a network profile, so its name, notes, services, probes and planned
 addresses are the same ones the inventory shows, never a second copy.
 
+![Network devices with where each one connects, its signal and its traffic](../screenshots/network-devices.png)
+
 A device can have an icon from the built-in set, tags, a connection type (wired, Wi-Fi or virtual), MAC addresses and a
 **host**. The host is something you confirm; Homora never guesses it. A host you archive later stays on the device, and
 editing the device keeps it. Open a device for its sheet.
@@ -188,6 +190,8 @@ turns collection on or off, are below. A client that is not in the latest readin
 whether it moved, left or disconnected. When a reading is incomplete, old or failed, the screen says so: counts that may
 be low are marked with `≥`, and `—` means the source gave no usable answer, which is not zero.
 
+![Wi-Fi clients, bands and signal by access point](../screenshots/network-wifi.png)
+
 The fields depend on the Controller version and on what the credential may see. See the
 [Omada reference](../integrations.md#tp-link-omada-controller), the [OpenWrt reference](../integrations.md#openwrt),
 the [MikroTik reference](../integrations.md#mikrotik), the [UniFi reference](../integrations.md#unifi-network)
@@ -209,6 +213,8 @@ received and sent over time. It needs an [OpenWrt](../integrations.md#openwrt),
 UniFi connection with **Undocumented readings** turned on. Other connections do not report
 interface counters. The official UniFi API does not publish them; the optional read uses paths
 Ubiquiti does not document and can stop after an update.
+
+![A day of traffic on the internet interface of a router](../screenshots/network-traffic.png)
 
 Recording is **off** until you turn it on for a connection. Homora then reads the byte counters about
 once a minute and keeps totals per minute for 24 hours, per 5 minutes for 7 days and per hour for 90
@@ -259,6 +265,8 @@ values.
 Homora's monitoring recorded. Each entry says where it came from. It works with no integration, and
 then lists incidents only.
 
+![The last day of devices connecting and leaving](../screenshots/network-events.png)
+
 - **Presence**: a client connected, or is no longer listed as connected. These need an Omada,
   OpenWrt, MikroTik or UniFi connection with individual collection on.
 - **Wi-Fi moves**: a client moved from one access point to another.
@@ -307,6 +315,8 @@ off, erasing a source or a device, editing or deleting the connection removes th
 
 **Network → Topology** shows how things are joined, in three views. It works with no integration,
 Proxmox or Docker.
+
+![The physical map, from the internet to each device](../screenshots/network-topology.png)
 
 - **Physical**: the cables and other links you add, the equipment a device runs on or hangs from,
   and, with individual collection on, the access point each registered wireless client is on.
@@ -371,6 +381,8 @@ Read it with these limits in mind:
 
 **Network → House** draws your home floor by floor and estimates where Wi-Fi is likely to reach. It works with no
 integration.
+
+![A floor plan with the estimated Wi-Fi signal of each room](../screenshots/network-house.png)
 
 **Draw.** Choose **Add the first room**, then drag rooms, pull the round handle at the lower right corner of the selected
 room, or type its measures in the panel. With the keyboard, arrows move the selected item and **Shift** with arrows

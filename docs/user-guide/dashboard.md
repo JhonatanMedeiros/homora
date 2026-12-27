@@ -104,6 +104,8 @@ By default, the Summary starts with pins, state counts and what needs attention.
 
 ## Network
 
+![The Network overview](../screenshots/network-overview.png)
+
 **Network**, in the sidebar (under **More** on a phone), gathers what Homora already knows about your
 network. Its **Overview** works with no integration and reads from the top:
 

@@ -96,6 +96,8 @@ Por padrão, o Resumo começa com os fixados, as contagens por estado e o que pr
 
 ## Rede
 
+![A visão geral da Rede](../../screenshots/network-overview.png)
+
 **Rede**, na barra lateral (em **Mais** no celular), reúne o que o Homora já sabe sobre a sua rede.
 A **Visão geral** funciona sem nenhuma integração e se lê de cima para baixo:
 

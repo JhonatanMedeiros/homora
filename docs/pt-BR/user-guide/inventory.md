@@ -84,6 +84,8 @@ nenhuma integração: você cadastra cada um à mão ou parte de um equipamento 
 dispositivo. Um dispositivo é um registro do inventário com um perfil de rede, então nome, anotações, serviços,
 monitores e endereços planejados são os mesmos que o inventário mostra, nunca uma segunda cópia.
 
+![Dispositivos da rede, com onde cada um se conecta, o sinal e o tráfego](../../screenshots/network-devices.png)
+
 Um dispositivo pode ter um ícone do conjunto incluído, tags, um tipo de conexão (cabo, Wi-Fi ou virtual), endereços MAC
 e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Um host arquivado depois continua no
 dispositivo, e editar o dispositivo o mantém. Abra um dispositivo para ver sua ficha.
@@ -196,6 +198,8 @@ aparece, e o Homora não supõe se ele mudou de ponto, saiu ou se desconectou. Q
 falhou, a tela informa: contagens que podem estar abaixo do real são marcadas com `≥`, e `—` significa que a fonte não
 deu uma resposta utilizável, o que não é zero.
 
+![Clientes, bandas e sinal do Wi-Fi por ponto de acesso](../../screenshots/network-wifi.png)
+
 Os campos dependem da versão do Controller e do que a credencial pode ver. Consulte a
 [referência do Omada em inglês](/integrations#tp-link-omada-controller), a
 [do OpenWrt](/integrations#openwrt), a [do MikroTik](/integrations#mikrotik), a [da UniFi](/integrations#unifi-network)
@@ -217,6 +221,8 @@ ao longo do tempo. Exige uma conexão [OpenWrt](/integrations#openwrt),
 **Leituras não documentadas** ligadas. As outras conexões não informam contadores de interface. A
 API oficial da UniFi não os publica; a leitura opcional usa caminhos que a Ubiquiti não documenta e
 pode parar depois de uma atualização.
+
+![Um dia de tráfego na interface de internet de um roteador](../../screenshots/network-traffic.png)
 
 O registro fica **desligado** até você ligá-lo em uma conexão. A partir daí o Homora lê os contadores
 de bytes cerca de uma vez por minuto e guarda totais por minuto por 24 horas, a cada 5 minutos por 7
@@ -265,6 +271,8 @@ falhou não mostra valores.
 **Rede → Eventos** reúne em uma lista, do mais recente ao mais antigo, o que as suas fontes de rede
 viram mudar e o que o monitoramento do Homora registrou. Cada entrada diz de onde veio. Funciona sem
 nenhuma integração e, nesse caso, lista apenas os incidentes.
+
+![O último dia de dispositivos entrando e saindo](../../screenshots/network-events.png)
 
 - **Presença**: um cliente se conectou ou não aparece mais na lista de conectados. Exige uma conexão
   Omada, OpenWrt, MikroTik ou UniFi com a coleta individual ligada.
@@ -319,6 +327,8 @@ Backups feitos com `bun run backup` não as levam, e exportações portáteis nu
 
 **Rede → Topologia** mostra como as coisas estão ligadas, em três visões. Funciona sem nenhuma
 integração, Proxmox ou Docker.
+
+![O mapa físico, da internet até cada dispositivo](../../screenshots/network-topology.png)
 
 - **Física**: os cabos e outros vínculos que você adiciona, o equipamento em que um dispositivo roda
   ou ao qual está ligado e, com a coleta individual ligada, o ponto de acesso de cada cliente sem fio
@@ -389,6 +399,8 @@ Leia com estes limites em mente:
 
 **Rede → Casa** desenha a sua casa, andar por andar, e estima onde o Wi-Fi tende a chegar. Funciona sem nenhuma
 integração.
+
+![Uma planta com o sinal de Wi-Fi estimado de cada cômodo](../../screenshots/network-house.png)
 
 **Desenhar.** Escolha **Adicionar o primeiro cômodo** e então arraste os cômodos, puxe a alça redonda no canto inferior
 direito do cômodo selecionado ou digite as medidas no painel. No teclado, as setas movem o item selecionado e **Shift**

@@ -6,8 +6,8 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** A self-signed certificate for the container's name, which the connection trusts as its CA. */
-export async function certificate(host: string) {
+/** A self-signed certificate for a container's name or address, which the connection trusts as its CA. */
+export async function certificate(host: string, kind: 'DNS' | 'IP' = 'DNS') {
   const directory = await mkdtemp(join(tmpdir(), 'homora-e2e-tls-'));
   try {
     const key = join(directory, 'key.pem');
@@ -21,7 +21,7 @@ export async function certificate(host: string) {
       '-subj',
       `/CN=${host}`,
       '-addext',
-      `subjectAltName=DNS:${host}`,
+      `subjectAltName=${kind}:${host}`,
     ]);
     return { key: await readFile(key, 'utf8'), cert: await readFile(cert, 'utf8') };
   } finally {
