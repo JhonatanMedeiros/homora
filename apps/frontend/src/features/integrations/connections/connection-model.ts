@@ -87,6 +87,9 @@ export function newForm(type: Kind): ConnectionFormState {
     flags: {},
   };
 }
+/** An empty form for a type another screen asked for; null when it is not one. */
+export const connectionStart = (type: unknown) =>
+  typeof type === 'string' && Object.hasOwn(labels, type) ? newForm(type) : null;
 export const urlField = (type: Kind) =>
   integrationDefinition(type)?.fields.find(({ kind }) => kind === 'url');
 export const secretField = (type: Kind) =>

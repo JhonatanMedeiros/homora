@@ -4,6 +4,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { PageHeader } from '@/components/page-header';
 import {
   DevicesView,
+  GuideButton,
   HouseView,
   NetworkEventsView,
   TopConsumers,
@@ -64,7 +65,11 @@ export function NetworkPage({ section, deviceUid, onOpenMap }: Props) {
   }, [active]);
   return (
     <section aria-label={t('network.title')} className="flex min-w-0 flex-col gap-6">
-      <PageHeader title={t('network.title')} description={t('network.description')} />
+      <PageHeader
+        title={t('network.title')}
+        description={t('network.description')}
+        actions={<GuideButton onOverview={active === 'overview'} />}
+      />
       <nav aria-label={t('network.sections')} className="min-w-0 border-b">
         <ul ref={tabs} className="m-0 flex list-none gap-1 overflow-x-auto p-0">
           {networkSections.map((item) => (

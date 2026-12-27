@@ -7,3 +7,5 @@ export { Consent } from './sources-panel';
 export * from './device-figures';
 export * from './device-icon';
 export * from './edit-device-dialog';
+export { ReadingFacts } from './waiting-readings';
+export * from './device-dialog';

@@ -313,6 +313,14 @@ await shot(browser, 'theme-studio', '/manage/settings/visual', {}, (page) =>
 
 /* The Network screens. Their sources go away again: the widget gallery has connections of its own. */
 if (wanted('network')) {
+  await shot(browser, 'network-guide', '/network', { height: 900 }, async (page) => {
+    await page
+      .getByRole('navigation', { name: 'Guide steps' })
+      .getByRole('button', { name: /^Equipment/u })
+      .click();
+    await click(page, 'Omada', 'radio');
+  });
+  await call(api, BASE, 'PUT', '/api/inventory/network-guide', { dismissed: true });
   const database = join(ROOT, 'data', 'homora-dev.sqlite');
   const network = await seedNetwork(api, BASE, HOST, database);
   seedHistory(database, network.probeId);

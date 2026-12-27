@@ -7,6 +7,8 @@ export { NetworkEventsView } from './events/index';
 export { TopologyView } from './topology/index';
 export { WifiView } from './wifi/index';
 export { HouseView } from './house/index';
+export { GuideButton, NetworkGuide, useNetworkGuide } from './guide/index';
 export { Pager } from './pager';
 export * from './labels';
 export * from './screen';
+export { invalidateInventory } from './use-inventory';

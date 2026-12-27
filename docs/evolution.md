@@ -810,6 +810,8 @@ release page, widgets and the watch after changing servers, physical devices and
   OPNsense as read-only sources; two page widgets, a summary on the phone and watch, and aggregated MCP reads. See
   [the guide](user-guide/inventory.md#network-devices) and ADRs [0073](decisions/0073-network-observations.md) to
   [0085](decisions/0085-opnsense-dhcp-lease-privilege.md).
+- A guide in the overview sets the area up in six steps, each marked done from what exists, and can be hidden and
+  brought back. See [the guide](user-guide/dashboard.md#setting-up-the-network).
 - Validated with migration, route, MCP and interface tests, the end-to-end suite against the built image and a browser
   check with synthetic data. OpenWrt, MikroTik, UniFi OS Server and OPNsense were also read as real software in virtual
   machines; [integrations](integrations.md#integration-status) records the versions.
