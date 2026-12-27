@@ -1,5 +1,6 @@
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { compatibleConnections } from '../gallery/index';
+import { useOpenerFocus } from '@/hooks/use-opener-focus';
 import { WidgetGallery } from '../gallery/index';
 import { WidgetDialogFooter } from './widget-dialog-footer';
 import { WidgetDialogPreview } from './widget-dialog-preview';
@@ -60,6 +61,7 @@ function DialogContents({
   onSubmit,
   onClose,
 }: Props) {
+  const restoreFocus = useOpenerFocus(draft !== null);
   const gallery = draft !== null && draft.id === null && !chosen;
   const pageName = pages.find((page) => page.id === draft?.pageId)?.name ?? '';
   const entry = draft ? getWidgetUI(draft.type) : undefined;
@@ -98,6 +100,7 @@ function DialogContents({
         if (!open) onClose();
       }}
       size="gallery"
+      onCloseAutoFocus={restoreFocus}
       title={gallery ? t('pageWidgets.add') : draft?.id ? t('pageWidgets.edit') : kindName}
       description={
         gallery

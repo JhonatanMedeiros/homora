@@ -27,6 +27,7 @@ fun Context.label(label: Label): String = when (label) {
     Label.Favorites -> getString(R.string.homora_favorites)
     Label.Selected -> getString(R.string.homora_selected)
     Label.Incidents -> getString(R.string.homora_incidents)
+    Label.Network -> getString(R.string.homora_network)
     is Label.Named -> label.name
     is Label.Service -> getString(R.string.homora_generic_service, label.id)
     is Label.Group -> getString(R.string.homora_generic_group, label.id)
@@ -47,6 +48,8 @@ private fun Context.notice(notice: Notice): String = getString(
         Notice.SELECTION_GONE -> R.string.homora_notice_selection_gone
         Notice.UNSET -> R.string.homora_notice_unset
         Notice.SERVICE_GONE -> R.string.homora_notice_service_gone
+        Notice.NETWORK_UNSUPPORTED -> R.string.homora_notice_network_unsupported
+        Notice.NETWORK_UNSET -> R.string.homora_notice_network_unset
     },
 )
 
@@ -57,6 +60,17 @@ private fun Context.stateText(state: RowState): String = getString(
         RowState.OFFLINE -> R.string.homora_offline
         RowState.UNKNOWN -> R.string.homora_unknown
         RowState.MAINTENANCE -> R.string.homora_maintenance
+    },
+)
+
+private fun Context.networkStateText(row: NetworkRow): String = getString(
+    when (row.state) {
+        RowState.ONLINE -> R.string.homora_network_ok
+        RowState.DEGRADED -> R.string.homora_network_attention
+        RowState.OFFLINE -> R.string.homora_network_down
+        RowState.MAINTENANCE -> R.string.homora_maintenance
+        RowState.UNKNOWN ->
+            if (row.oldCheck) R.string.homora_network_old else R.string.homora_unknown
     },
 )
 
@@ -112,12 +126,14 @@ class WidgetRenderer(
 
     fun render(kind: Kind, content: Content, widthDp: Float, heightDp: Float): RemoteViews {
         val fontScale = context.resources.configuration.fontScale
-        val plan = planSize(kind, widthDp, heightDp, fontScale, content.rows.size)
+        val total = if (kind == Kind.NETWORK) content.links.size else content.rows.size
+        val plan = planSize(kind, widthDp, heightDp, fontScale, total)
         val layout = when (kind) {
             Kind.SERVICES -> R.layout.homora_widget_services
             Kind.SUMMARY -> R.layout.homora_widget_summary
             Kind.COMPACT -> R.layout.homora_widget_compact
             Kind.SINGLE -> R.layout.homora_widget_single
+            Kind.NETWORK -> R.layout.homora_widget_services
         }
         val heroSurface = kind == Kind.SUMMARY || kind == Kind.COMPACT
         val views = RemoteViews(context.packageName, layout)
@@ -138,6 +154,7 @@ class WidgetRenderer(
             Kind.SUMMARY -> summary(views, content, plan)
             Kind.COMPACT -> compact(views, content, plan)
             Kind.SINGLE -> single(views, content, plan)
+            Kind.NETWORK -> network(views, content, plan)
         }
         return views
     }
@@ -148,7 +165,8 @@ class WidgetRenderer(
             if (DateUtils.isToday(at)) 0 else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE
         val time = DateUtils.formatDateTime(context, at, flags)
         context.getString(
-            if (content.counts == null && content.rows.isEmpty()) R.string.homora_last_update
+            if (content.counts == null && content.rows.isEmpty() && content.links.isEmpty())
+                R.string.homora_last_update
             else R.string.homora_updated,
             time,
         )
@@ -166,14 +184,7 @@ class WidgetRenderer(
             ?: content.missing.takeIf { it > 0 }?.let {
                 context.resources.getQuantityString(R.plurals.homora_missing, it, it)
             }
-        if (plan.header) {
-            painter.text(views, R.id.homora_title, context.label(content.title), Palette::ink)
-            show(views, R.id.homora_updated, updated(content).takeIf { plan.detail }, Palette::muted)
-        } else {
-            // The refresh button keeps its place.
-            views.setViewVisibility(R.id.homora_title, View.INVISIBLE)
-            hide(views, R.id.homora_updated)
-        }
+        header(views, content, plan)
         show(views, R.id.homora_notice, notice, Palette::muted)
         views.removeAllViews(R.id.homora_rows)
         // A notice takes the place of one row.
@@ -191,6 +202,57 @@ class WidgetRenderer(
             views.addView(R.id.homora_rows, line)
         }
         val hidden = content.rows.size - rows.coerceAtMost(content.rows.size)
+        show(
+            views,
+            R.id.homora_more,
+            hidden.takeIf { it > 0 && plan.overflow }?.let { context.getString(R.string.homora_more, it) },
+            Palette::muted,
+        )
+    }
+
+    /** The header of the widgets that list rows. */
+    private fun header(views: RemoteViews, content: Content, plan: SizePlan) {
+        if (plan.header) {
+            painter.text(views, R.id.homora_title, context.label(content.title), Palette::ink)
+            show(views, R.id.homora_updated, updated(content).takeIf { plan.detail }, Palette::muted)
+        } else {
+            // The refresh button keeps its place.
+            views.setViewVisibility(R.id.homora_title, View.INVISIBLE)
+            hide(views, R.id.homora_updated)
+        }
+    }
+
+    private fun network(views: RemoteViews, content: Content, plan: SizePlan) {
+        val open = appLink(context, networkPath(pairing))
+        views.setOnClickPendingIntent(R.id.homora_root, open)
+        header(views, content, plan)
+        val notice = content.notice?.let(context::notice)
+        show(views, R.id.homora_notice, notice, Palette::muted)
+        views.removeAllViews(R.id.homora_rows)
+        content.links.take(plan.rows).forEach { link ->
+            val line = RemoteViews(context.packageName, R.layout.homora_widget_row)
+            val kind = context.getString(
+                if (link.kind == NetworkKind.EXTERNAL) R.string.homora_network_external
+                else R.string.homora_network_local,
+            )
+            val state = context.networkStateText(link)
+            painter.text(line, R.id.homora_row_mark, mark(link.state), painter.state(link.state))
+            painter.text(
+                line,
+                R.id.homora_row_name,
+                context.getString(R.string.homora_network_row, kind, link.answering, link.total),
+                Palette::ink,
+            )
+            if (plan.stateText) painter.text(line, R.id.homora_row_state, state, painter.state(link.state))
+            else hide(line, R.id.homora_row_state)
+            line.setContentDescription(
+                R.id.homora_row,
+                context.getString(R.string.homora_network_description, kind, state, link.answering, link.total),
+            )
+            line.setOnClickPendingIntent(R.id.homora_row, open)
+            views.addView(R.id.homora_rows, line)
+        }
+        val hidden = content.links.size - plan.rows.coerceAtMost(content.links.size)
         show(
             views,
             R.id.homora_more,

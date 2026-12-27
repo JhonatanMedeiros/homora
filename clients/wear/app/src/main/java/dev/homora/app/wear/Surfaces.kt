@@ -20,9 +20,10 @@ private val COMPLICATIONS = listOf(
     FavoriteComplicationService::class.java,
 )
 
-/** Asks the system to redraw the tile and the complications after the data changed. */
+/** Asks the system to redraw the tiles and the complications after the data changed. */
 fun updateSurfaces(context: Context) {
     TileService.getUpdater(context).requestUpdate(StatusTileService::class.java)
+    TileService.getUpdater(context).requestUpdate(NetworkTileService::class.java)
     COMPLICATIONS.forEach {
         ComplicationDataSourceUpdateRequester
             .create(context, ComponentName(context, it))

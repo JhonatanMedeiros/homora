@@ -24,8 +24,8 @@ run by **one reviewed interpreter** (`packages/integrations/src/backend-manifest
   registry is created. An invalid manifest throws there, so tests and the build fail, not production.
   It also cross-checks placeholders, request ids, outputs, display values, error codes and brand icons.
 - **Vocabulary.** Identity (`type`, `label`, `mark`, `brandIcon`, `capabilities`); fields (`url`,
-  `text`, `secret`, `token-id`) with required, max length, anchored pattern, help text and an error
-  code; auth (`none`, `bearer`, `token`, `api-key`, `basic`); an ordered list of GET requests with a
+  `text`, `secret`, `token-id`, `boolean`) with required, max length, anchored pattern, help text
+  and an error code; auth (`none`, `bearer`, `token`, `api-key`, `basic`); an ordered list of GET requests with a
   closed path template (named placeholders over text fields, URL-encoded, no expressions); a status and
   a per-request size limit (at most the transport's 2 MB cap); extraction operations over fixed JSON
   paths (`pick`, `config`, `count`, `sum`, `last`, `state`, `tally`) each with a type and bounds;
@@ -109,6 +109,9 @@ extensions, none of which widens the transport:
   declared but not forwarded in phase 2).
 - A field `defaultValue` prefills the new-connection form (a cloud API address, the default tailnet).
   `brandIcon` is optional: Speedtest Tracker has no bundled SVG logo, so its mark is shown.
+- A `boolean` field is an optional public flag. It is off when missing or not exactly `true`, so
+  older stored connections and proposals stay valid. It cannot be required or defaulted on, it is
+  never substituted into a request path, and the form can show a warning only while it is on.
 
 Still outside the format, so these services were **skipped** (see `docs/integrations.md`):
 

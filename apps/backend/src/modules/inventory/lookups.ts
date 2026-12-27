@@ -5,6 +5,9 @@ import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
 import {
   inventoryAssets,
   inventoryCategories,
+  inventoryHouseAccessPoints,
+  inventoryHouseFloors,
+  inventoryHouseRooms,
   inventoryLocations,
   inventoryRacks,
   syncDatabase,
@@ -79,5 +82,33 @@ export function bumpAsset(db: DatabaseSync, row: AssetRow) {
     .update(inventoryAssets)
     .set({ version: row.version + 1, updatedAt: Date.now() })
     .where(eq(inventoryAssets.id, row.id))
+    .run();
+}
+
+/** The floor of the house plan a record stands on as an access point, by name. */
+export const floorOfRecord = (db: DatabaseSync, assetId: number) =>
+  syncDatabase(db)
+    .select({ name: inventoryHouseFloors.name })
+    .from(inventoryHouseAccessPoints)
+    .innerJoin(
+      inventoryHouseFloors,
+      eq(inventoryHouseFloors.id, inventoryHouseAccessPoints.floorId),
+    )
+    .where(eq(inventoryHouseAccessPoints.assetId, assetId))
+    .get()?.name ?? null;
+
+export const planRoomsOfLocation = (db: DatabaseSync, locationId: number) =>
+  syncDatabase(db)
+    .select({ n: count() })
+    .from(inventoryHouseRooms)
+    .where(eq(inventoryHouseRooms.locationId, locationId))
+    .get()?.n ?? 0;
+
+/** Before a location goes: its rooms on the house plan keep the name it had last. */
+export function keepPlanRoomName(db: DatabaseSync, location: { id: number; name: string }) {
+  syncDatabase(db)
+    .update(inventoryHouseRooms)
+    .set({ name: location.name })
+    .where(eq(inventoryHouseRooms.locationId, location.id))
     .run();
 }

@@ -171,11 +171,19 @@ function TimelineContent({ serviceId, incident, onChanged }: ContentProps) {
 export function IncidentTimelineDialog({
   incident,
   onClose,
+  onCloseAutoFocus,
   ...props
-}: Omit<ContentProps, 'incident'> & { incident: Incident | null; onClose: () => void }) {
+}: Omit<ContentProps, 'incident'> & {
+  incident: Incident | null;
+  onClose: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
+}) {
   return (
     <Dialog open={incident !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
+      >
         {incident && <TimelineContent key={incident.id} incident={incident} {...props} />}
       </DialogContent>
     </Dialog>

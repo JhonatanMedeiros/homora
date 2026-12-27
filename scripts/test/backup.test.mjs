@@ -259,3 +259,170 @@ test('a missing background picture is simply absent, and a readable one is copie
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+function readConsent(path) {
+  const open = new DatabaseSync(path, { readOnly: true });
+  const row = open.prepare('SELECT individual, consented_at FROM inventory_device_sources').get();
+  open.close();
+  return { ...row };
+}
+
+test('a copy never keeps consent to collect individual devices', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-consent-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const db = new DatabaseSync(source);
+    db.exec(`CREATE TABLE inventory_device_sources (
+        connection_id INTEGER PRIMARY KEY, individual INTEGER NOT NULL, consented_at INTEGER);
+      INSERT INTO inventory_device_sources VALUES (1, 1, 100);`);
+    db.close();
+    const backup = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.equal(backup.status, 0, backup.stderr);
+    assert.deepEqual(readConsent(target), { individual: 0, consented_at: null });
+    // The running database is only read.
+    assert.deepEqual(readConsent(source), { individual: 1, consented_at: 100 });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a copy drops what the last collection found along with the consent', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-report-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const db = new DatabaseSync(source);
+    db.exec(`CREATE TABLE inventory_device_sources (
+        connection_id INTEGER PRIMARY KEY, individual INTEGER NOT NULL, consented_at INTEGER,
+        collection TEXT);
+      INSERT INTO inventory_device_sources VALUES (1, 1, 100, '{}');`);
+    db.close();
+    const backup = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.equal(backup.status, 0, backup.stderr);
+    const copy = new DatabaseSync(target, { readOnly: true });
+    const row = copy.prepare('SELECT individual, collection FROM inventory_device_sources').get();
+    copy.close();
+    assert.deepEqual({ ...row }, { individual: 0, collection: null });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a copy keeps interface totals and drops who used how much and who came and went', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-traffic-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const db = new DatabaseSync(source);
+    const tables = [
+      'network_traffic_buckets',
+      'network_client_traffic',
+      'network_client_counters',
+      'network_events',
+      'network_event_states',
+      'network_source_periods',
+    ];
+    for (const table of tables)
+      db.exec(`CREATE TABLE ${table}(value INTEGER); INSERT INTO ${table} VALUES (1);`);
+    db.close();
+    const backup = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.equal(backup.status, 0, backup.stderr);
+    const counts = (path) => {
+      const open = new DatabaseSync(path, { readOnly: true });
+      const found = tables.map(
+        (table) => open.prepare(`SELECT count(*) AS n FROM ${table}`).get().n,
+      );
+      open.close();
+      return found;
+    };
+    assert.deepEqual(counts(target), [1, 0, 0, 0, 0, 0]);
+    // The running database is only read.
+    assert.deepEqual(counts(source), [1, 1, 1, 1, 1, 1]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+/** How SQLite writes an integer of this size inside a record: eight bytes, big endian. */
+const stored = (value) => {
+  const bytes = Buffer.alloc(8);
+  bytes.writeBigInt64BE(value);
+  return bytes;
+};
+
+test('a copy holds no dropped traffic in its free pages, removed before or by the backup', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-pages-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const present = 0x0011223344556677n;
+    const erasedEarlier = 0x0066554433221100n;
+    const db = new DatabaseSync(source);
+    // What a build without secure deletion leaves behind.
+    db.exec(`PRAGMA secure_delete=OFF;
+      CREATE TABLE network_client_traffic(value INTEGER);
+      CREATE TABLE network_client_counters(value INTEGER);
+      CREATE TABLE items(name TEXT); INSERT INTO items VALUES ('Jellyfin');`);
+    db.prepare('INSERT INTO network_client_counters VALUES (?)').run(erasedEarlier);
+    db.exec('DELETE FROM network_client_counters');
+    db.prepare('INSERT INTO network_client_traffic VALUES (?)').run(present);
+    db.close();
+    const before = await readFile(source);
+    assert.ok(before.includes(stored(present)) && before.includes(stored(erasedEarlier)));
+    const result = run(source, target);
+    assert.equal(result.status, 0, result.stderr);
+    const copy = await readFile(target);
+    assert.equal(copy.includes(stored(present)), false, 'traffic dropped by the backup');
+    assert.equal(copy.includes(stored(erasedEarlier)), false, 'traffic erased before it');
+    const open = new DatabaseSync(target, { readOnly: true });
+    assert.equal(open.prepare('SELECT name FROM items').get().name, 'Jellyfin');
+    open.close();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('backup keeps the house plan, which is a drawing and not collected data', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-house-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const db = new DatabaseSync(source, { enableForeignKeyConstraints: false });
+    const sql = await readFile('packages/db/migrations/0082_marvelous_raza.sql', 'utf8');
+    for (const statement of sql.split('--> statement-breakpoint')) db.exec(statement);
+    db.exec(`
+      INSERT INTO inventory_house (id, version, updated_at) VALUES (1, 3, 0);
+      INSERT INTO inventory_house_floors (id, uid, name, position) VALUES (1, 'f', 'Ground', 0);
+      INSERT INTO inventory_house_rooms
+        (floor_id, room_id, location_id, name, x, y, width, height, position)
+        VALUES (1, 'a', NULL, 'Study', 0, 0, 4, 3, 0);
+      INSERT INTO inventory_house_walls (floor_id, room_a, room_b, material)
+        VALUES (1, 'a', 'b', 'open');
+      INSERT INTO inventory_house_access_points (asset_id, floor_id, x, y) VALUES (7, 1, 1, 1.25);
+    `);
+    db.close();
+    const copied = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.equal(copied.status, 0, copied.stderr);
+    const copy = new DatabaseSync(target, { readOnly: true });
+    for (const table of [
+      'inventory_house',
+      'inventory_house_floors',
+      'inventory_house_rooms',
+      'inventory_house_walls',
+      'inventory_house_access_points',
+    ])
+      assert.equal(copy.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 1, table);
+    copy.close();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

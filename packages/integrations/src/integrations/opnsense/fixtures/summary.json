@@ -1,0 +1,52 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/controllers/OPNsense/Diagnostics/Api/SystemController.php",
+    "note": "Hand-written for OPNsense 26.7.11. system_information, system_time and pf_states are the objects those actions return. statistics keys follow getInterfaceStatisticsAction, and each node uses the libxo names from FreeBSD 14.3.0 usr.bin/netstat/if.c (received-bytes, sent-bytes, name, address, network). The link row is the one whose network is <Link#N>. The same document is sent to every summary request by the contract harness. Addresses are documentation ranges only."
+  },
+  "body": {
+    "name": "firewall.example.test",
+    "versions": ["OPNsense 26.7.11-amd64", "FreeBSD 14.3-RELEASE", "OpenSSL 3.0.16"],
+    "updates": "Click to check for updates.",
+    "uptime": "01:02:03",
+    "datetime": "ignored",
+    "current": "12",
+    "limit": "100000",
+    "statistics": {
+      "[WAN] (igc0) / 00:00:5e:00:53:10": {
+        "name": "igc0",
+        "address": "00:00:5e:00:53:10",
+        "network": "<Link#1>",
+        "received-bytes": 1000,
+        "sent-bytes": 500
+      },
+      "[WAN] (igc0) / 192.0.2.1": {
+        "name": "igc0",
+        "address": "192.0.2.1",
+        "network": "192.0.2.0/24",
+        "received-bytes": 1000,
+        "sent-bytes": 500
+      },
+      "[WAN] (igc0) / 2001:db8::1": {
+        "name": "igc0",
+        "address": "2001:db8::1",
+        "network": "2001:db8::/64",
+        "received-bytes": 1000,
+        "sent-bytes": 500
+      },
+      "[LAN] (igc1) / 00:00:5e:00:53:11": {
+        "name": "igc1",
+        "address": "00:00:5e:00:53:11",
+        "network": "<Link#2>",
+        "received-bytes": 0,
+        "sent-bytes": 0
+      },
+      "[lo0] / 127.0.0.1": {
+        "name": "lo0",
+        "address": "127.0.0.1",
+        "received-bytes": 9,
+        "sent-bytes": 9
+      }
+    }
+  }
+}

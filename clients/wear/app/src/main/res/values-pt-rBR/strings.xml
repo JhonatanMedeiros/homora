@@ -94,4 +94,22 @@
     <string name="hide_names">Ocultar nomes no mostrador</string>
     <string name="show_names">Mostrar nomes no mostrador</string>
     <string name="names_hidden_by_phone">Nomes ocultos pelo modo discreto do celular.</string>
+    <string name="network">Rede</string>
+    <string name="network_tile_label">Rede do Homora</string>
+    <string name="network_external">Externa</string>
+    <string name="network_local">Local</string>
+    <string name="network_ok">respondendo</string>
+    <string name="network_attention">atenção</string>
+    <string name="network_down">sem resposta</string>
+    <string name="network_old_check">checagem antiga</string>
+    <string name="network_old_data">dados antigos</string>
+    <string name="network_answering">%1$d de %2$d respondendo</string>
+    <string name="network_checked">verificado %1$s</string>
+    <string name="network_never">ainda não verificado</string>
+    <string name="network_down_since">sem resposta desde %1$s</string>
+    <string name="network_hint">Uma referência sem resposta não prova que a operadora caiu.</string>
+    <string name="network_unset">Nenhuma referência de conectividade marcada no servidor.</string>
+    <string name="network_unset_short">Nenhuma referência\nmarcada</string>
+    <string name="network_unsupported">Atualize o Homora no servidor para ver a rede.</string>
+    <string name="network_unsupported_short">Atualize o\nservidor</string>
 </resources>

@@ -112,7 +112,8 @@ in Technical mode with addresses selected. The phone has to sign in.
 You can show only some pages, leave out groups and services, and give services another name on
 screen. Page widgets that could reveal something (notes, feeds, public IP, quick links, containers,
 integrations and anything Homora does not know) are hidden until Technical mode allows them.
-Agent proposals and capacity widgets are never presented.
+Agent proposals, capacity and connectivity
+reference widgets are never presented.
 
 These filters change what is drawn. The browser still holds an administrator session that can read
 everything. The settings screen lists real names, so set it up away from visitors.

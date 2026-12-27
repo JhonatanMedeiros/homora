@@ -155,6 +155,21 @@ function registerReadRoutes(
       }
     };
   };
+  registerRoute(app, integrations.speedtests, async ({ params, query, request, reply }) => {
+    const since = query.days ? Date.now() - Number(query.days) * 24 * 60 * 60_000 : null;
+    try {
+      const result = await connections.speedtestHistory(params.id, {
+        page: query.page ?? 1,
+        since,
+      });
+      if (result === null) return reply.code(404).send(errorBody('integration-not-found'));
+      if (result === 'unsupported-history') return reply.code(400).send(errorBody('invalid-data'));
+      return result;
+    } catch (error) {
+      request.log.warn({ err: error, connection: params.id }, 'speedtest history query failed');
+      return reply.code(502).send(errorBody('integration-query-failed'));
+    }
+  });
   registerRoute(app, integrations.guests, inventory('inventoryData'));
   registerRoute(app, integrations.resources, inventory('resourcesData'));
 }

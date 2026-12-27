@@ -1,0 +1,36 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://manual.mikrotik.com/docs/developer-guides/rest-api",
+    "note": "Synthetic. A GET /rest/interface list. `.id` is always present on a list. `rx-byte` and `tx-byte` are the singular counter names. Every value is a string. Not a recording."
+  },
+  "body": [
+    {
+      ".id": "*1",
+      "name": "ether1",
+      "type": "ether",
+      "running": "true",
+      "disabled": "false",
+      "rx-byte": "1000000",
+      "tx-byte": "500000"
+    },
+    {
+      ".id": "*2",
+      "name": "bridge",
+      "type": "bridge",
+      "running": "true",
+      "disabled": "false",
+      "rx-byte": "0",
+      "tx-byte": "0"
+    },
+    {
+      ".id": "*3",
+      "name": "lo",
+      "type": "loopback",
+      "running": "true",
+      "disabled": "false",
+      "rx-byte": "0",
+      "tx-byte": "0"
+    }
+  ]
+}

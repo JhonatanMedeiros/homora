@@ -1,7 +1,7 @@
-import { definePresentation } from '../../frontend.js';
+import { definePresentation, type NumberFormat } from '../../frontend.js';
 import { parseBlocking, parseSummary } from './contracts.js';
 
-export function createPiHolePresentation(t: (key: string) => string) {
+export function createPiHolePresentation(t: (key: string) => string, format: NumberFormat) {
   return definePresentation({
     placeholderCount: 5,
     stats(value) {
@@ -21,7 +21,14 @@ export function createPiHolePresentation(t: (key: string) => string) {
         return [
           { label: t('pihole.queries'), value: String(data.queries) },
           { label: t('pihole.blocked'), value: String(data.blocked) },
-          { label: t('pihole.percent'), value: `${data.percent.toFixed(1)}%` },
+          {
+            label: t('pihole.percent'),
+            value: format.number(data.percent / 100, {
+              style: 'percent',
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            }),
+          },
           { label: t('pihole.domains'), value: String(data.domains) },
           { label: t('pihole.protection'), value: t(`pihole.${parseBlocking(value)}`) },
         ];

@@ -27,7 +27,7 @@ private const val LINE = 20f
 fun planSize(kind: Kind, widthDp: Float, heightDp: Float, fontScale: Float, total: Int): SizePlan {
     val line = LINE * fontScale
     return when (kind) {
-        Kind.SERVICES -> {
+        Kind.SERVICES, Kind.NETWORK -> {
             // Below this the header gives its place to a row.
             val header = heightDp >= PADDING + HEADER + line
             val space = heightDp - PADDING - if (header) HEADER else 0f

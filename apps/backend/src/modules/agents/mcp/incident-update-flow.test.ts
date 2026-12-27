@@ -206,7 +206,10 @@ it('rolls back a manual report when its alert decision cannot be recorded', asyn
     isPublic: false,
   });
   expect(response.statusCode).toBeGreaterThanOrEqual(400);
-  expect(sqlite.prepare('SELECT COUNT(*) AS n FROM service_incidents').get()).toEqual({ n: 0 });
+  // The monitor may open its own incident meanwhile: the synthetic address never answers.
+  expect(
+    sqlite.prepare("SELECT COUNT(*) AS n FROM service_incidents WHERE origin='manual'").get(),
+  ).toEqual({ n: 0 });
   expect(sqlite.prepare('SELECT COUNT(*) AS n FROM incident_updates').get()).toEqual({ n: 0 });
 });
 

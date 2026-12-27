@@ -140,6 +140,33 @@ export const formatShortDateTime = (value: Date | string | number) =>
 export const formatTime = (value: Date | string | number) =>
   dates().format(value, { timeStyle: 'short' });
 
+export type HourLabel = { time: string; offset: string };
+
+/**
+ * The time of each hour of a day-long list. Where the clocks changed, two different hours can read
+ * alike; those also carry their offset from GMT.
+ */
+export function formatHours(values: readonly number[]): HourLabel[] {
+  const times = values.map((value) => formatTime(value));
+  return values.map((value, index) => {
+    const time = times[index]!;
+    const repeated = times.indexOf(time) !== times.lastIndexOf(time);
+    return { time, offset: repeated ? gmtOffset(value) : '' };
+  });
+}
+
+/** "GMT-4" or "GMT+10:30": how far the clock of the zone on screen is from GMT at that instant. */
+function gmtOffset(value: number) {
+  const { year, month, day, hour, minute } = dates().parts(value);
+  const wall = Date.UTC(year, month - 1, day, hour, minute);
+  const ahead = (wall - (value - (value % 60_000))) / 60_000;
+  const [hours, minutes] = [Math.floor(Math.abs(ahead) / 60), Math.abs(ahead) % 60];
+  const rest = minutes ? `:${String(minutes).padStart(2, '0')}` : '';
+  return `GMT${ahead < 0 ? '-' : '+'}${hours}${rest}`;
+}
+
+export const hourText = ({ time, offset }: HourLabel) => (offset ? `${time} ${offset}` : time);
+
 /** A scheduled time follows the browser clock, even when event times use another zone. */
 export const formatBrowserTime = (value: number) =>
   createDateTime(getLocale(), { ...readDatePreferences(), timeZone: '' }).format(value, {

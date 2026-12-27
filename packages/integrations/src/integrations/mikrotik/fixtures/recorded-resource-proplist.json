@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "recording",
+    "docs": "https://manual.mikrotik.com/docs/developer-guides/rest-api",
+    "note": "Same CHR 7.25.3. .proplist asked for version, uptime and one field the menu does not have. HTTP 200, and the unknown field is absent. The valid .proplist answer had this same body."
+  },
+  "body": {
+    "uptime": "4m25s",
+    "version": "7.25.3"
+  }
+}

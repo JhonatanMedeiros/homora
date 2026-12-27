@@ -1,0 +1,19 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/rpcd/blob/d99f703e4035d03fbcfbada3cb697db346c2b984/iwinfo.c",
+    "note": "ubus call iwinfo info, for a 5 GHz access point interface. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "phy": "phy1",
+    "ssid": "Synthetic net",
+    "bssid": "00:00:5E:00:53:F1",
+    "country": "BR",
+    "mode": "Master",
+    "channel": 36,
+    "frequency": 5180,
+    "txpower": 20,
+    "signal": -60,
+    "noise": -95
+  }
+}

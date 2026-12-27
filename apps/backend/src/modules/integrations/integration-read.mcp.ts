@@ -25,6 +25,7 @@ const MONITORING_EQUIVALENTS: Record<string, string[]> = {
   [monitoringSources.serviceTargets.contract]: ['list_services'],
   [monitoringSources.certificates.contract]: ['list_service_status'],
   [monitoringSources.maintenance.contract]: ['list_maintenance'],
+  [monitoringSources.connectivity.contract]: ['list_probes', 'list_service_status'],
 };
 
 /**

@@ -115,7 +115,8 @@ modo Técnico com endereços marcados. O telefone precisa entrar.
 Dá para mostrar apenas algumas páginas, deixar grupos e serviços de fora e dar outro nome a um serviço
 na tela. Widgets de página que possam revelar algo (notas, feeds, IP público, links rápidos,
 contêineres, integrações e tudo que o Homora não conhece) ficam escondidos até o modo Técnico
-permitir. Propostas de agentes e widgets de capacidade nunca são apresentados.
+permitir. Propostas de agentes, widgets de capacidade e o de referências de conectividade nunca são
+apresentados.
 
 Esses filtros mudam o que é desenhado. O navegador continua com uma sessão de administrador que pode
 ler tudo. A tela de ajustes lista os nomes reais: configure longe de visitantes.

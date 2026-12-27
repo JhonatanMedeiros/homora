@@ -88,8 +88,11 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'inventory-network',
     'inventory-energy',
     'inventory-diagram',
+    'inventory-house',
     'inventory-import',
     'inventory-suggestion',
+    'inventory-device',
+    'network-traffic',
   ],
   proposal: [
     'proposal',
@@ -104,6 +107,7 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
   ],
   agent: [
     'rest-read',
+    'network-read',
     'agent-issue',
     'agent-create',
     'agent-update-scopes',

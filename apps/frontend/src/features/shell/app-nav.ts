@@ -7,6 +7,7 @@ import {
   BellRing,
   BookOpen,
   CalendarClock,
+  Cable,
   Gauge,
   House,
   HeartPulse,
@@ -22,6 +23,7 @@ import {
 export type Tab =
   | 'home'
   | 'services'
+  | 'network'
   | 'maintenance'
   | 'capacity'
   | 'probes'
@@ -46,6 +48,7 @@ export const navItems: NavItem[] = [
   { id: 'home', label: 'nav.home', icon: House },
   { id: 'services', label: 'nav.services', icon: LayoutGrid },
   { id: 'map', label: 'nav.map', icon: Waypoints },
+  { id: 'network', label: 'nav.network', icon: Cable },
   { id: 'maintenance', label: 'nav.maintenance', icon: CalendarClock },
   { id: 'capacity', label: 'nav.capacity', icon: Gauge },
   { id: 'inventory', label: 'nav.inventory', icon: Boxes },
@@ -71,7 +74,7 @@ export type SidebarHub = {
 };
 
 /**
- * The desktop sidebar hubs: 6 focused destinations in two groups, plus Settings pinned at the end.
+ * The desktop sidebar hubs: 7 focused destinations in two groups, plus Settings pinned at the end.
  * Sub-sections inside Monitoring and Infrastructure switch cleanly in the top header bar.
  */
 export const sidebarPrimaryHubs: SidebarHub[] = [
@@ -86,6 +89,7 @@ export const sidebarPrimaryHubs: SidebarHub[] = [
 ];
 
 export const sidebarOpsHubs: SidebarHub[] = [
+  { id: 'network', label: 'nav.network', icon: Cable, target: 'network', matches: ['network'] },
   {
     id: 'monitoring',
     label: 'nav.monitoring',
@@ -115,6 +119,7 @@ export const sidebarSettingsHub: SidebarHub = {
 /** The phone's bottom bar; everything else is grouped under "More". */
 export const primaryNavItems = pick(['home', 'services', 'agents']);
 export const moreNavItems = pick([
+  'network',
   'maintenance',
   'map',
   'alerts',
@@ -136,6 +141,7 @@ export const moreNavGroups: MoreNavGroup[] = [
   {
     label: 'nav.monitoring',
     items: pick([
+      'network',
       'alerts',
       'capacity',
       'probes',
@@ -149,9 +155,23 @@ export const moreNavGroups: MoreNavGroup[] = [
   { label: 'nav.system', items: pick(['tools', 'settings']) },
 ];
 
-/** The static Playground simulates no inventory API, so it offers no way in. */
+/** The static Playground simulates neither inventory nor network data, so it offers no way in. */
 export const offered = (items: NavItem[]) =>
-  isPlaygroundMode() ? items.filter((item) => item.id !== 'inventory') : items;
+  isPlaygroundMode() ? items.filter((item) => !['inventory', 'network'].includes(item.id)) : items;
+
+export const networkSections = [
+  'overview',
+  'devices',
+  'topology',
+  'traffic',
+  'internet',
+  'wifi',
+  'house',
+  'events',
+] as const;
+export type NetworkSection = (typeof networkSections)[number];
+export const isNetworkSection = (value: string): value is NetworkSection =>
+  (networkSections as readonly string[]).includes(value);
 
 /** Sub-sections rendered in the top bar for multi-screen sidebar hubs. */
 export const monitoringSections = pick([
@@ -201,7 +221,8 @@ export function navPath(id: NavId): string {
     id === 'services' ||
     id === 'maintenance' ||
     id === 'account' ||
-    id === 'inventory'
+    id === 'inventory' ||
+    id === 'network'
   )
     return `/${id}`;
   return `/manage/${id}`;

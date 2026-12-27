@@ -1,7 +1,7 @@
 # 0028 — Client-credentials login for session authentication
 
-**Status:** Accepted for the built-in TP-Link Omada integration; implemented, not validated against a
-live Controller through Homora. Extends [ADR 0018](0018-integration-session-auth.md).
+**Status:** Accepted for the built-in TP-Link Omada integration; validated against a 6.3
+Controller (2026-12-03) and a virtual 6.4.0.53 (2026-12-25). Extends [ADR 0018](0018-integration-session-auth.md).
 
 ## Context
 
@@ -50,6 +50,29 @@ HTTP 401 and renews only on its own expiry. The Omada adapter does map `-44106` 
 fixed "credentials or permissions rejected" error, which pauses automatic reads for 60 seconds
 like other rejected credentials. A generic body-based retry would need a separately reviewed
 contract and a reliably verified expired-token condition; neither exists.
+
+### Update (2026-12-25): a revoked token and a limited login
+
+TP-Link's access guide separates `-44113` (access token invalid) from `-44112` (access token
+expired) and says that changing a role, a site or a client revokes a token before its two hours. It
+also documents `-7132` as the rate limit, which may come with HTTP 200. That is the verified
+condition the paragraph above asked for.
+
+The profile gains `replyCodes: { revoked?: number[], rateLimited? }`, read at the `successCode` path, so it
+is only accepted together with `successCode` and may not equal the success value:
+
+- a read answered with HTTP 200 and `revoked` is treated like HTTP 401: the session is dropped, the
+  host signs in once, shared by the reads refused together, and repeats that read once;
+- a login answered with `rateLimited`, or with HTTP 429, fails as
+  `Integration authentication rate limited.` instead of as a rejected credential.
+
+A rate limit on a read is classified by the adapter.
+
+Omada lists **both `-44113` and `-44112`**. A Controller 6.4.0.53 run on 2026-12-25 (virtual, no
+network hardware) answered `-44112`, never `-44113`, to a token revoked by a changed role, a changed
+site privilege, a deleted application or a Controller restart. Without the retry the connection
+stayed refused until the two-hour lifetime ran out. A wrongly formatted header also gets `-44112`,
+but the header's format is fixed by the profile and the repeat happens once.
 
 ## Not decided
 

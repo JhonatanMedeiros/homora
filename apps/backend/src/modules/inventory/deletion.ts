@@ -19,14 +19,16 @@ import {
   inventoryMonitorLinks,
   inventoryReadings,
   inventorySourceLinks,
+  inventoryTopologyLinks,
   syncDatabase,
 } from '@homora/db';
 import { atomically } from '../../core/atomically.js';
 import { serverToday } from './assets/index.js';
 import { keepNameInDiagrams } from './diagrams/index.js';
 import { InventoryError } from './errors.js';
+import { restartComparisonFor } from './network-comparison.js';
 import { activeInstallation, closeInstallation } from './history/index.js';
-import { assetRow } from './lookups.js';
+import { assetRow, floorOfRecord } from './lookups.js';
 import { retirementPreview } from './history/index.js';
 
 const installs = inventoryInstallations;
@@ -64,6 +66,18 @@ export function deletionImpact(db: DatabaseSync, uid: string): DeletionImpact {
     rack: held.rack?.name ?? null,
     addresses: held.addresses,
     diagrams: diagrams.map((diagram) => diagram.name),
+    floor: floorOfRecord(db, row.id),
+    topologyLinks: counted(
+      store
+        .select(n)
+        .from(inventoryTopologyLinks)
+        .where(
+          or(
+            eq(inventoryTopologyLinks.assetId, row.id),
+            eq(inventoryTopologyLinks.peerAssetId, row.id),
+          ),
+        ),
+    ),
     energy:
       counted(
         store.select(n).from(inventoryConsumption).where(eq(inventoryConsumption.assetId, row.id)),
@@ -91,6 +105,7 @@ export function deleteAsset(db: DatabaseSync, uid: string, fingerprint: string) 
         installed.id,
         today < installed.installedOn ? installed.installedOn : today,
       );
+    restartComparisonFor(db, row.id);
     // What outlives the record remembers the name it had last.
     store
       .update(installs)

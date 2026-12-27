@@ -77,6 +77,10 @@ export const retirementPreviewSchema = z.object({
   addresses: z.array(z.string()),
   /** Parts that stay inside. */
   parts: z.array(z.string()),
+  /** Manual topology links in force, which archiving ends. */
+  topologyLinks: z.number(),
+  /** Source readings linked to it now, which archiving unlinks. */
+  sourceReadings: z.number(),
 });
 export type RetirementPreview = z.output<typeof retirementPreviewSchema>;
 
@@ -115,7 +119,11 @@ export const deletionImpactSchema = z.object({
   rack: z.string().nullable(),
   addresses: z.array(z.string()),
   diagrams: z.array(z.string()),
+  /** The floor of the house plan it stands on as an access point. */
+  floor: z.string().nullable(),
   energy: z.number(),
+  /** Manual topology links that name it, ended ones included. */
+  topologyLinks: z.number(),
 });
 export type DeletionImpact = z.output<typeof deletionImpactSchema>;
 
@@ -131,6 +139,8 @@ export const inventoryChoices = defineRoute({
       inventoryRef.extend({
         kind: z.enum(['equipment', 'component']),
         installed: z.boolean(),
+        /** Already registered as a network device. */
+        device: z.boolean(),
       }),
     ),
   }),

@@ -1,0 +1,66 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/netifd/blob/cbb83a1857407a28a63dc09412a1f209195914ef/device.c",
+    "note": "ubus call network.device status, without a name. The counters are those of netifd/system-linux.c. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "br-lan": {
+      "external": false,
+      "present": true,
+      "type": "bridge",
+      "up": true,
+      "carrier": true,
+      "macaddr": "00:00:5e:00:53:f0",
+      "statistics": {
+        "collisions": 0,
+        "rx_bytes": 5000000000,
+        "tx_bytes": 7000000000,
+        "rx_packets": 10,
+        "tx_packets": 10,
+        "rx_errors": 0,
+        "tx_errors": 0,
+        "rx_dropped": 0,
+        "tx_dropped": 0
+      }
+    },
+    "eth1": {
+      "external": false,
+      "present": true,
+      "type": "Network device",
+      "up": true,
+      "carrier": true,
+      "macaddr": "00:00:5e:00:53:f0",
+      "statistics": {
+        "collisions": 0,
+        "rx_bytes": 123456789000,
+        "tx_bytes": 4567890000,
+        "rx_packets": 10,
+        "tx_packets": 10,
+        "rx_errors": 0,
+        "tx_errors": 0,
+        "rx_dropped": 0,
+        "tx_dropped": 0
+      }
+    },
+    "lo": {
+      "external": false,
+      "present": true,
+      "type": "Network device",
+      "up": true,
+      "carrier": true,
+      "macaddr": "00:00:5e:00:53:f0",
+      "statistics": {
+        "collisions": 0,
+        "rx_bytes": 0,
+        "tx_bytes": 0,
+        "rx_packets": 10,
+        "tx_packets": 10,
+        "rx_errors": 0,
+        "tx_errors": 0,
+        "rx_dropped": 0,
+        "tx_dropped": 0
+      }
+    }
+  }
+}

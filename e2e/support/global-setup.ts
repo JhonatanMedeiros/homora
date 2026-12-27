@@ -1,4 +1,4 @@
-import { docker, IMAGE, LABEL, RUN_LABEL, runLabels, runNetwork } from './docker.js';
+import { docker, IMAGE, LABEL, RUN_LABEL, runLabels, runNetwork, startInstance } from './docker.js';
 import { isLive } from './runs.js';
 
 const lines = (output: string) => output.split('\n').filter(Boolean);
@@ -35,8 +35,8 @@ async function remove(chosen: (run: string | undefined) => boolean) {
 
 /**
  * Names this run after the runner's process id, removes what runs that are no longer alive left
- * behind (never another live run's containers), fails early when the image is missing, and creates
- * the single Docker network shared by the run's isolated containers.
+ * behind (never another live run's containers), fails early when the image is missing, creates the
+ * single Docker network shared by the run's isolated containers and warms the image up.
  */
 export default async function globalSetup() {
   if (!(await docker('image', 'ls', '--quiet', IMAGE))) {
@@ -46,5 +46,14 @@ export default async function globalSetup() {
   process.env.HOMORA_E2E_RUN = run;
   await remove((owner) => owner === run || !owner || !isLive(owner));
   await docker('network', 'create', ...runLabels(run), runNetwork(run));
-  return () => remove((owner) => owner === run);
+  const teardown = () => remove((owner) => owner === run);
+  // The first container of a freshly loaded image reads it from disk, which in CI once took half
+  // of a test's time limit. Pay that here, once, instead of inside whichever tests start first.
+  try {
+    await (await startInstance()).stop();
+  } catch (error) {
+    await teardown();
+    throw error;
+  }
+  return teardown;
 }

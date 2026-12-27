@@ -1,5 +1,5 @@
 import { Badge } from '@homora/ui/badge';
-import type { InventoryImportReport } from '@homora/shared';
+import { HOUSE_LIMITS, type InventoryImportReport } from '@homora/shared';
 import { CheckboxLabel } from '@/components/checkbox-label';
 import { t } from '@/i18n';
 
@@ -64,7 +64,11 @@ export function ImportInventory({
           {report.notices.map((entry, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- the same notice can repeat
             <li key={index} className="break-words">
-              {t(`transfer.inventory.notice.${entry.code}`, { name: entry.name })}
+              {t(`transfer.inventory.notice.${entry.code}`, {
+                name: entry.name,
+                item: entry.item ?? '',
+                floors: HOUSE_LIMITS.floors,
+              })}
             </li>
           ))}
         </ul>

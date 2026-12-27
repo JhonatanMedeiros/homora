@@ -44,6 +44,11 @@ with `bun run --bun playwright init-skills --loop agents` in an empty folder and
   Chromium on Linux, so CI disables IPv6 on new interfaces (`net.ipv6.conf.default.disable_ipv6=1`)
   before running the suite. Tests share no application state, so they run in parallel and in any
   order.
+- Before any test, the global setup starts one instance, waits until it is ready and removes it. The
+  first container of a freshly loaded image reads it from disk: in CI, where each shard has just run
+  `docker load`, that took 15.6 s of a first test's 30 s. The setup pays it once, outside every test.
+  Measured on a developer machine, the whole setup takes about 1.6 s with the image out of the page
+  cache and 0.9 s with it cached.
 - Published ports come from a slice per parallel worker, below the ephemeral range
   (`support/ports.ts`), so two workers are never handed the same one before Docker binds it.
 - Everything the tests create carries the label `homora.e2e=true` and the run's id in

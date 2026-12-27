@@ -22,7 +22,7 @@ export type OmadaDevices = {
   other: number;
 };
 export type OmadaUnavailable = {
-  clients?: 'collection-disabled' | 'collection-unknown' | 'failed';
+  clients?: 'collection-disabled' | 'collection-unknown' | 'not-reported' | 'failed';
   devices?: 'incomplete' | 'failed';
   alerts?: 'failed';
 };
@@ -42,8 +42,17 @@ export const ALERT_PAGE_SIZE = 10;
 export const ALERT_WINDOW_HOURS = 24;
 export const SITE_PAGE_SIZE = 50;
 export const SITE_MAX_PAGES = 20;
-/** The Controller's `errorCode` values observed for an invalid credential or authorization header. */
-export const AUTH_ERROR_CODES: readonly number[] = [-44106, -44112];
+/**
+ * The token stopped being accepted before its time. The access guide gives -44113 for a changed
+ * role or site, but Controller 6.4.0 answers -44112, its "expired" code, to a token revoked by a
+ * changed role or site, a deleted application or its own restart.
+ */
+export const TOKEN_EXPIRED_CODE = -44112;
+export const TOKEN_REVOKED_CODE = -44113;
+/** Too many requests, answered with HTTP 200 as well as, or instead of, 429. */
+export const RATE_LIMIT_CODE = -7132;
+/** The `errorCode` values of an invalid credential, token or authorization header. */
+export const AUTH_ERROR_CODES: readonly number[] = [-44106, TOKEN_EXPIRED_CODE, TOKEN_REVOKED_CODE];
 
 export class OmadaInvalid extends Error {
   constructor() {
@@ -101,13 +110,17 @@ export function parseSiteIds(body: unknown, page: number): { totalRows: number; 
   return { totalRows: parsed.totalRows, ids };
 }
 
+/** Null when the Controller gives no counts for the site: unknown, never zero. */
 export function parseClients(
   body: unknown,
   pageSize = 1,
-): { total: number; wired: number; wireless: number } {
+): { total: number; wired: number; wireless: number } | null {
   const result = successResult(body);
   if (!Array.isArray(result.data) || result.data.length > pageSize) throw invalid();
+  // The published schema marks neither the object nor its fields as required.
+  if (result.clientStat === undefined || result.clientStat === null) return null;
   const stat = record(result.clientStat);
+  if ([stat.total, stat.wired, stat.wireless].some((value) => value === undefined)) return null;
   const total = count(stat.total);
   const wired = count(stat.wired);
   const wireless = count(stat.wireless);
@@ -137,13 +150,14 @@ const emptyGroup = (): OmadaDeviceGroup => ({
   isolated: 0,
   unknown: 0,
 });
-const STATUS_KEYS = [
+export const STATUS_KEYS = [
   'disconnected',
   'connected',
   'pending',
   'heartbeatMissed',
   'isolated',
 ] as const;
+export type OmadaDeviceRow = { mac: string; type: string; status: unknown; name?: unknown };
 export const emptyDevices = (): OmadaDevices => ({
   ap: emptyGroup(),
   switch: emptyGroup(),
@@ -151,18 +165,21 @@ export const emptyDevices = (): OmadaDevices => ({
   other: 0,
 });
 
-/** Device MACs of one page, used only to detect duplicates, plus their type and raw status. */
+/**
+ * Device MACs of one page, used to detect duplicates, plus their type and raw status. The name is
+ * kept only by an individual collection, for its access points; a summary never returns it.
+ */
 export function parseDevicePage(
   body: unknown,
   page: number,
-): { totalRows: number; devices: { mac: string; type: string; status: unknown }[] } {
+): { totalRows: number; devices: OmadaDeviceRow[] } {
   const parsed = parsePage(body, page, DEVICE_PAGE_SIZE);
   const devices = parsed.rows.map((row) => {
     const device = record(row);
-    const { mac, type, status } = device;
+    const { mac, type, status, name } = device;
     if (typeof mac !== 'string' || mac.length === 0 || mac.length > 64) throw invalid();
     if (typeof type !== 'string' || type.length > 32) throw invalid();
-    return { mac: mac.toLowerCase(), type: type.toLowerCase(), status };
+    return { mac: mac.toLowerCase(), type: type.toLowerCase(), status, name };
   });
   return { totalRows: parsed.totalRows, devices };
 }

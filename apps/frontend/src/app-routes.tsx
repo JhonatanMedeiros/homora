@@ -7,7 +7,7 @@ import {
   type Params,
   type RouteObject,
 } from 'react-router';
-import type { Tab } from '@/features/shell/app-nav';
+import { isNetworkSection, type Tab } from '@/features/shell/app-nav';
 import {
   accountPath,
   isAccountSection,
@@ -31,6 +31,7 @@ import {
   InventoryRoute,
   KnowledgeRoute,
   MaintenanceRoute,
+  NetworkRoute,
   ProbesRoute,
   ServiceDetailRoute,
   ServicesRoute,
@@ -50,9 +51,8 @@ const hasId = (params: Params) => routeId(params.id) !== null;
 const knowledge = place('knowledge');
 const knowledgeRecord = place('knowledge', { valid: hasId });
 const inventory = place('inventory');
-const inventoryRecord = place('inventory', {
-  valid: (params) => /^[A-Za-z0-9_-]{1,64}$/u.test(params.uid ?? ''),
-});
+const hasUid = (params: Params) => /^[A-Za-z0-9_-]{1,64}$/u.test(params.uid ?? '');
+const inventoryRecord = place('inventory', { valid: hasUid });
 
 /**
  * The pages inside the shell. The routes that show the same page sit at the same depth, so moving
@@ -73,6 +73,17 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('services', { detail: true, valid: hasId }),
   },
   { path: 'maintenance', element: <MaintenanceRoute />, handle: place('maintenance') },
+  { path: 'network', element: <NetworkRoute />, handle: place('network') },
+  {
+    path: 'network/devices/:uid',
+    element: <NetworkRoute />,
+    handle: place('network', { detail: true, valid: hasUid }),
+  },
+  {
+    path: 'network/:section',
+    element: <NetworkRoute />,
+    handle: place('network', { valid: (params) => isNetworkSection(params.section ?? '') }),
+  },
   { path: 'inventory', element: <InventoryRoute view="items" />, handle: inventory },
   {
     path: 'inventory/categories',

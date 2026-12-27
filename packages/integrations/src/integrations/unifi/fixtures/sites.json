@@ -1,0 +1,20 @@
+{
+  "source": {
+    "kind": "documented",
+    "docs": "https://developer.ui.com/network/v11.1.65/openapi.json",
+    "note": "Documented shape of GET /v1/sites (Site overview page, OpenAPI 11.1.65): offset, limit, count, totalCount and data of Site overview (id, internalReference, name). Identifiers and names are synthetic. Not a recording. Written as one page with limit 200, the page size Homora requests."
+  },
+  "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "internalReference": "default",
+        "name": "Synthetic site"
+      }
+    ]
+  }
+}

@@ -143,6 +143,8 @@ export type {
   MonitoringSummary,
   MonitoringCertificate,
   MonitoringCertificates,
+  ConnectivityReference,
+  MonitoringConnectivity,
   MonitoringProblem,
   MonitoringProblems,
   MonitoringIncident,

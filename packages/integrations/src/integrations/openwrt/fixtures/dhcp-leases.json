@@ -1,0 +1,34 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/luci/blob/4574ce50db23612dffab7edd4ea2c3ac4bdc72c6/libs/rpcd-mod-luci/src/luci.c",
+    "note": "ubus call luci-rpc getDHCPLeases. `expires` is seconds left, or false when the lease does not expire. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "dhcp_leases": [
+      {
+        "expires": 3000,
+        "interface": "lan",
+        "hostname": "synthetic-phone",
+        "macaddr": "00:00:5E:00:53:01",
+        "ipaddr": "192.0.2.21"
+      },
+      {
+        "expires": 3000,
+        "hostname": "synthetic-desktop",
+        "macaddr": "00:00:5E:00:53:03",
+        "ipaddr": "192.0.2.23"
+      }
+    ],
+    "dhcp6_leases": [
+      {
+        "expires": false,
+        "interface": "lan",
+        "macaddr": "00:00:5E:00:53:01",
+        "duid": "00030001",
+        "ip6addr": "2001:db8::21",
+        "ip6addrs": ["2001:db8::21/128"]
+      }
+    ]
+  }
+}

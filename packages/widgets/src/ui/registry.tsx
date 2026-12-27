@@ -1,3 +1,5 @@
+import { widgetUI as widgetNetworkClients } from '../widgets/network-clients/ui/index.js';
+import { widgetUI as widgetNetworkConnectivity } from '../widgets/network-connectivity/ui/index.js';
 import { widgetUI as widgetBeszelSummary } from '../widgets/beszel-summary/ui/index.js';
 import { widgetUI as widgetDockerContainers } from '../widgets/docker-containers/ui/index.js';
 import { widgetUI as widgetHealthchecksJobs } from '../widgets/healthchecks-jobs/ui/index.js';
@@ -53,6 +55,8 @@ const widgets = {
   'healthchecks-jobs': widgetHealthchecksJobs,
   'docker-containers': widgetDockerContainers,
   'beszel-summary': widgetBeszelSummary,
+  'network-connectivity': widgetNetworkConnectivity,
+  'network-clients': widgetNetworkClients,
 } satisfies Record<LocalWidgetType, WidgetUI>;
 
 export const localWidgetUIs = widgets;

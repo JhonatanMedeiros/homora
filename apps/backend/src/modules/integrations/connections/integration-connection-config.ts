@@ -1,9 +1,16 @@
-import { isValidCaPem } from '@homora/utils/node';
 import { integrationInstances } from '@homora/db';
+import { connectionFlagOn } from '@homora/integrations';
+import { isValidCaPem } from '@homora/utils/node';
 import { z } from 'zod';
 import { InputError } from '../../../core/http/errors.js';
 import { integrationRegistry } from '../integration-registry.js';
-import { hasField, publicFieldShape, publicFieldsOf } from '../integration-fields.js';
+import {
+  definitionOf,
+  hasField,
+  publicBooleanShape,
+  publicFieldShape,
+  publicFieldsOf,
+} from '../integration-fields.js';
 
 type Row = typeof integrationInstances.$inferSelect;
 export type ConnectionInput = {
@@ -31,6 +38,7 @@ const storedConfigSchema = z
     url: z.string().max(2048),
     allowPrivate: z.boolean().default(false),
     ...publicFieldShape(255),
+    ...publicBooleanShape(),
   })
   .strict();
 const credentialsSchema = z
@@ -43,6 +51,38 @@ const credentialsSchema = z
 
 function validateCa(ca: string) {
   if (!isValidCaPem(ca)) throw new InputError('invalid-ca');
+}
+
+type PublicField = { key: string; kind: string; required: boolean };
+
+/**
+ * Copies declared public fields onto a stored config. Text keeps the previous rules.
+ * A boolean is stored only when on, so a missing key and `false` both mean off.
+ */
+export function mergePublicFields(
+  fields: readonly PublicField[],
+  input: Record<string, unknown>,
+  previous: Record<string, unknown> | undefined,
+): Record<string, string | boolean> {
+  const out: Record<string, string | boolean> = {};
+  for (const field of fields) {
+    if (field.kind === 'boolean') {
+      const raw = input[field.key];
+      const given = typeof raw === 'boolean' ? raw : undefined;
+      const kept = connectionFlagOn(previous?.[field.key]);
+      if ((given ?? kept) === true) out[field.key] = true;
+      continue;
+    }
+    if (field.kind !== 'text') continue;
+    const raw = input[field.key];
+    const saved = previous?.[field.key];
+    const given = typeof raw === 'string' ? raw : undefined;
+    const kept = typeof saved === 'string' ? saved : '';
+    const value = field.required ? given || kept : (given ?? kept);
+    if (value === '' && !field.required) continue;
+    out[field.key] = value;
+  }
+  return out;
 }
 
 export function parseConnectionData(row: Row): ConnectionData {
@@ -69,15 +109,26 @@ export function publicConnection(row: Row) {
 
 /**
  * Short, stable reason for a failed test. The service's own message is never stored or shown:
- * it can echo addresses or details of the internal network.
+ * it can echo addresses or details of the internal network. Adapters name the cause on
+ * `networkFailure`. A timeout stays `timeout`: that property collapses it to `unavailable`, and
+ * the message or `kind` still says which one it was.
  */
 export function testFailureReason(error: unknown): string {
   const message = error instanceof Error ? error.message : '';
-  if ((error as { privateNetwork?: unknown } | null)?.privateNetwork === true)
-    return 'private-network';
+  const recorded = error as {
+    networkFailure?: unknown;
+    kind?: unknown;
+    privateNetwork?: unknown;
+  } | null;
+  if (recorded?.privateNetwork === true) return 'private-network';
+  if (recorded?.networkFailure === 'site' || recorded?.networkFailure === 'rate-limited')
+    return recorded.networkFailure;
+  if (recorded?.networkFailure === 'auth') return 'rejected';
+  if (recorded?.networkFailure === 'refused') return 'http-error';
+  if (recorded?.networkFailure === 'certificate') return 'certificate';
+  if (recorded?.kind === 'timeout' || /time(d)? ?out/i.test(message)) return 'timeout';
   if (/HTTP response (401|403)\b/.test(message)) return 'rejected';
   if (/HTTP response/.test(message)) return 'http-error';
-  if (/time(d)? ?out|exceeded/i.test(message)) return 'timeout';
   if (/temporarily unavailable/i.test(message)) return 'unavailable';
   if (/invalid .*(json|response)|JSON/i.test(message)) return 'invalid-response';
   return 'failed';
@@ -108,15 +159,7 @@ export function prepareConnection(
   const data: ConnectionData = {
     url: input.url || old?.url || '',
     allowPrivate: input.allowPrivate ?? old?.allowPrivate ?? false,
-    ...Object.fromEntries(
-      publicFieldsOf(type).flatMap(({ key, required }) => {
-        const given = typeof input[key] === 'string' ? (input[key] as string) : undefined;
-        const kept = (old?.[key] as string | undefined) ?? '';
-        // A required field keeps its saved value when empty; an optional one can be cleared.
-        const value = required ? given || kept : (given ?? kept);
-        return value === '' && !required ? [] : [[key, value]];
-      }),
-    ),
+    ...mergePublicFields(definitionOf(type)?.fields ?? [], input, old),
   };
   const identityFields = publicFieldsOf(type).filter(({ identity }) => identity);
   const tokenField = hasField(type, 'token-id');
@@ -138,7 +181,8 @@ export function prepareConnection(
   const keys: Credentials = {
     secret: input.secret || (identityChanged ? undefined : saved.secret),
     tokenId: tokenField ? input.tokenId || (originChanged ? undefined : saved.tokenId) : undefined,
-    ca: input.removeCa ? undefined : input.ca || (identityChanged ? undefined : saved.ca),
+    // The form still shows a saved CA after the address changes, and only Remove clears it.
+    ca: input.removeCa ? undefined : input.ca || saved.ca,
   };
   if (keys.ca) validateCa(keys.ca);
   validateAdapter(type, data, keys);

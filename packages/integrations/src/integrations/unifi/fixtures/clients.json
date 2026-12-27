@@ -1,0 +1,14 @@
+{
+  "source": {
+    "kind": "documented",
+    "docs": "https://developer.ui.com/network/v11.1.65/openapi.json",
+    "note": "Documented shape of GET /v1/sites/{siteId}/clients with offset 0 and limit 0 (Client overview page, OpenAPI 11.1.65). limit 0 is allowed by the parameter (minimum 0). data is empty on purpose: the summary keeps totalCount only and does not read client rows. Not a recording."
+  },
+  "body": {
+    "offset": 0,
+    "limit": 0,
+    "count": 0,
+    "totalCount": 4,
+    "data": []
+  }
+}

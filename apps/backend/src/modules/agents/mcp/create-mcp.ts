@@ -38,6 +38,7 @@ import { registerMcpPrompts } from './prompts.js';
 import { registerMcpAlertTools } from '../../notifications/index.js';
 import { registerMcpKnowledgeTools } from '../../knowledge/index.js';
 import { registerMcpInventoryTools } from '../../inventory/index.js';
+import { registerMcpNetworkTools } from '../../network-reads/index.js';
 import { COMPACT_TOOL_NAMES, registerMcpCompactTools } from './compact-tools.mcp.js';
 
 export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
@@ -103,6 +104,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     defineMcpTools('revert', registerMcpRevertTool),
     defineMcpTools('knowledge', registerMcpKnowledgeTools),
     defineMcpTools('inventory', registerMcpInventoryTools),
+    defineMcpTools('network-reads', registerMcpNetworkTools),
   ]);
   const compact = options.toolSurface === 'compact';
   if (compact) registerMcpCompactTools(server, context);

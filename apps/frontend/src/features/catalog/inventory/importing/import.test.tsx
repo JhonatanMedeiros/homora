@@ -36,7 +36,9 @@ it('prints a code that holds only the address of the record', async () => {
       ok: true,
       status: 200,
       json: async () => ({
-        assets: [{ uid: 'synthetic-nas', name: 'NAS', kind: 'equipment', installed: false }],
+        assets: [
+          { uid: 'synthetic-nas', name: 'NAS', kind: 'equipment', installed: false, device: false },
+        ],
       }),
     })),
   );

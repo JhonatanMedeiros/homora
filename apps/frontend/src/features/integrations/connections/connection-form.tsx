@@ -11,10 +11,58 @@ import {
   secretField,
   urlField,
   type ConnectionFormState,
+  type ManifestField,
 } from './connection-model';
 import { t, tOr } from '@/i18n/index';
 import { ConnectionAdvancedFields } from './connection-advanced-fields';
 import { NodePicker } from '../node-picker';
+
+/**
+ * An on/off connection field. Help stays available to keyboard and screen-reader users.
+ * The optional warning is in the accessibility description only while the field is on,
+ * and a status region announces it when it appears.
+ */
+export function ConnectionBooleanField({
+  type,
+  field,
+  checked,
+  onCheckedChange,
+}: {
+  type: string;
+  field: ManifestField;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const id = `connection-field-${field.key}`;
+  const helpId = `${id}-help`;
+  const warningId = `${id}-warning`;
+  const help = field.help ? tOr(`integration.${type}.${field.key}.help`, field.help) : undefined;
+  const warning = field.warning
+    ? tOr(field.warningKey ?? `integration.${type}.${field.key}.warning`, field.warning)
+    : undefined;
+  const describedBy = [help ? helpId : undefined, checked && warning ? warningId : undefined]
+    .filter((value) => value !== undefined)
+    .join(' ');
+  return (
+    <Field orientation="horizontal" className="items-start sm:col-span-2">
+      <Checkbox
+        id={id}
+        checked={checked}
+        aria-describedby={describedBy || undefined}
+        onCheckedChange={(value) => onCheckedChange(value === true)}
+      />
+      <div className="flex flex-col gap-1">
+        <FieldLabel htmlFor={id}>{tOr(field.labelKey, field.label)}</FieldLabel>
+        {help && <FieldDescription id={helpId}>{help}</FieldDescription>}
+        {checked && warning && (
+          <p id={warningId} role="status" className="text-sm text-warning">
+            {warning}
+          </p>
+        )}
+      </div>
+    </Field>
+  );
+}
 
 type Props = {
   form: ConnectionFormState;
@@ -94,8 +142,22 @@ export function ConnectionForm({
             </div>
           )}
           <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 [&>*:only-child]:sm:col-span-2">
-            {extraFields(form.type).map((field) =>
-              field.picker && (connectionId === null || connectionId === undefined) ? null : (
+            {extraFields(form.type).map((field) => {
+              if (field.kind === 'boolean')
+                return (
+                  <ConnectionBooleanField
+                    key={field.key}
+                    type={form.type}
+                    field={field}
+                    checked={form.flags[field.key] === true}
+                    onCheckedChange={(checked) =>
+                      set({ flags: { ...form.flags, [field.key]: checked } })
+                    }
+                  />
+                );
+              if (field.picker && (connectionId === null || connectionId === undefined))
+                return null;
+              return (
                 <Field key={field.key}>
                   <FieldLabel htmlFor={`connection-field-${field.key}`}>
                     {tOr(field.labelKey, field.label)}
@@ -129,8 +191,8 @@ export function ConnectionForm({
                   )}
                   {help(field) && <FieldDescription>{help(field)}</FieldDescription>}
                 </Field>
-              ),
-            )}
+              );
+            })}
           </div>
           {secret && (
             <Field>

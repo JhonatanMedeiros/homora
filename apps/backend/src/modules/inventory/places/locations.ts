@@ -8,7 +8,14 @@ import { INVENTORY_LIMITS } from '@homora/shared';
 import { atomically } from '../../../core/atomically.js';
 import { InventoryError } from '../errors.js';
 import { locationSubtree } from '../location-tree.js';
-import { locationRow, newUid, requireRoom, requireVersion } from '../lookups.js';
+import {
+  keepPlanRoomName,
+  locationRow,
+  newUid,
+  planRoomsOfLocation,
+  requireRoom,
+  requireVersion,
+} from '../lookups.js';
 
 const places = inventoryLocations;
 type Row = typeof places.$inferSelect;
@@ -139,6 +146,7 @@ export function locationRemoval(db: DatabaseSync, uid: string): LocationRemoval 
       store.select().from(inventoryRacks).where(eq(inventoryRacks.locationId, row.id)).all(),
     ),
     parent: row.parentId === null ? null : (locationPaths(db)(row.parentId).at(-1) ?? null),
+    planRooms: planRoomsOfLocation(db, row.id),
   };
   const fingerprint = createHash('sha256')
     .update(JSON.stringify([row.version, facts]))
@@ -164,6 +172,8 @@ export function removeLocation(db: DatabaseSync, uid: string, fingerprint: strin
       .set({ locationId: row.parentId })
       .where(eq(inventoryRacks.locationId, row.id))
       .run();
+    // Rooms of the floor plan lose the link rather than move to the parent.
+    keepPlanRoomName(db, row);
     store.delete(places).where(eq(places.id, row.id)).run();
   });
 }

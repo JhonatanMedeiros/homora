@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
 import { ToneMark } from '../../ui/StatusPill';
 import { useStyles } from '../../ui/theme';
+import { NetworkCard } from '../network/NetworkCard';
 import { CapacitySummary } from './CapacitySummary';
 import { cardGroups } from './cards';
 import { headline } from './view';
@@ -86,6 +87,7 @@ export function StatusSummary({
           ))}
         </View>
       </View>
+      {status.network ? <NetworkCard data={status.network} cached={stale} /> : null}
       {status.capacity?.items.length ? (
         <CapacitySummary data={status.capacity} generatedAt={status.generatedAt} failed={failed} />
       ) : null}

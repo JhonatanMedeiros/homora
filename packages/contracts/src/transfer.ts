@@ -59,7 +59,13 @@ export const importPlanSchema = shaped<ImportPlan>()(
               status: z.enum(['new', 'existing', 'copy']),
             }),
           ),
-          notices: z.array(z.object({ code: z.enum(INVENTORY_NOTICES), name: z.string() })),
+          notices: z.array(
+            z.object({
+              code: z.enum(INVENTORY_NOTICES),
+              name: z.string(),
+              item: z.string().optional(),
+            }),
+          ),
         })
         .optional(),
       issues: z.array(

@@ -41,6 +41,8 @@ export function writeMonitorLinks(
       else notice(context, 'monitor-missing', monitor.name);
       continue;
     }
+    // A file keeps no dates, so what it brings is recorded from the import on.
+    const now = Date.now();
     attempt(context, monitor.name, () =>
       syncDatabase(context.db)
         .insert(inventoryMonitorLinks)
@@ -48,6 +50,8 @@ export function writeMonitorLinks(
           assetId: assetRow(context.db, local(context, assetUid)).id,
           monitorId,
           isPrimary: primary,
+          linkedAt: now,
+          primarySince: primary ? now : null,
         })
         .run(),
     );

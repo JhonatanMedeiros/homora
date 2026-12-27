@@ -1,0 +1,26 @@
+{
+  "source": {
+    "kind": "recording",
+    "docs": "https://manual.mikrotik.com/docs/developer-guides/rest-api",
+    "note": "GET /rest/system/resource from official CHR 7.25.3 (stable), QEMU, no hardware, 2026-12-26. Every value is a string. Board text is the image's own QEMU name. No address, MAC, certificate or secret."
+  },
+  "body": {
+    "architecture-name": "x86_64",
+    "board-name": "CHR QEMU Standard PC (i440FX + PIIX, 1996)",
+    "build-time": "2026-12-07 12:09:26",
+    "cpu": "AMD",
+    "cpu-count": "1",
+    "cpu-frequency": "3699",
+    "cpu-load": "0",
+    "free-hdd-space": "472678400",
+    "free-memory": "315092992",
+    "minimum-version": "7.1",
+    "platform": "MikroTik",
+    "total-hdd-space": "493867008",
+    "total-memory": "536870912",
+    "uptime": "4m25s",
+    "version": "7.25.3",
+    "write-sect-since-reboot": "2208",
+    "write-sect-total": "2208"
+  }
+}

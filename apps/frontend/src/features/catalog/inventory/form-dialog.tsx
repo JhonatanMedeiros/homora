@@ -55,8 +55,29 @@ function DialogForm({ onDone, ...props }: Props & { onDone: () => void }) {
   );
 }
 
+type ModalProps = Omit<Props, 'trigger' | 'variant' | 'size' | 'triggerLabel'> & {
+  open: boolean;
+  onClose: () => void;
+  onCloseAutoFocus: (event: Event) => void;
+};
+
+/** The same short form for whoever opens it from somewhere other than its own button. */
+export function FormModal({ open, onClose, onCloseAutoFocus, ...props }: ModalProps) {
+  return (
+    <ResponsiveDialog
+      onCloseAutoFocus={onCloseAutoFocus}
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
+      title={props.title}
+      description={props.description}
+    >
+      {open ? <DialogForm {...props} trigger="" onDone={onClose} /> : null}
+    </ResponsiveDialog>
+  );
+}
+
 /** A button that opens a short form; the form starts from `initial` each time it opens. */
-export function FormDialog(props: Props) {
+export function FormDialog({ trigger, variant, size, triggerLabel, ...props }: Props) {
   const [open, setOpen] = useState(false);
   const opener = useReturnFocus();
   return (
@@ -64,22 +85,19 @@ export function FormDialog(props: Props) {
       <Button
         ref={opener.ref}
         type="button"
-        variant={props.variant ?? 'outline'}
-        size={props.size ?? 'sm'}
-        aria-label={props.triggerLabel}
+        variant={variant ?? 'outline'}
+        size={size ?? 'sm'}
+        aria-label={triggerLabel}
         onClick={() => setOpen(true)}
       >
-        {props.trigger}
+        {trigger}
       </Button>
-      <ResponsiveDialog
-        onCloseAutoFocus={opener.restore}
+      <FormModal
+        {...props}
         open={open}
-        onOpenChange={setOpen}
-        title={props.title}
-        description={props.description}
-      >
-        {open ? <DialogForm {...props} onDone={() => setOpen(false)} /> : null}
-      </ResponsiveDialog>
+        onClose={() => setOpen(false)}
+        onCloseAutoFocus={opener.restore}
+      />
     </>
   );
 }

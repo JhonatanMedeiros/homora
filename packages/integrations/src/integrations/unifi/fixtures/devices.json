@@ -1,0 +1,51 @@
+{
+  "source": {
+    "kind": "documented",
+    "docs": "https://developer.ui.com/network/v11.1.65/openapi.json",
+    "note": "Documented shape of GET /v1/sites/{siteId}/devices (Adopted device overview page, OpenAPI 11.1.65). Required overview fields are present. MAC addresses use the RFC 7042 documentation block 00:00:5e:00:53:xx and addresses are TEST-NET-1 192.0.2.0/24. The gateway also has the accessPoint feature so one device is counted in both groups. Not a recording."
+  },
+  "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 3,
+    "totalCount": 3,
+    "data": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "name": "Synthetic AP",
+        "macAddress": "00:00:5e:00:53:10",
+        "ipAddress": "192.0.2.10",
+        "model": "Synthetic AP model",
+        "state": "ONLINE",
+        "features": ["accessPoint"],
+        "interfaces": ["radios"],
+        "supported": true,
+        "firmwareUpdatable": false
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "name": "Synthetic switch",
+        "macAddress": "00:00:5e:00:53:11",
+        "ipAddress": "192.0.2.11",
+        "model": "Synthetic switch model",
+        "state": "OFFLINE",
+        "features": ["switching"],
+        "interfaces": ["ports"],
+        "supported": true,
+        "firmwareUpdatable": false
+      },
+      {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "name": "Synthetic gateway",
+        "macAddress": "00:00:5e:00:53:12",
+        "ipAddress": "192.0.2.12",
+        "model": "Synthetic gateway model",
+        "state": "ONLINE",
+        "features": ["gateway", "accessPoint"],
+        "interfaces": ["ports", "radios"],
+        "supported": true,
+        "firmwareUpdatable": false
+      }
+    ]
+  }
+}

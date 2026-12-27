@@ -12,6 +12,10 @@ import {
 import {
   certificateReading,
   createMonitorView,
+  isCheckStale,
+  isConnectivityReference,
+  referenceKind,
+  resolveCheckTarget,
   serviceSignature,
   UPTIME_MIN_CHECKS,
   uptimeSummarizerOf,
@@ -26,9 +30,12 @@ import {
 } from '../../monitoring/index.js';
 import { monitoringSourceSchemas } from '@homora/contracts';
 
+const MAX_REFERENCES = 20;
+
 const {
   availability: availabilitySchema,
   certificates: certificatesSchema,
+  connectivity: connectivitySchema,
   incidents: incidentsSchema,
   latency: latencySchema,
   maintenance: maintenanceSchema,
@@ -81,9 +88,6 @@ const attemptOf = (value: string | null | undefined) => {
   const parsed = value ? Date.parse(value) : NaN;
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 };
-const isStale = (checkInterval: number | null, lastAttempt: number | null, now: number) =>
-  lastAttempt !== null &&
-  now - lastAttempt > Math.max(120_000, (checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2_000);
 
 /** Each reader owns its cache and validates its complete response before returning it. */
 export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencies) {
@@ -261,7 +265,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
         isService: store.isService(match.id),
         state,
         lastAttempt,
-        stale: isStale(match.checkInterval ?? null, lastAttempt, now),
+        stale: isCheckStale(match.checkInterval ?? null, lastAttempt, now),
         uptimePct: summary.uptimePct,
         checks: summary.checks,
         upChecks,
@@ -375,7 +379,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       const outdated =
         target.check?.checkType === 'heartbeat'
           ? false
-          : isStale(target.check?.checkInterval ?? null, lastAttempt, now);
+          : isCheckStale(target.check?.checkInterval ?? null, lastAttempt, now);
       if (outdated) stale++;
       if (kind !== 'problems') continue;
       if (state === 'unknown' || state === 'blocked') unmeasured++;
@@ -420,10 +424,49 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
     });
   };
 
+  /** The marked references with their own evidence; addresses decide the kind and stay here. */
+  const connectivity = (now: number) => {
+    const views = new Map(pictured(now).map((row) => [row.id, row]));
+    const marked = source
+      .list()
+      .filter((service) => isConnectivityReference(service))
+      .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
+    const summarize = uptimeSummarizerOf(db, '24h', now, false, {}, caHash?.());
+    const items = marked.slice(0, MAX_REFERENCES).flatMap((match) => {
+      const view = views.get(match.id);
+      if (!view) return [];
+      let address: string;
+      try {
+        address = resolveCheckTarget(match);
+      } catch {
+        // Without an address there is nothing the engine could dial, so it is not a reference.
+        return [];
+      }
+      const lastAttempt = attemptOf(view.state.lastAttempt);
+      const uptime = summarize(match);
+      return [
+        {
+          id: match.id,
+          name: match.name,
+          kind: referenceKind(address),
+          state: stateOf(view, store.degradedThreshold(match.id)),
+          stale: isCheckStale(match.checkInterval ?? null, lastAttempt, now),
+          lastAttempt,
+          latencyMs: view.state.latencyMs,
+          uptimePct: uptime.uptimePct,
+          measuredChecks: Math.max(0, uptime.checks - uptime.unknownChecks),
+          unknownChecks: uptime.unknownChecks,
+        },
+      ];
+    });
+    return connectivitySchema.parse({ generatedAt: now, items, total: marked.length });
+  };
+
   const readers: Record<MonitoringSourceKind, (query: MonitoringQuery, now: number) => unknown> = {
     serviceTargets: () => serviceTargetsSchema.parse(store.serviceTargets()),
     latency,
     certificates,
+    connectivity: (_query, now) => connectivity(now),
     availability,
     maintenance,
     incidents: recentIncidents,

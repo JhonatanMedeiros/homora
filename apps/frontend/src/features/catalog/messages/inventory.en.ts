@@ -193,6 +193,18 @@ export const en = {
   'inventory.retire.leavesRack': 'Its units in rack {name} are freed.',
   'inventory.retire.releases': 'Addresses released: {addresses}.',
   'inventory.retire.keepsParts': 'Installed parts stay in it: {parts}.',
+  'inventory.retire.endsLinks':
+    '{count} topology links are ended. Restoring does not bring them back.',
+  'inventory.retire.endsLinks_one':
+    '{count} topology link is ended. Restoring does not bring it back.',
+  'inventory.retire.endsLinks_other':
+    '{count} topology links are ended. Restoring does not bring them back.',
+  'inventory.retire.unlinksReadings':
+    '{count} source readings are unlinked and wait to be linked again. Restoring does not link them.',
+  'inventory.retire.unlinksReadings_one':
+    '{count} source reading is unlinked and waits to be linked again. Restoring does not link it.',
+  'inventory.retire.unlinksReadings_other':
+    '{count} source readings are unlinked and wait to be linked again. Restoring does not link them.',
   'inventory.retire.nothingHeld': 'It holds no rack units, addresses or place in another item.',
   'inventory.restore.action': 'Restore',
   'inventory.restore.hint':
@@ -212,6 +224,8 @@ export const en = {
     'Monitor and source links removed: {count}. Services and probes are not touched.',
   'inventory.deletion.energy': 'Consumption entries and readings deleted: {count}.',
   'inventory.deletion.diagrams': 'Diagrams that will show it as missing: {names}.',
+  'inventory.deletion.floor': 'Comes off the house plan, floor {name}.',
+  'inventory.deletion.topology': 'Topology links deleted, history included: {count}.',
   'inventory.deletion.labels': 'Printed labels for it stop working.',
   'inventory.view.racks': 'Racks',
   'inventory.view.locations': 'Locations',
@@ -228,6 +242,8 @@ export const en = {
   'inventory.places.holdsNothing': 'Nothing is inside it.',
   'inventory.places.movesUp': 'Moves to {parent}: {names}.',
   'inventory.places.movesOut': 'Left without a location or parent: {names}.',
+  'inventory.places.planRooms':
+    'Rooms of the house plan that keep their drawing and lose this location: {count}.',
   'inventory.racks.add': 'Add rack',
   'inventory.racks.height': 'Height in units (U)',
   'inventory.racks.unitRange': 'Enter a whole number of units from 1 to 100.',

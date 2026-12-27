@@ -51,6 +51,9 @@ const ActivityPage = lazy(() =>
 const AlertCenterPage = lazy(() =>
   import('@/pages/alert-center-page').then((module) => ({ default: module.AlertCenterPage })),
 );
+const NetworkPage = lazy(() =>
+  import('@/pages/network-page').then((module) => ({ default: module.NetworkPage })),
+);
 const CapacityPage = lazy(() =>
   import('@/pages/capacity-page').then((module) => ({ default: module.CapacityPage })),
 );
@@ -133,6 +136,16 @@ export function ServiceDetailRoute() {
         </Suspense>
       ) : null}
     </div>
+  );
+}
+
+export function NetworkRoute() {
+  const { section, uid } = useParams();
+  const { openMap } = useShell();
+  return (
+    <Section>
+      <NetworkPage section={section} deviceUid={uid} onOpenMap={openMap} />
+    </Section>
   );
 }
 

@@ -15,6 +15,7 @@ import { Skeleton } from '@homora/ui/skeleton';
 import { LoadingRegion } from '@/components/skeletons';
 import { formatDateTime, t } from '@/i18n';
 import { useMonitorNames } from './use-monitor-names';
+import { FailureImpact } from '@/features/monitoring/impact/index';
 
 function factText(item: EvidenceFact): string {
   if (item.source === 'monitor-check') {
@@ -58,9 +59,11 @@ function gapText(key: string): string {
 export function IncidentInvestigationDialog({
   incidentId,
   onClose,
+  onCloseAutoFocus,
 }: {
   incidentId: number | null;
   onClose: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   const [value, setValue] = useState<Investigation | null>(null);
   const monitorName = useMonitorNames(incidentId !== null && value?.incidentId === incidentId);
@@ -106,7 +109,11 @@ export function IncidentInvestigationDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent
+        showCloseButton={false}
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
+      >
         <DialogHeader>
           <div className="flex items-center justify-between gap-3">
             <DialogTitle>{t('investigation.title')}</DialogTitle>
@@ -138,6 +145,16 @@ export function IncidentInvestigationDialog({
                 })}
               </p>
             )}
+            <section aria-labelledby="investigation-impact" className="flex flex-col gap-2">
+              <h3 id="investigation-impact" className="font-semibold">
+                {t('impact.incidentTitle')}
+              </h3>
+              <FailureImpact
+                incidentId={current.incidentId}
+                monitorId={current.monitorId}
+                onNavigate={onClose}
+              />
+            </section>
             <section aria-labelledby="investigation-facts">
               <h3 id="investigation-facts" className="font-semibold">
                 {t('investigation.facts')}

@@ -52,11 +52,14 @@ export function IconPicker({
   value,
   onChange,
   iconOnly = false,
+  builtinOnly = false,
 }: {
   value: string;
   onChange: (icon: string) => void;
   /** Compact trigger for tight rows; the label stays available to assistive technology. */
   iconOnly?: boolean;
+  /** Leaves out uploaded images, for records whose icon travels in a file without them. */
+  builtinOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [managing, setManaging] = useState(false);
@@ -82,7 +85,7 @@ export function IconPicker({
           <CommandInput placeholder={t('icon.search')} aria-label={t('icon.search')} />
           <CommandList>
             <CommandEmpty>{t('icon.empty')}</CommandEmpty>
-            {!isPlaygroundMode() && (
+            {!builtinOnly && !isPlaygroundMode() && (
               <UploadedIconChoices
                 value={value}
                 onPick={pick}

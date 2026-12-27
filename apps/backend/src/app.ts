@@ -32,6 +32,7 @@ import {
 } from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
 import { registerIconsModule } from './modules/icons/index.js';
+import { registerTrafficModule } from './modules/traffic/index.js';
 import { createInventoryTransfer, registerInventoryModule } from './modules/inventory/index.js';
 import {
   registerKnowledgeModule,
@@ -75,6 +76,8 @@ export function createApp(
   options: {
     trustProxy?: boolean | string[];
     alertRestoreMode?: boolean;
+    /** Replaces which kinds of connection report individual devices; only tests set it. */
+    collectsDevices?: (connectionType: string) => boolean;
     alertRetention?: import('./modules/notifications/index.js').AlertRetentionPolicy;
     apiPort?: number;
     backgroundPath?: string;
@@ -233,7 +236,20 @@ export function createApp(
   registerRestoreRoutes(app, { databasePath: options.databasePath });
   registerMonitoringModule(app, shared);
   registerKnowledgeModule(app, shared);
-  registerInventoryModule(app, { ...shared, connections, events: runtime.events });
+  registerInventoryModule(app, {
+    ...shared,
+    connections,
+    events: runtime.events,
+    collectsDevices: options.collectsDevices ?? connections.collectsNetworkClients,
+    readNetworkClients: connections.networkClients,
+    restored: options.alertRestoreMode,
+  });
+  registerTrafficModule(app, {
+    ...shared,
+    events: runtime.events,
+    collectsTraffic: connections.collectsNetworkCounters,
+    readNetworkCounters: connections.networkCounters,
+  });
   registerPagesModule(app, {
     ...shared,
     readDockerState: dockerState.read,

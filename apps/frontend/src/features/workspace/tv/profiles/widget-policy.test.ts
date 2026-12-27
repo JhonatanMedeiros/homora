@@ -31,6 +31,7 @@ it('keeps the safe kinds and draws health figures itself', () => {
   expect(access('weather')).toBe('reading');
   expect(access('recent-incidents')).toBe('covered');
   expect(access('countdown', { mode: 'discreet' })).toBe('hidden');
+  expect(access('network-connectivity')).toBe('hidden');
 });
 
 it('shows an integration widget only when Technical selected that one', () => {

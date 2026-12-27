@@ -1,0 +1,19 @@
+{
+  "source": {
+    "kind": "captured",
+    "docs": "https://docs.opnsense.org/development/api/core/kea.html",
+    "note": "Recorded from a virtual OPNsense 26.7 nano image (product line OPNsense 26.7-amd64, core hash 821598263, FreeBSD 15.1-RELEASE-p1, Kea 3.0.3) on 2026-12-26. No hardware. MAC addresses, IP addresses and the host name were replaced with documentation values. No key, secret or certificate is included. This body is what leases4/search and leases6/search returned, HTTP 200, while Kea was stopped."
+  },
+  "body": {
+    "total": 0,
+    "rowCount": 0,
+    "current": 1,
+    "rows": [],
+    "stats": {
+      "active": 0,
+      "inactive": 0,
+      "total": 0
+    },
+    "interfaces": []
+  }
+}

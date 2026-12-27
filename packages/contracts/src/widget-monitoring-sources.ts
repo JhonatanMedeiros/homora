@@ -3,6 +3,7 @@ import {
   availabilityRanges,
   monitoringIncidentReasons,
   type MonitoringAvailability,
+  type MonitoringConnectivity,
   type MonitoringSummary,
   type MonitoringProblems,
   type MonitoringIncidents,
@@ -193,6 +194,30 @@ const certificatesSchema = z
  * What each monitoring source of the local widgets answers (ADR 0052). The server parses its
  * readings through these before they leave, and the browser parses them again on arrival.
  */
+const connectivitySchema: z.ZodType<MonitoringConnectivity> = z
+  .object({
+    generatedAt: timestamp,
+    items: z
+      .array(
+        z
+          .object({
+            id: z.number().int().positive(),
+            name: z.string().max(200),
+            kind: z.enum(['public', 'private']),
+            state: z.enum(['down', 'degraded', 'ok', 'maintenance', 'blocked', 'unknown']),
+            stale: z.boolean(),
+            lastAttempt: timestamp.nullable(),
+            latencyMs: z.number().finite().nonnegative().nullable(),
+            uptimePct: z.number().min(0).max(100).nullable(),
+            measuredChecks: z.number().int().nonnegative(),
+            unknownChecks: z.number().int().nonnegative(),
+          })
+          .strict(),
+      )
+      .max(20),
+    total: z.number().int().nonnegative(),
+  })
+  .strict();
 export const monitoringSourceSchemas = {
   summary: summarySchema,
   problems: problemsSchema,
@@ -202,4 +227,5 @@ export const monitoringSourceSchemas = {
   serviceTargets: serviceTargetsSchema,
   certificates: certificatesSchema,
   maintenance: maintenanceSchema,
+  connectivity: connectivitySchema,
 };

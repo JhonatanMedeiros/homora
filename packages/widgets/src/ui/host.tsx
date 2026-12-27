@@ -3,6 +3,7 @@ import type {
   AvailabilityRange,
   MonitoringAvailability,
   MonitoringCertificates,
+  MonitoringConnectivity,
   MonitoringIncidents,
   MonitoringMaintenance,
   MonitoringSummary,
@@ -139,6 +140,7 @@ export type WidgetHost = {
     ) => Promise<MonitoringLatency>;
     readServiceTargets?: (signal: AbortSignal) => Promise<{ target: string; name: string }[]>;
 
+    readConnectivity?: (signal: AbortSignal) => Promise<MonitoringConnectivity>;
     readCertificates?: (
       query: { pages: string[]; groups: string[] },
       signal: AbortSignal,

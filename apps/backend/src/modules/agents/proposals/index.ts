@@ -54,8 +54,8 @@ const effect = (value: unknown) => {
 /** Knowledge and the inventory are private, so only a person hands them out; never a proposal. */
 function requireGrantedByPerson(sqlite: DatabaseSync, change: z.output<typeof agentChangeSchema>) {
   if (!('scopes' in change)) return;
-  const asked = change.scopes.filter(
-    (scope) => scope.startsWith('knowledge:') || scope.startsWith('inventory:'),
+  const asked = change.scopes.filter((scope) =>
+    ['knowledge:', 'inventory:', 'network:'].some((family) => scope.startsWith(family)),
   );
   if (asked.length === 0) return;
   const held =

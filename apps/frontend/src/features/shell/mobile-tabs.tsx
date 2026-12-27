@@ -5,6 +5,7 @@ import { Separator } from '@homora/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@homora/ui/sheet';
 import { FloatingNav, FloatingNavItem } from './floating-nav';
 import { moreNavGroups, moreNavItems, offered, primaryNavItems, type NavId } from './app-nav';
+import { useOpenerFocus } from '@/hooks/use-opener-focus';
 import { t } from '@/i18n';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 /** Bottom navigation on phones: the main sections plus a grouped "More" sheet. */
 export function MobileTabs({ active, onNavigate, onNewService, pending }: Props) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const restoreFocus = useOpenerFocus(moreOpen);
   const moreActive = moreNavItems.some((item) => item.id === active);
   const pendingText =
     pending === 1 ? t('nav.pending.one') : t('nav.pending.other', { count: pending });
@@ -45,6 +47,7 @@ export function MobileTabs({ active, onNavigate, onNewService, pending }: Props)
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
         <SheetContent
           side="bottom"
+          onCloseAutoFocus={restoreFocus}
           className="max-h-[85dvh] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
           <SheetHeader>

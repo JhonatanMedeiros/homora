@@ -12,8 +12,8 @@ host or resource links must be removed first. The operation is audited and never
 external service. If the proposal becomes stale, create a new one for review.
 
 The following existing integrations use the same static SDK catalog for definitions, forms and
-widgets. Declarative integrations use the shared manifest interpreter; the six code adapters
-(Beszel, Coolify, Frigate, TP-Link Omada, Pi-hole and Proxmox) provide registered backend and presentation factories. Each has a contract test with mocked
+widgets. Declarative integrations use the shared manifest interpreter; code adapters, including Beszel, Coolify, Frigate, TP-Link Omada, Pi-hole, Proxmox and UniFi
+Network, provide registered backend and presentation factories. Each has a contract test with mocked
 transport and sanitized fixtures. This describes the implementation, not live-service validation.
 
 | Integration       | Adapter      |
@@ -34,6 +34,8 @@ transport and sanitized fixtures. This describes the implementation, not live-se
 | TP-Link Omada     | Code adapter |
 | Beszel            | Code adapter |
 | Frigate           | Code adapter |
+| MikroTik          | Code adapter |
+| UniFi Network     | Code adapter |
 
 Brand logos used by integrations and service cards live in `packages/icons`; they remain local
 assets and keep their existing URLs. See [the adapter guide](adapters.md) for contribution steps
@@ -258,23 +260,43 @@ are currently used by Homora; consult the guide above for active functionality.
 Most integrations below are **implemented, unvalidated**: they pass the adapter contract harness
 (`packages/integrations/src/adapter-contract.test.ts`) against fixtures that follow the vendor's published API
 documentation or source, and have not been tried against a live service. Tailscale and Cloudflare are
-validated live (record above). The fixtures say which. Fill in the
+validated live (record above), and Speedtest Tracker ran as real software with inserted results (below). The fixtures say which. Fill in the
 [live validation template](adapters.md#live-validation-template) before calling another one validated.
 All use the shared transport: GET only, destination policy, TLS validation, a 2 MB response cap, and
 credentials sent only over HTTPS (a plain-HTTP address cannot be used with a token).
 
 ### Speedtest Tracker
 
-- **Reads:** `GET /api/v1/results/latest` with `Authorization: Bearer <token>`; shows the last
-  download, upload and ping. Source: [API docs](https://docs.speedtest-tracker.dev/api/responses/results),
-  read 2026-11-12.
+- **Reads:** `GET /api/v1/results?filter[status]=completed&sort=-created_at&page[size]=1` with
+  `Authorization: Bearer <token>` and `Accept: application/json`; shows the download, upload and ping
+  of the newest **completed** test and the time it ran. A newer test that failed or is still running
+  does not empty the widget; the history shows its state. Without `Accept`, the service answers a
+  wrong token with a redirect to its login page instead of `401`. Source:
+  [1.15.3 sources](https://github.com/alexjustesen/speedtest-tracker/tree/v1.15.3); the list accepts
+  the status filter since 1.10.0.
+- **History:** **Network → Internet** reads `GET /api/v1/results` with `page[size]=25`,
+  `page[number]`, `sort=-created_at` and, for a period, `filter[start_at]`, when someone opens it.
+  Nothing is stored in Homora. Only the identifier, status, time, download, upload, ping and jitter
+  are read into the answer; the provider, server, result link and external IP address are not.
+  The same **Read Results** ability is enough.
+- **Times:** a completed result carries a zoned `data.timestamp`. A running or failed one has only
+  `created_at`, written without a zone in the instance's `APP_TIMEZONE`, which Homora reads as UTC.
+  With another `APP_TIMEZONE`, those two states are shown off by that offset. Speedtest Tracker needs
+  `APP_TIMEZONE` only when the database is not in UTC; use `DISPLAY_TIMEZONE` for its own screens.
+  The service compares `filter[start_at]` with those zoneless values, so Homora asks for 12 hours
+  more and keeps only what really falls in the period.
+- **A measured zero** is shown as zero. The service omits its formatted speed for it, and Homora
+  writes it.
 - **Least privilege:** create the token at `/admin/api-tokens` with only the **Read Results** ability
   (`results:read`).
 - **Network:** your own instance; an HTTPS address is required. Use "allow private network" for a LAN
   address.
-- **Live validation checklist:** the response is the Result object itself (not wrapped in `data`); a
-  fresh install with no result yields the "no result yet" message; a token without the ability is
-  refused with the generic access message.
+- **Validated on 2026-12-25 with real software, no hardware:** Speedtest Tracker 1.15.3 in a container
+  without internet access, HTTPS with a private CA, results inserted by a script (no speed test was
+  run): connection, widget, history and paging; running, failed and zero results; instances in UTC,
+  America/Sao_Paulo and Asia/Tokyo; `403` for a token without the ability, `401` for a wrong one and
+  `429` after the limit of 60 requests a minute. Not covered: versions before 1.15.3 (sources read
+  only) and results produced by real tests.
 
 ### Portainer
 
@@ -517,25 +539,29 @@ Notes / deviations: contract tests and hand-written fixtures only.
 
 ## Integration status
 
-| Integration       | Kind     | Status                                                                 | Needs                                 |
-| ----------------- | -------- | ---------------------------------------------------------------------- | ------------------------------------- |
-| Proxmox VE        | code     | Validated live on 9.3.1 (2026-12-03); optional node scope              | Read-only API token, HTTPS            |
-| Jellyfin          | manifest | Implemented, unvalidated                                               | Public info endpoint, no credentials  |
-| Home Assistant    | manifest | Implemented, unvalidated                                               | Long-lived token, HTTPS               |
-| Uptime Kuma       | manifest | Validated live on 2.5.6 (2026-12-03)                                   | A published status page               |
-| AdGuard Home      | manifest | Implemented, unvalidated                                               | Basic auth user, HTTPS                |
-| Speedtest Tracker | manifest | Implemented, unvalidated                                               | Token with Read Results, HTTPS        |
-| Portainer         | manifest | Implemented, unvalidated                                               | Access token, HTTPS                   |
-| NetBird           | manifest | Implemented, unvalidated                                               | Personal access token, HTTPS          |
-| Tailscale         | manifest | Validated live (API, 2026-12-03)                                       | API access token, HTTPS               |
-| Cloudflare        | manifest | Validated live (API, 2026-12-03)                                       | Token with Zone Read, HTTPS           |
-| Healthchecks      | manifest | Implemented, unvalidated                                               | Read-only project API key, HTTPS      |
-| Coolify           | code     | Validated live on v4.7.5 (inventory, links, discovery; 2026-12-03)     | Token with `read` only, HTTPS         |
-| Pi-hole v6        | code     | Partially validated (user reports it works)                            | Application password, HTTPS           |
-| TP-Link Omada     | code     | Validated live on a 6.3 Controller (2026-12-03); one gateway-only site | Client credential, Viewer role, HTTPS |
-| Beszel            | code     | Implemented, unvalidated                                               | Readonly user, HTTPS                  |
-| Frigate           | code     | Implemented, unvalidated                                               | Viewer user, HTTPS                    |
-| TrueNAS           | —        | Skipped (see above)                                                    | —                                     |
+| Integration       | Kind     | Status                                                                                              | Needs                                 |
+| ----------------- | -------- | --------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Proxmox VE        | code     | Validated live on 9.3.1 (2026-12-03); optional node scope                                           | Read-only API token, HTTPS            |
+| Jellyfin          | manifest | Implemented, unvalidated                                                                            | Public info endpoint, no credentials  |
+| Home Assistant    | manifest | Implemented, unvalidated                                                                            | Long-lived token, HTTPS               |
+| Uptime Kuma       | manifest | Validated live on 2.5.6 (2026-12-03)                                                                | A published status page               |
+| AdGuard Home      | manifest | Implemented, unvalidated                                                                            | Basic auth user, HTTPS                |
+| Speedtest Tracker | manifest | Validated with a virtual 1.15.3, inserted results (2026-12-25)                                      | Token with Read Results, HTTPS        |
+| Portainer         | manifest | Implemented, unvalidated                                                                            | Access token, HTTPS                   |
+| NetBird           | manifest | Implemented, unvalidated                                                                            | Personal access token, HTTPS          |
+| Tailscale         | manifest | Validated live (API, 2026-12-03)                                                                    | API access token, HTTPS               |
+| Cloudflare        | manifest | Validated live (API, 2026-12-03)                                                                    | Token with Zone Read, HTTPS           |
+| Healthchecks      | manifest | Implemented, unvalidated                                                                            | Read-only project API key, HTTPS      |
+| Coolify           | code     | Validated live on v4.7.5 (inventory, links, discovery; 2026-12-03)                                  | Token with `read` only, HTTPS         |
+| Pi-hole v6        | code     | Partially validated (user reports it works)                                                         | Application password, HTTPS           |
+| TP-Link Omada     | code     | Validated live on 6.3, one gateway-only site (2026-12-03); virtual 6.4 without devices (2026-12-25) | Client credential, Viewer role, HTTPS |
+| Beszel            | code     | Implemented, unvalidated                                                                            | Readonly user, HTTPS                  |
+| Frigate           | code     | Implemented, unvalidated                                                                            | Viewer user, HTTPS                    |
+| OpenWrt           | code     | Validated with a virtual 25.12.7 router (2026-12-25); not on hardware                               | Read-only rpcd login, HTTPS           |
+| MikroTik          | code     | Validated on virtual CHR 7.25.3, no hardware (2026-12-26); 7.24.8 image not booted                  | Group `read,api,rest-api`, HTTPS      |
+| UniFi Network     | code     | Virtual OS Server 6.0.24, Network 10.6.109, no devices (2026-12-26); not on hardware                | Local API key, HTTPS                  |
+| OPNsense          | code     | Validated with a virtual 26.7 firewall (2026-12-26); not on hardware                                | API key and secret, HTTPS             |
+| TrueNAS           | —        | Skipped (see above)                                                                                 | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
 [adapters](adapters.md); the manifest vocabulary and its limits are in
@@ -611,12 +637,33 @@ checks were performed; a detailed validation record is still pending.
 
 ### TP-Link Omada Controller
 
-**Validated live on a 6.3 Controller (record below).** The integration is a read-only summary of one
-site: clients, devices and unresolved alerts from the last 24 hours. It is built from the vendor's
+**The summary was validated live on a 6.3 Controller (record below); individual clients were not.**
+The integration is a read-only summary of one site: clients, devices and unresolved alerts from the
+last 24 hours, plus an [optional list of individual clients](#individual-clients-and-access-points)
+that is off by default. It is built from the vendor's
 Open API and from API-only tests a user reported on software Controllers **5.15.24.19** and
 **6.3.0.111** with a Viewer Client credential. The live record covers a one-site installation with a
 single gateway; access points, switches, disabled client history and failure paths were not
-exercised. Fixtures are synthetic and hand-written from the captured 6.2.10 specification.
+exercised there. Fixtures are hand-written from the captured 6.2.10 specification, plus replies
+recorded from the virtual Controller described below.
+
+**Virtual Controller, 2026-12-25 (software only, no network hardware).** The official 6.4.0.53 Linux
+installer ran in an isolated container with a local account, a private-CA certificate, one site with
+no device and no client, and a Client credential with the Viewer role:
+
+- the sites, devices, clients and alerts reads succeeded with that role; `clientStat` was present with
+  zeros;
+- both history switches are **off on a new install**. Settings → History Data Retention → _Data Trend
+  Retention_ turns on `clientStatEnable` only; that interface has no control for `clientsDataEnable`,
+  so Homora sees a mixed, _unknown_ state. Whether the counts are right with the switches off could not
+  be checked without clients;
+- a token no longer accepted answered `-44112` in every case tried (changed role, changed site
+  privilege, deleted application, Controller restart), never `-44113`;
+- a wrong secret answered `-44106`, a site without privilege `-1505`, a write `-1007`;
+- no rate limit appeared (1,500 reads in 3 seconds and 200 logins), so `-7132` is covered by tests
+  only.
+
+Not covered: access points, switches, gateways, clients, alerts with entries and other versions.
 
 **Compatibility, from evidence only**
 
@@ -639,7 +686,8 @@ every section fails, as a failed connection with a generic error. Other versions
 
 - **Clients** come from `clientStat` of `GET /clients?page=1&pageSize=1`. Total, wired and Wi-Fi are
   site-wide in the tested environment; that is not a universal guarantee and was not compared with
-  the Controller interface. No individual client, name, MAC or address is read or kept.
+  the Controller interface. The summary reads and keeps no individual client, name, MAC or address.
+- A site answered without `clientStat` shows its clients as `—` (not reported), never zero.
 - **Client history.** On 6.3.0.111 the counts were zero until the Controller's client history and
   statistics collection was enabled. Homora reads `GET /controller/client/history-enable`:
   both switches on is _enabled_ (zero is a real zero), both off is _disabled_ (clients show `—` and
@@ -648,6 +696,11 @@ every section fails, as a failed connection with a generic error. Other versions
   it cannot be interpreted, while a positive count is shown: a positive aggregate can only come
   from data being collected. This last rule is a design judgment, not verified behavior. Active, known,
   per-device and time-window client populations are never substituted.
+- **Traffic per client** uses `trafficDown`, `trafficUp` and `uptime` of the client list already read
+  with individual consent. TP-Link documents them from 6.2.0; earlier versions and the Pro
+  Controllers publish no such fields, and Homora then says the source reports no counter. The
+  documentation does not say over which window they accumulate, so Homora only uses the difference
+  between two readings of one association. Not verified on a Controller.
 - **Devices** are read 50 per page, at most 20 pages (1,000 devices), at most four requests in
   flight and 2 MB per response. They are grouped by the documented `type` values `ap`, `switch` and
   `gateway`; only a gateway was seen live, so access-point and switch mappings follow the
@@ -665,7 +718,8 @@ every section fails, as a failed connection with a generic error. Other versions
 **Setup**
 
 1. In the Controller, create an Open API application of type _Client_ with the **Viewer** role,
-   limited to the site you want (Settings, Platform Integration, Open API). Note the Omada ID, Client
+   limited to the site you want (Settings, Platform Integration, Open API; on 6.4 the _Client_ mode
+   offers the roles Admin, Super Admin and Viewer). Note the Omada ID, Client
    ID and Client secret. The Viewer role is enough for the sites list and the reads above; API access
    to the documentation pages was not available with this token.
 2. Find the Site ID (for example from the Open API documentation or a site list call). The
@@ -676,8 +730,10 @@ every section fails, as a failed connection with a generic error. Other versions
 4. **Certificate and name.** TLS chain _and hostname_ verification stay on. A private CA can be
    pasted in the connection. The address must be a **name that resolves inside the Homora backend
    container and appears in the certificate's SAN**; an IP address fails when the certificate has
-   only DNS names. For a self-signed or private-CA certificate, attach the CA certificate (PEM) to the
-   connection: it is used for the token request and for every read. Without it, or with the wrong
+   only DNS names. The certificate a software Controller creates for itself (seen on 6.4.0.53) is not
+   a CA certificate, and Homora refuses it as one (_Invalid CA certificate_): install on the Controller
+   a certificate issued by your own CA, or by a public one. For a private CA, attach the CA certificate
+   (PEM) to the connection: it is used for the token request and for every read. Without it, or with the wrong
    one, the connection fails with a certificate error that asks for the CA. If the name only
    resolves on your LAN, map it inside the backend container with `compose.extra-hosts.yml`
    (`HOMORA_EXTRA_HOST=name:address docker compose -f compose.yml -f compose.extra-hosts.yml up -d`),
@@ -689,9 +745,11 @@ every section fails, as a failed connection with a generic error. Other versions
 
 - Authentication: `POST /openapi/authorize/token?grant_type=client_credentials`, fixed by the
   registration ([ADR 0028](decisions/0028-session-auth-client-credentials.md)); the token lives in
-  memory per connection, is renewed on expiry or once after a 401, and the refresh token is
-  discarded. `errorCode` is checked on HTTP 200 as well: `-44106` and `-44112` are shown as rejected
-  credentials (automatic reads then pause 60 seconds), `429` honors `Retry-After`.
+  memory per connection, is renewed on expiry, or once when a read answers `401`, `-44112` or
+  `-44113`, and the refresh token is discarded. `errorCode` is checked on HTTP 200 as well: `-44106`,
+  `-44112` and `-44113` that remain after that retry are shown as rejected credentials (automatic reads
+  then pause 60 seconds); `429`, which honors `Retry-After`, and `-7132` are rate limits, on the login
+  and on reads.
 - Partial results. After login and the site check succeed, clients, devices and alerts fail
   independently and appear as `—`. Credential, certificate, rate-limit and site errors fail the
   whole connection. If every section fails the observation fails and is not cached.
@@ -704,6 +762,77 @@ every section fails, as a failed connection with a generic error. Other versions
   reviewed read-only POST capability; the documented endpoints are POST per device, and the tested GET
   and hourly paths returned 405 and 404), API-key mode, version and site-name display, `dashboard`
   endpoints, and any write.
+
+#### Individual clients and access points
+
+Off by default. It is turned on per connection in **Network → Devices**, and editing the connection
+turns it off ([ADR 0075](decisions/0075-network-client-collection.md)). Nothing below is requested
+before that. **Never run against a Controller with clients:** on the virtual 6.4.0.53, with an empty
+site, consent, collection and screens worked. Client rows are built from TP-Link's published schema
+and tested with hand-written synthetic data.
+
+While it is on, about once a minute Homora reads:
+
+- `GET /openapi/v1/{omadacId}/sites/{siteId}/clients?page=N&pageSize=100`, at most 10 pages, one at
+  a time;
+- `GET .../sites/{siteId}/devices`, for the names and states of the access points (the same bounded
+  read as the summary);
+- `GET /controller/client/history-enable`, only when the client list is empty.
+
+**Published versions** of the client list
+([TP-Link API documentation](https://omada-northbound-docs.tplinkcloud.com/models/software/6.3.0/network/getGridActiveClients),
+`getGridActiveClients`, read on 2026-12-24). The permission names are those the documentation states;
+it asks for one of the two.
+
+| Controller and version               | Response fields | `pageSize` | Stated permission                                             |
+| ------------------------------------ | --------------- | ---------- | ------------------------------------------------------------- |
+| OC200/OC300 5.13.0                   | Not published   | 1–100      | `CLIENTS_READ`, `DEVICES_READ`                                |
+| OC200/OC300 5.14.0                   | Published       | 1–100      | `CLIENTS_READ`, `DEVICES_READ`                                |
+| OC200/OC300 5.14.20 to 5.15.8        | Published       | 1–1000     | `CLIENTS_READ`, `DEVICES_READ`                                |
+| OC200/OC300 5.15.20 to 6.3.0         | Published       | 1–1000     | Site Clients Manager View Only, Site Device Manager View Only |
+| Software 6.2.0 to 6.3.0, cloud 6.3.0 | Published       | 1–1000     | Site Clients Manager View Only, Site Device Manager View Only |
+| Software 6.4.0 and 6.5.0, OC 6.4.0   | Published       | 1–1000     | Site Clients Page View Only, Site Devices Page View Only      |
+| Pro 1.3.0                            | Not published   | Unstated   | None stated                                                   |
+| Pro 1.9.x                            | Published       | 1–100      | Site Clients Manager View Only, Site Device Manager View Only |
+| Pro 1.10.26                          | Published       | 1–1000     | Site Clients Manager View Only, Site Device Manager View Only |
+
+**Fields used**, all optional to Homora. A missing or out-of-range value is left empty.
+
+| Field              | Meaning in the published schema              | Shown as                              |
+| ------------------ | -------------------------------------------- | ------------------------------------- |
+| `mac`              | Client MAC address                           | Identity; a row without it is skipped |
+| `name`, `hostName` | Alias; host or device name                   | Name (a MAC is not a name)            |
+| `ip`               | Client IP address                            | Address                               |
+| `active`           | Whether the client is online                 | Connected; absent is not counted      |
+| `wireless`         | `true` when connected to an access point     | Wired or Wi-Fi                        |
+| `apMac`, `apName`  | Access point, for wireless clients           | Access point                          |
+| `radioId`          | 0: 2.4 GHz, 1: 5 GHz-1, 2: 5 GHz-2, 3: 6 GHz | Band (both 5 GHz radios as 5)         |
+| `rssi`             | Signal strength in dBm                       | Signal                                |
+| `signalLevel`      | Signal strength in percent                   | Signal                                |
+
+From the device list, `mac`, `name`, `type` (`ap`) and `status` are used. The list also publishes
+SSID, channel, traffic, uptime and switch or gateway attachment; Homora does not read them.
+
+**Coverage.** The screens name each gap: more than 1,000 clients, a page that failed or answered for
+another page number, a list that changed while it was read (including repeated clients and pages that
+do not add up to the announced total), unreadable rows, rows without `active`, an access point list
+that failed, an empty list while client history is off or unknown, and more than 500 unlinked
+readings. A first page that fails keeps the previous reading with its own time and shows one of:
+credential rejected, request refused (HTTP 403 or a non-zero `errorCode`), certificate, rate limit, site or unavailable.
+A reading older than two minutes is marked out of date. A client missing from a reading is not
+reported as moved or disconnected.
+
+**Not verified**, and to be checked on a real Controller:
+
+- whether the **Viewer** role carries the permissions above, on each version. On the virtual 6.4.0.53
+  it listed an empty site's clients and devices. If the list is refused, the screen says so and the
+  summary keeps working;
+- whether the list holds only connected clients, and what it returns with client history off and
+  clients present;
+- the `errorCode` for a missing page permission;
+- 5.13.0 and Pro 1.3.0, which publish no response fields;
+- anything that only the Controller's own online documentation states. The parser tolerates absent
+  fields, and nothing was taken from it.
 
 **Live validation record (2026-12-03)**
 
@@ -724,8 +853,569 @@ from the backend and the private CA is attached to the connection.
 ```
 
 Sources: [Omada Open API access guide](https://support.omadanetworks.com/sg/document/139218/),
+[API documentation by version](https://omada-northbound-docs.tplinkcloud.com/),
 [Open API reference](https://use1-omada-northbound.tplinkcloud.com/doc.html) and the
 [captured 6.2.10 specification](https://github.com/dfla-me/omada-mcp/tree/main/docs/openapi).
+
+### OpenWrt
+
+**Validated with a virtual router, not on hardware.** A read-only source for one OpenWrt router or access
+point over **ubus** through its own web server (`POST /ubus` on HTTPS). Homora needs no SSH, never
+scans the network and changes nothing on the router. It was built from the sources that OpenWrt
+25.12.7 is made of, and on 2026-12-25 it was run against the official 25.12.7 x86/64 image in QEMU
+with simulated radios (`mac80211_hwsim`), two Wi-Fi stations and one wired client, using the read-only
+login below.
+
+**Version matrix**
+
+| OpenWrt                   | State                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 25.12.7                   | Validated with a virtual x86/64 router (2026-12-25). **Not run on hardware.**                                  |
+| Later 25.12 releases      | Expected to work; not checked.                                                                                 |
+| 25.12.0 to 25.12.6        | **Do not use.** Their `/ubus` answers `list` without a login ([GHSA-788h-w5m4-j5xv][ubus-ghsa]).               |
+| 24.10 and older           | Not checked. The advisory does not say that 24.10 received the fix, so treat it as affected until you confirm. |
+| Snapshots from 2026-11-06 | The advisory lists them as fixed; not checked.                                                                 |
+
+[ubus-ghsa]: https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv
+
+**What is read**
+
+Homora can send these calls and no others ([ADR 0076](decisions/0076-ubus-read-transport.md)).
+
+| Call                     | Used for                                                | Needs             | Without consent |
+| ------------------------ | ------------------------------------------------------- | ----------------- | --------------- |
+| `system board`           | Release version                                         | —                 | Yes             |
+| `system info`            | Router uptime, to detect a restart                      | —                 | Yes             |
+| `network.interface dump` | Logical interfaces, up or down, their device and uptime | —                 | Yes             |
+| `network.device status`  | Bytes received and sent per device                      | —                 | Yes             |
+| `iwinfo devices`         | How many wireless interfaces exist                      | `rpcd-mod-iwinfo` | Yes             |
+| `iwinfo info`            | Access point mode, network name and frequency           | `rpcd-mod-iwinfo` | No              |
+| `iwinfo assoclist`       | Wireless stations: MAC address and signal in dBm        | `rpcd-mod-iwinfo` | No              |
+| `luci-rpc getDHCPLeases` | Address leases: MAC address, host name and address      | `rpcd-mod-luci`   | No              |
+| `luci-rpc getBoardJSON`  | Names of the ports the system declares (optional)       | `rpcd-mod-luci`   | Yes             |
+
+- **The summary** names no client. Interface addresses, routes, neighbours, the router's host name
+  and model are in the router's answers and are discarded.
+- **Router ports** ([guide](user-guide/inventory.md#network-devices)) are the names that `board.json` declares under
+  `lan` and `wan`, confirmed by `network.device status`: bridges, VLANs, radios, tunnels, the CPU interface of a DSA
+  switch and cellular uplinks are left out. Link is `up` and `carrier`, and speed is shown only with link. WAN is the
+  port under a default route and LAN the one under the `lan` interface, from `network.interface dump`. Of `board.json`
+  only the port names are kept: its hardware addresses and model are discarded, as are the addresses in the other two
+  answers. On x86 it usually declares only `eth0` and `eth1`, so extra cards are not listed. A `swconfig` switch is
+  reported as such, with no ports. Up to 32 ports.
+- **Counters are totals since the interface or router started**, in bytes, never a speed. Logical
+  interfaces that share a device (often `wan` and `wan6`) show the same counter: do not add them.
+- **Traffic history** is off until a person turns it on in **Network → Traffic**. Homora then reads
+  the counters once a minute and stores what each device moved between two comparable readings.
+  Stations also report their own byte counters, used for the top consumers only with individual
+  consent. See [traffic](user-guide/inventory.md#traffic).
+- **Individual clients** are off by default and collected only with
+  [consent for the connection](user-guide/inventory.md#network-devices). A station associated and
+  authorized is _connected_. **A DHCP lease is not presence**: a lease with no station is kept as
+  "listed, not seen connected". These reads cannot tell which wired devices are connected, so the
+  wired count is unknown, never zero.
+- A call that is refused or missing shows as `—` and is named in the summary. Without
+  `rpcd-mod-luci` the clients have no names or addresses. When nothing can be read, the connection
+  fails; the server log says whether the access list refused the reads or the router does not have
+  them, and with individual collection on, the Network screens say it too.
+- Limits: 16 wireless interfaces, 1,024 stations, 2,000 leases per family, 64 logical interfaces and
+  1 MB per answer. Passing a limit shows as an incomplete reading or an unread section.
+
+**Set up the router**
+
+These steps are done by you, as administrator. Homora only uses the result.
+
+1. Run OpenWrt 25.12.7 or later with `uhttpd-mod-ubus`, `rpcd-mod-iwinfo` and `rpcd-mod-luci`.
+   An image with LuCI normally has them. If the router has no HTTPS listener, `luci-ssl` adds one.
+2. Create the access list `/usr/share/rpcd/acl.d/homora.json`. It grants reads only:
+
+   ```json
+   {
+     "homora": {
+       "description": "Read-only access for Homora",
+       "read": {
+         "ubus": {
+           "system": ["board", "info"],
+           "network.interface": ["dump"],
+           "network.device": ["status"],
+           "iwinfo": ["devices", "info", "assoclist"],
+           "luci-rpc": ["getDHCPLeases", "getBoardJSON"]
+         }
+       }
+     }
+   }
+   ```
+
+   Do not add `file`, `uci`, `rc`, `scan` or any `write` entry. To never share client data, leave
+   `"iwinfo": ["devices"]` and `"luci-rpc": ["getBoardJSON"]`; `info` under `system` stays. Add the file to
+   `/etc/sysupgrade.conf`, or a firmware upgrade removes it.
+
+   **`getBoardJSON` is optional.** It only feeds the router ports list. It returns the whole `/etc/board.json`,
+   which on some devices also holds the factory Wi-Fi password. Homora discards it, but the login you create
+   can read it. Leave `getBoardJSON` out to keep it unreadable; everything else works without it.
+
+3. Create a login that has only that list. `uhttpd -m` prints the password hash. **Never leave the
+   password option empty: rpcd then accepts any password.**
+
+   ```sh
+   uhttpd -m 'a-long-random-password'
+   uci add rpcd login
+   uci set rpcd.@login[-1].username='homora'
+   uci set rpcd.@login[-1].password='<the hash printed above>'
+   uci add_list rpcd.@login[-1].read='homora'
+   uci commit rpcd
+   /etc/init.d/rpcd restart
+   ```
+
+4. Give the router a certificate with the name you will type. The certificate OpenWrt generates by
+   itself is marked as not being an authority, so Homora does not accept it as a CA. Either use one
+   from your own CA or make a self-signed one on your computer (use `IP:192.168.1.1` instead of
+   `DNS:` if you connect by address):
+
+   ```sh
+   openssl req -x509 -newkey rsa:2048 -nodes -days 397 -subj '/CN=router.lan' \
+     -addext 'subjectAltName=DNS:router.lan' -keyout uhttpd.key -out uhttpd.crt
+   ```
+
+   Install them as `/etc/uhttpd.crt` and `/etc/uhttpd.key`, run `/etc/init.d/uhttpd restart` and keep
+   the key private. Keep `/ubus` unreachable from the WAN (the default firewall does).
+
+5. In Homora, add an **OpenWrt** connection with the HTTPS address without a path, the username and
+   the password, attach `uhttpd.crt` (or your CA) under _Advanced_ and allow the private network.
+   The name must resolve from the Homora backend (see `compose.extra-hosts.yml`).
+   With a certificate attached, this connection trusts it alone, not the public authorities: attach
+   your CA's root, and nothing if a public authority issued the router's certificate.
+
+**Upgrading an access list.** `getBoardJSON` is new. An access list written for an earlier version keeps everything
+it had, and the ports card says what is missing. To add it, put `"getBoardJSON"` in the `luci-rpc` list of
+`/usr/share/rpcd/acl.d/homora.json` and run `/etc/init.d/rpcd restart`.
+
+**Removing access.** Delete the login or change its password and run `/etc/init.d/rpcd restart` to
+end its sessions at once. Without the restart Homora stops within five minutes, the longest it keeps
+a session. Deleting or editing the connection in Homora also drops the session and the consent.
+
+If the access list refused every read and you then fix it and restart `rpcd`, Homora can take up to
+five minutes to read again: it remembers a call refused twice for that long.
+
+**What the virtual router showed:** on 2026-12-25, every read above except `getBoardJSON`, added later, with
+the access list and login commands as written; the summary, clients, DHCPv4 and DHCPv6 leases and the screens;
+traffic recording equal to the router's counters; a self-signed certificate made with the command above accepted
+and the router's own one refused; each refused, missing, wrong-password and wrong-CA case reported as such.
+
+On 2026-12-26 `getBoardJSON` and the router ports were read from a virtual x86/64 router with 25.12.7: the access
+list with and without `getBoardJSON`, ports with and without link and disabled, bridge VLANs and a router without
+`rpcd-mod-luci`. Its `board.json` declares only `eth0` and `eth1`; further ports were added to that file by hand,
+and their states came from the router.
+
+**Not verified, to be checked on hardware:** real radios and drivers (including ones that report no
+signal), 5 and 6 GHz, other architectures, the port list on a real box (DSA switches, whether names match the box,
+which drivers report speed, SFP ports) and on a `swconfig` switch, VLAN interfaces outside the port list, mesh and
+multi-link (MLO) interfaces, large routers and the load of one collection per minute.
+
+### MikroTik
+
+**Validated on virtual software, not on hardware.** On 2026-12-26 Homora read an official Cloud Hosted
+Router image, stable 7.25.3, running under QEMU with KVM. No RouterBOARD and no radio were used. The
+long-term 7.24.8 image was downloaded from MikroTik and its published SHA-256 matched; it was not
+booted. The hand-written fixtures remain those written from the RouterOS 7.26 manual, which was ahead
+of stable that day. A sanitized recording of the 7.25.3 answers sits beside them.
+
+A read-only source for one RouterOS router. Homora speaks HTTPS to `www-ssl`, authenticates with HTTP
+Basic, and sends only `GET`. The address is the origin with no path. Every request carries a short
+`.proplist`. Homora never asks for `eap-identity`, `ssid` or `dhcp-hostname`. A private CA uses the
+connection's existing CA field; there is no MikroTik-specific certificate field. The name in the URL
+must appear in the certificate.
+
+**Version matrix.**
+
+| RouterOS                    | State                                                                 |
+| --------------------------- | --------------------------------------------------------------------- |
+| 7.25.3 CHR, stable, virtual | Read on 2026-12-26. QEMU, no hardware. Only the `routeros` package.   |
+| 7.24.8 CHR, long-term       | Official image. Published checksum matched. Not booted.               |
+| 7.26 manual                 | Hand-written fixtures. The manual site was ahead of the stable image. |
+| Other boards and versions   | Not checked.                                                          |
+
+**Least privilege.** Create a dedicated group. Do not use the built-in `read` group: it also includes
+`reboot`, `sensitive`, WinBox and SSH
+([User](https://manual.mikrotik.com/docs/authentication-authorization-accounting/user)).
+`/user/group/add` revokes every policy it does not list
+([REST API](https://manual.mikrotik.com/docs/developer-guides/rest-api)):
+
+```
+/user/group/add name=rest-read policy=read,api,rest-api
+```
+
+Then add a user in `rest-read` with a long random password. `sensitive` is not granted.
+[The REST guide](https://manual.mikrotik.com/docs/developer-guides/rest-api) describes it as the
+policy that reveals passwords and keys, and `export show-sensitive`. None of the fields Homora reads
+are in that set
+([list of sensitive parameters](https://manual.mikrotik.com/docs/getting-started/configuration-management/list-of-menus-with-sensitive-parameters/)).
+If a later RouterOS hid one of those fields behind `sensitive`, Homora would leave it unknown rather
+than ask for the policy.
+
+**What is read**
+
+| Menu                                          | Used for                                                                |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| `/rest/system/resource`                       | Version and uptime.                                                     |
+| `/rest/interface`                             | Whether each interface is up, and `rx-byte` / `tx-byte`.                |
+| `/rest/interface/wifi/registration-table`     | Wi-Fi stations: band, signal, bytes, authorization.                     |
+| `/rest/interface/wireless/registration-table` | Legacy stations, also when `wifi` is empty. One row per MAC.            |
+| `/rest/ip/dhcp-server/lease`                  | Hostname and IPv4 address for a station already listed. Never presence. |
+
+Interface `rx-byte` and `tx-byte` stay the router's received and sent counts. They feed Homora's
+existing interface traffic history, because any integration that implements `prepareNetworkCounters`
+is a traffic source. Fast Path counters are not requested. How long an interface has been up is not
+in this print, so that duration stays unknown.
+
+Interfaces whose type ends in `-in`, and names enclosed in `<...>`, are omitted from the summary
+and traffic history to avoid exposing session identities. This also omits any unrelated interface
+matching those rules; `pppoe-out` remains. Interface names may contain Unicode and spaces (up to
+64 characters, without control characters). A signal outside -127 to 0 dBm is unknown.
+
+Access points are inferred from stations, so when the last client leaves a radio, that radio is
+absent from the list and its departure may not be recorded. The
+[interface reference](https://manual.mikrotik.com/docs/cli-reference/interface/) describes `type`
+as a string but does not enumerate the radio types, including virtual interfaces; Homora does not
+infer them from unconfirmed values.
+
+Wired clients are not observed, so the wired count stays unknown, never zero. An empty registration
+table is zero Wi-Fi clients only when `wireless` is absent or empty too. A missing menu (HTTP 400
+or 404 on both registration tables) is unsupported, not zero clients, and the lease menu is not
+requested. The `routeros` package still answers the `wifi` table with HTTP 200 and `[]` when no
+wifi driver is installed, so Homora reads `wireless` whenever `wifi` answers, including when that
+list is empty. HTTP 400 or 404 from `wireless` leaves the `wifi` list as it is: an empty one is
+zero clients, with no gap. Any other `wireless` result fails the observation instead of reporting
+that zero as complete.
+
+The [Wireless](https://manual.mikrotik.com/docs/wireless/) manual (RouterOS 7.26) says the new and
+the old CAPsMAN can run at the same time on `routeros` + `wireless`, and that the built-in radios
+then use only the legacy driver. New CAPsMAN stations stay on the `wifi` table and local legacy
+stations stay on the `wireless` table, so both can list clients. Homora keeps both. A MAC that
+appears in both is listed once, and the `wifi` row wins.
+
+**Client bytes, from the station's point of view.** The
+[Wi-Fi registration table](https://manual.mikrotik.com/docs/cli-reference/interface/wifi/registration-table/)
+defines `bytes` as bytes transmitted to the client and received from the client. Homora stores the
+access point's `tx` as the client's download and the access point's `rx` as the client's upload.
+`signal` is the strength in dBm that the access point receives, and it is not inverted. The
+[wireless registration table](https://manual.mikrotik.com/docs/cli-reference/interface/wireless/registration-table/)
+uses the same `tx` and `rx` names for "sent and received" bytes; the same mapping is applied, and a
+recording that disagrees is a validation gap. Interface counters are not flipped.
+
+One registration row can name several bands, for example `6ghz-be,2ghz-be,5ghz-be` for Multi-Link
+Operation. Homora keeps the row and leaves the band unknown when more than one band is present, or
+when any token is not recognized. A measured zero stays zero. A missing byte count is omitted, not
+stored as zero. Values Homora cannot read stay unknown.
+
+On the `wifi` menu, `authorized` true or yes is online; false or no is offline. A missing or
+unreadable flag is presence unknown. Membership of that table is not treated as online.
+
+The
+[wireless registration table](https://manual.mikrotik.com/docs/cli-reference/interface/wireless/registration-table/)
+is "the clients connected to an access point and, on a station, the access point it is connected
+to." A row whose `ap` is false is a connected client. A row whose `ap` is true is another access
+point and is skipped. That menu has no `authorized`, and Homora does not ask for one. The same page
+describes `802.1x-port-enabled` as whether data exchange is allowed; Homora does not read it, so a
+station still completing 802.1x is shown connected because it is in the table.
+
+A DHCP lease supplements a station that is already in a registration table. It never creates a
+client and never marks anyone online. Only `bound` leases are used. DHCPv6 is not read.
+
+**CAPsMAN.** Clients of access points managed by Wi-Fi CAPsMAN are listed on the controller by
+`/interface/wifi/registration-table/print`
+([WiFi CAPsMAN](https://manual.mikrotik.com/docs/wireless/wifi/capsman/)), so that controller is in
+scope and Homora does not call a second menu. CAPsMAN for the `wireless` package is a different
+system under `/caps-man`
+([CAPsMAN for the wireless package](https://manual.mikrotik.com/docs/wireless/abgn/capsman/)).
+Homora does not read it. An empty local `wireless` table is zero local clients, not "no CAPsMAN
+clients."
+
+**Failures.** The transport drops error bodies, so Homora uses only the status
+([troubleshooting table](https://manual.mikrotik.com/docs/developer-guides/rest-api)):
+
+| Result                                                             | Meaning                                                                                                                                                                       |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP 401                                                           | Rejected login. The manual groups a wrong password, a group without `rest-api`, and a user `address` that excludes Homora. They cannot be split.                              |
+| HTTP 500                                                           | Refused. The group lacks `api` (`not allowed`) or `read` (`not enough permissions`). The body is dropped, so the two stay one refusal.                                        |
+| HTTP 403                                                           | REST is not being served. Unavailable, not a bad password.                                                                                                                    |
+| HTTP 400 or 404 on both registration menus                         | Neither menu is present. Unsupported. The manual's 404 example is a missing record id; these reads do not use one, and the body is dropped, so 400 and 404 are treated alike. |
+| Unknown CA, or a certificate name that is not the one connected to | Certificate failure, separately.                                                                                                                                              |
+| No answer in time, or a body over 2 MB                             | The observation fails closed. Both are unavailable, and Homora still tells a timeout from an oversized body.                                                                  |
+| Router text                                                        | Never shown.                                                                                                                                                                  |
+
+**What the virtual CHR showed (7.25.3, 2026-12-26).** The group command above was used unchanged.
+The user had `read`, `api` and `rest-api`, and not the other policies. A private CA signed the
+`www-ssl` certificate, and `www-ssl` was set to `tls-version=only-1.2`. Homora connected with that
+CA attached. TLS 1.2 was negotiated and the CA verified the certificate. The router refused TLS 1.3.
+The lab host could not offer TLS 1.0 or 1.1, so those were not tried. A wrong password was HTTP 401.
+A group without `rest-api` was HTTP 401. A group without `read`, and a group without `api`, were
+each HTTP 500. A CA that did not sign the certificate, and a name that was not on it, failed as
+certificate errors. Writes with the read user were refused: an address change, the identity and a
+reboot each returned HTTP 500, and the configuration did not change. `GET /rest/system/resource` and
+`GET /rest/interface` returned strings for numbers, booleans and uptime (`4m25s`, `16m`, `16s`).
+`.proplist` with a field the menu does not have returned HTTP 200 and omitted that field. Interface
+byte counters matched the console at the same moment. After `/system/reboot`, the next traffic
+sample was skipped as a restart and the stored bytes did not jump. After an interface was removed
+and added again under the same name, the new `.id` was skipped as a different device and its bytes
+were not added to the old series. With only the `routeros` package,
+`GET /rest/interface/wifi/registration-table` returned HTTP 200 and `[]`. Asked on its own,
+`GET /rest/interface/wireless/registration-table` returned HTTP 400. Homora now reads `wireless`
+in that case too; a 400 leaves the empty `wifi` list as zero clients, with no gap. Neither the
+`wifi` nor the `wireless` package was installed. No radio client was present, so `bytes`, `band`
+and `authorized` were not seen. A synthetic DHCP client on an isolated network was `bound`. Its address and name did not
+appear as a client. Wired clients stayed unknown. Homora's own screens were used: the connection
+test, the router summary, individual collection after consent, Wi-Fi, devices and traffic recording.
+Homora refuses `127.0.0.0/8` even when private networks are allowed, so the lab address was not a
+loopback address.
+
+**Not confirmed, so left unknown or out of scope.** How REST encodes a composite `bytes` value
+(named forms `tx:N,rx:N` and an object with exactly `tx` and `rx` are accepted; a bare pair is
+unknown). Whether `band` arrives as anything other than the documented comma-separated print (an
+array of strings is also accepted). The JSON name of `authorized` (requested as `authorized`).
+HTTP 400 on a registration menu cannot be split from `Session closed`. On this CHR `wireless`
+answered 400, so the empty `wifi` list stayed zero; a router whose `wireless` table has stations
+was not seen. Wireless-package CAPsMAN. DHCPv6. A
+numeric uptime with no unit. TLS 1.0 and 1.1. Real radios, other boards, and RouterOS other than
+7.25.3.
+
+### UniFi Network
+
+**Validated on virtual software, not on hardware.** A read-only source for one site on a local UniFi
+console, over the official Network integration API. The specification used is OpenAPI 3.1.0, title
+"UniFi Network API", version **11.1.65**, fetched on 2026-12-26 from
+<https://developer.ui.com/network/v11.1.65/openapi.json>. That version is the specification, not a
+Network build Homora has read. Homora calls only the local server
+`https://{console}/proxy/network/integration`. It does not call the cloud connector.
+
+**What is read.** Every call is GET, and only these:
+
+| Call                                     | Used for                                                                           | Without consent |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
+| `GET /v1/info`                           | Application version                                                                | Yes             |
+| `GET /v1/sites`                          | Check the site id you typed                                                        | Yes             |
+| `GET /v1/sites/{siteId}/devices`         | Device state and which devices are access points, switches or gateways             | Yes             |
+| `GET /v1/sites/{siteId}/clients?limit=0` | How many clients are connected, and nothing about who they are                     | Yes             |
+| `GET /v1/sites/{siteId}/clients`         | Connected clients and, for a wireless client, the access point in `uplinkDeviceId` | No              |
+
+Paths above are under `/proxy/network/integration`. Names, MAC addresses and IP addresses from the
+summary calls are discarded. With individual collection, off by default, a wireless client's access
+point is that uplink when the device list says the uplink is an access point. A wired uplink is not
+an access point. **VPN and Teleport clients are not called wired or Wi-Fi**: the schema gives them
+no MAC address and no uplink, and a MAC or uplink that still appears is ignored. Listed clients are
+connected. A DHCP lease is not read, and is not presence.
+
+**Not on the official summary.** These four operations do not include signal, band, bytes per
+client or interface counters. The widget says so. Homora does not derive band from an access-point
+radio or bytes from an uplink rate. `GET .../devices/{id}/statistics/latest` is in the same OpenAPI
+and is not called: it has CPU, memory, uplink rates and radios, not a client's signal and not
+interface octet counters. The only `rxBytes` and `txBytes` in that OpenAPI belong to hotspot guest
+authorization, which is not called.
+
+**Optional undocumented reads.** With **Undocumented readings** on, off unless the stored value is
+exactly true, Homora also sends two classic GETs that Ubiquiti does not document, with the same API
+key: `GET /proxy/network/api/s/{site}/stat/sta` and `GET /proxy/network/api/s/{site}/stat/device`.
+`{site}` is that site's `internalReference` from the official site list, not the site UUID.
+`stat/sta` also needs individual consent. It is not part of the cached summary. Stations are joined
+to the official client list by MAC and may add band and signal. Band is only the radio tokens `ng`
+(2.4), `na` (5) and `6e` (6). Signal is the integer `signal` field when it is from -120 to 0.
+Client `tx_bytes` and `rx_bytes` stay unknown: the cited samples do not say whether they count the
+client's bytes or the access point's. `stat/device` adds each of `wan1`..`wan6` that has both
+`rx_bytes` and `tx_bytes`, stored under the official device UUID. A port table and an uplink are
+not added to those WAN counters. With the field off, neither path is requested, and interface
+counters say they are not supported until the field is turned on. That status is not a failed
+attempt and not a zero sample. A refusal, a redirect, an HTML page or an unexpected shape leaves
+only that part unavailable. It does not mark the key as rejected and does not pause the official
+connection. An update can remove these paths. The key may still be allowed to change settings;
+Homora only sends GET.
+
+**Pages.** `offset` starts at 0 and `limit` is at most 200. One read walks at most five pages, 1,000
+rows. A device list longer than that is incomplete, and no partial total is shown. A client list
+longer than that keeps the pages already read and says it was cut. A total that changes while the
+pages are read is a declared gap. The site list is walked until the configured id appears or the
+list ends. Past the page cap, the site is not reported missing: the unread part might hold it. A
+duplicate site id fails the read.
+
+**The key may be allowed to write.** The published Getting Started for Network 11.1.65 and for
+10.4.57 (both read on 2026-12-26) say to sign in at unifi.ui.com, open **Settings → API Keys**,
+choose **Create New API Key**, and copy the key once. Neither page says the key is read-only.
+[Site Manager v1.0.0](https://developer.ui.com/site-manager/v1.0.0/gettingstarted) does document
+**Read Only** and **Read & Write**, for `https://api.ui.com` only. That choice is not in the Network
+steps, and a Site Manager Read Only key is not a limit on this local API. The local OpenAPI
+publishes writes, including `POST` on devices, and declares no read-only scheme. **Homora only sends
+GET** to the calls in the table. Create the key as the Getting Started describes, then paste it
+here. Prefer a key you can revoke. Do not paste a Site Manager key and expect it to be read-only on
+the console.
+
+On virtual UniFi OS Server 6.0.24, with no internet and no Ubiquiti account, a local owner created
+the key in the console. A permission list on that create request was ignored: the key copied the
+owner's full permissions. The owner could not create a key for another user. A local read-only
+administrator, with network management set to read-only and without permission to view or edit API
+keys, could neither list nor create a key and was not given one. That account's console session is
+not accepted by the official integration API. Writes from that session were refused
+(`api.err.NoPermission`). A write with the owner's key was authenticated and then refused because
+the body was incomplete (`api.err.ApGroupMissing`, `api.err.NoEdit`). No setting was changed.
+
+**Connection.** HTTPS only, origin only, no path. Type the site UUID; Homora checks it against the
+site list and there is no picker. For a private certificate, attach its CA. A self-signed server
+certificate can be attached itself, including one that is not marked `CA:TRUE`. UniFi OS Server
+6.0.24 signs its own certificate that way, and Node trusts it when it is the configured anchor. A
+certificate that is neither a CA nor self-signed is still refused. Allow the private network when
+the address is private. The name in the address must be one the certificate lists. On this UniFi OS
+Server the calls need the `/proxy/network` prefix. The same path without it returns the console's
+web page, not the API. A standalone Network Application (the `.deb`) was not tested and may omit
+that prefix. Homora still sends it.
+
+**Fixtures.** `info`, `sites`, `devices` and the client count are the documented page shape with
+synthetic identifiers (RFC 7042 documentation MAC addresses and TEST-NET-1). The consented client
+list is hand-written from the same schema, plus `rssi`, `signal`, `tx_bytes` and `rx_bytes` on one
+row, which the official parser must ignore. `stat/sta` and `stat/device` are hand-written from the
+third-party notes cited in [ADR 0084](decisions/0084-unifi-internal-read.md). The empty classic
+envelope from the virtual console matches that hand-written shape. The fixture
+`applicationVersion` of `11.1.65` is the OpenAPI version, not the Network build that was read. No
+station, signal, band or counter was present, so those rows were not replaced with a recording.
+Identifiers from the console were not saved.
+
+**Virtual software, no hardware (2026-12-26).** UniFi OS Server 6.0.24 (ucore 6.0.132) with Network
+10.6.109 ran in QEMU, with no adopted device and no Ubiquiti account. Homora saved the connection,
+tested it and read the official summary: application version `10.6.109`, the one configured site,
+and zero devices and clients. With undocumented readings off, the Network access log showed only
+the official `/integration/v1` paths. The log records those paths after the OS proxy strips
+`/proxy/network`; Homora still sends the prefix. With the switch on, `stat/device` appeared only
+after traffic recording was turned on, and `stat/sta` only after individual consent. Both returned
+HTTP 200 `{"meta":{"rc":"ok"},"data":[]}`. An empty `stat/device` list is a successful counter read
+with no interfaces: nothing is stored as zero, and the traffic page does not call it a failed
+attempt. A list that contains devices but no WAN counters stays unavailable. A wrong CA failed the
+test. After the console service restarted, the next successful read returned the same empty
+summary. A missing or wrong key, after
+setup, is HTTP 401 `{"error":{"code":401,"message":"Unauthorized"}}` on both the official and the
+classic paths. A device or client path for a site id that does not exist is HTTP 404
+`api.resource-not-found`. A classic site name that does not exist is HTTP 401
+`api.err.NoSiteContext`, and that refusal does not fail the official summary.
+
+**Not verified.** No hardware. No adopted device, so no client, signal, band, byte counter, VPN or
+Teleport row was seen. No other UniFi OS or Network version. The standalone Network Application
+was not installed. A key that is actually read-only was not available on this console.
+[ADR 0084](decisions/0084-unifi-internal-read.md) is accepted.
+
+### OPNsense
+
+**Validated with virtual software, not on hardware.** A read-only source for one OPNsense firewall
+over HTTPS. On 2026-12-26 Homora was run against the official OPNsense 26.7 nano image in QEMU. The
+firewall reported `OPNsense 26.7-amd64`, core 26.7, core hash `821598263`, FreeBSD 15.1-RELEASE-p1
+and Kea 3.0.3. No hardware was used. The field names were first read from the OPNsense core tag
+**26.7.11** and from FreeBSD 14.3.0 `netstat`; that image used the same names. Homora sends the API
+key as the user name of HTTP Basic and the secret as the password. It never scans the network and
+it never writes. A private CA is accepted on the connection, the same way as other integrations.
+
+**What is read**
+
+| Read               | Method and path                                           | When                                                                                                                        |
+| ------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Product version    | `GET /api/diagnostics/system/system_information`          | Summary. The hostname in `name` is dropped.                                                                                 |
+| Uptime             | `GET /api/diagnostics/system/system_time`                 | Summary and interface counters. Only the English `formatUptime` string is parsed. A translated string is unknown, not zero. |
+| State table size   | `GET /api/diagnostics/firewall/pf_states`                 | Summary. `result: failed` is unknown, not zero. `pf_statistics` is not called.                                              |
+| Interface counters | `GET /api/diagnostics/interface/get_interface_statistics` | Summary and counters.                                                                                                       |
+| ARP neighbors      | `GET /api/diagnostics/interface/get_arp`                  | Individual collection only. No `resolve`.                                                                                   |
+| NDP neighbors      | `GET /api/diagnostics/interface/get_ndp`                  | Individual collection only.                                                                                                 |
+| Kea DHCPv4 leases  | `GET /api/kea/leases4/search`                             | Only with consent and **Read DHCP leases** on.                                                                              |
+| Kea DHCPv6 leases  | `GET /api/kea/leases6/search`                             | Only with consent and **Read DHCP leases** on.                                                                              |
+
+`get_interface_statistics` comes from `netstat -i -n -W -b -d --libxo json`. One interface is several
+keys (`[description] (device) / address`). The address in the key is not copied. The link row is the
+one whose `network` is `<Link#N>`, with or without a MAC, and it matches `netstat -ibn`. A tunnel
+such as PPPoE (`pppoe0`) or WireGuard (`wg0`) repeats the device name in that key instead of a MAC.
+On FreeBSD 15.1 the address rows are smaller per-address counters, not a second copy of the device
+total, so they must not be added. Devices named `lo*`, `enc*`, `pflog*` and `pfsync*` are skipped.
+A VLAN is kept, and so is a link that has no MAC. On the virtual firewall the VLAN link row matched
+the console (0 received, 42 sent). The physical interfaces were not compared with the console in the
+same second. That firewall had no PPPoE or WireGuard interface. A missing byte count leaves that
+interface unknown; a measured zero stays zero. There is no per-client byte count, no Wi-Fi, no band
+and no signal. The summary and the traffic history list each device on its own and do not add one
+interface to another.
+
+A neighbor is not presence. Clients are stored the way an OpenWrt lease with no station is stored:
+not online, and the wired and wireless counts stay unknown rather than zero. An expired ARP row is
+skipped; when ARP expires while NDP is still active, the observed address changes from IPv4 to IPv6
+and starts a new sighting interval. The firewall's own interface MACs (from `get_interface_statistics`)
+are excluded from neighbors when that read succeeds, while static ARP entries for other devices are
+kept. The vendor name is not kept.
+
+**Privileges on 26.7.11.** **All pages** (`page-all`, pattern `*`, in
+`src/opnsense/mvc/app/models/OPNsense/Core/ACL/ACL.xml`) is not required for any read below.
+
+| Part                    | Privilege                           | ACL id                                 | Homora calls                 | The privilege also allows                                                 |
+| ----------------------- | ----------------------------------- | -------------------------------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| Version, uptime, states | Lobby: Dashboard                    | `page-system-login-logout`             | The three summary GETs above | The dashboard, disk, resources, temperature, mbuf, swap and CPU usage     |
+| Interface counters      | Diagnostics: Netstat                | `page-diagnostics-netstat`             | `get_interface_statistics`   | Protocol, socket, BPF, memory and netisr statistics, and the netstat page |
+| ARP                     | Diagnostics: ARP Table              | `page-diagnostics-arptable`            | `get_arp`                    | `search_arp` and the ARP page                                             |
+| NDP                     | Diagnostics: NDP Table              | `page-diagnostics-ndptable`            | `get_ndp`                    | `search_ndp` and the NDP page                                             |
+| Optional leases         | Services: DHCP: Kea(v4) and Kea(v6) | `page-dhcp-kea-v4`, `page-dhcp-kea-v6` | The two lease searches       | Changing Kea, `POST .../delLease`, and controlling the service            |
+
+The first four privileges are in
+`src/opnsense/mvc/app/models/OPNsense/Diagnostics/ACL/ACL.xml`, except Lobby: Dashboard, which is in
+the core ACL file above. The Kea privileges are in
+`src/opnsense/mvc/app/models/OPNsense/Kea/ACL/ACL.xml` (core, not the plugins repository). There is
+no read-only lease privilege in this tag. See
+[ADR 0085](decisions/0085-opnsense-dhcp-lease-privilege.md).
+
+Confirmed on that virtual firewall with a user that did not have **All pages**. Each privilege covers
+only its own read: HTTP 200 with it, and HTTP 403 without it. Lobby is not required for the other
+reads. The 403 body is `{"status":403,"message":"Forbidden"}`. Either Kea privilege can start and
+stop both the DHCPv4 and the DHCPv6 servers. The v4 privilege cannot read or change v6, and the
+reverse. With both Kea privileges, that user was allowed to delete a lease and to stop and start the
+Kea service. Deleting a lease that was not there returned an error from Kea, not 403. Adding a
+firewall rule stayed 403. Without the Kea privileges, delete, service status, service stop and
+adding a rule were all 403. The warning on the form matches this.
+
+**Read DHCP leases** is off by default. While it is on, the form shows this warning: the OPNsense
+privileges Services: DHCP: Kea(v4) and Kea(v6) can also change DHCP, delete leases and control the
+service. Homora only reads leases, and only while this is on. With the field off, no Kea request is
+sent. On the virtual firewall the access log had no `/api/kea/` line while the field was off, and
+both searches returned 200 while it was on and individual collection was consented. Without the Kea
+privileges those searches returned 403 and Homora recorded the gap `leases-unavailable`; the summary
+still succeeded. While Kea is stopped, both searches return HTTP 200 with empty rows, so that gap is
+not recorded and the lease address is simply absent. A refusal, a missing plugin, or a failed lease
+read does not drop the summary, the counters, or neighbors that were read. Only `state === 0` is
+kept, and it is still not presence. A Kea v6 host name on this image had a trailing dot. Homora keeps
+that text. When the same client also has a v4 lease, the stored host name is the v4 one.
+
+Create a user under **System: Access: Users**, give it an API key, and assign only the privileges
+for the parts you want. Attach the CA that signed the web certificate, and allow the private network
+when the firewall is on your LAN. The default OPNsense web certificate is self-signed: attach that
+certificate itself. The name you type must be on the certificate. A wrong CA, or a
+name that is not on the certificate, fails the connection test as a certificate error. A wrong API
+key fails it as rejected, and the firewall answers 401. Homora refuses an address in `127.0.0.0/8`
+even when private networks are allowed.
+
+**Not confirmed:** any hardware, a running firewall on tag 26.7.11 or on 27.1, uptime strings in a
+language other than the English `day` / `days` plus clock, and a same-second console comparison of
+the physical interface totals. After a reboot of this image, dnsmasq bound UDP 67 and 547 while the
+Kea processes were already running, so Kea was not the listener until dnsmasq was stopped.
+
+```text
+Integration: OPNsense    Service version: 26.7 (virtual nano image)    Date: 2026-12-26
+Validated by: virtual run    Homora commit: a2c3046b
+- [x] Connection saved with an API key that has the privileges above and not All pages
+- [x] Summary shows version, uptime, states and one row per interface link
+- [x] Address keys in interface statistics do not appear and are not added
+- [x] Neighbors are listed and are not shown as present
+- [x] With Read DHCP leases off, no request reaches Kea
+- [x] With it on, and only with individual collection, v4 and v6 leases are read
+- [x] A refused Kea read leaves the rest of the connection working
+- [x] Wrong key is recorded as rejected
+- [x] A private CA is accepted and a wrong CA is refused
+- [x] A restart inside 150 seconds is recorded as restarted; a slower return is a gap
+- [ ] No key, secret, MAC, address or client name in the UI log, MCP or the summary
+Notes / deviations: virtual software only, no hardware. Core hash 821598263. A stopped Kea
+search is HTTP 200 with no rows, not the leases-unavailable gap. The v6 host name kept its
+trailing dot. Counters on em0 and em1 were not paired with the console in the same second.
+The connection screen and the Network overview show the version, uptime, states and the
+three interfaces, and no key or secret. MCP was not exercised. Consented sightings still
+store a neighbor MAC and, when leases are read, its address and host name. A link row is
+`network` `<Link#N>`, with or without a MAC. PPPoE and WireGuard were not on this firewall.
+The screen and the traffic history do not add one device to another.
+```
 
 ## Home page widgets
 

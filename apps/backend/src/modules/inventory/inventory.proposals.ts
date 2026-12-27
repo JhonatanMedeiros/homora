@@ -4,12 +4,12 @@
  * or infrastructure operation.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assetInputSchema, inventoryUid, requiredName, shortText } from '@homora/contracts';
 import { inventoryAssets, inventoryCategories, monitors, syncDatabase } from '@homora/db';
 import { defineProposalHandler } from '../../core/proposals-engine.js';
-import { agentScopes, monitorScope } from './agent-access.js';
+import { agentScopes, agentVisible, monitorScope } from './agent-access.js';
 import { insertAsset, reviseAsset } from './assets/index.js';
 import { InventoryError } from './errors.js';
 import { linkMonitor } from './monitor-links.js';
@@ -62,6 +62,13 @@ function requireAuthorization(db: DatabaseSync, authorId: string, change: Invent
 
 function apply(db: DatabaseSync, change: InventoryChange) {
   if (change.op === 'create') return insertAsset(db, assetInputSchema.parse(change.record)).id;
+  // A record agents cannot read is answered like one that does not exist.
+  const hidden = !syncDatabase(db)
+    .select({ id: inventoryAssets.id })
+    .from(inventoryAssets)
+    .where(and(eq(inventoryAssets.uid, change.assetUid), agentVisible(db)))
+    .get();
+  if (hidden) throw new InventoryError('inventory-not-found');
   if (change.op === 'update') return reviseAsset(db, change.assetUid, change.record);
   if (!monitorScope(db, change.monitorId)) throw new InventoryError('inventory-not-found');
   return linkMonitor(db, change.assetUid, change);

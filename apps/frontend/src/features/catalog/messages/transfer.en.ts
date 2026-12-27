@@ -326,7 +326,7 @@ export const en = {
     'A linked runbook is neither here nor in the file.',
   'transfer.inventory.include': 'Include the physical inventory',
   'transfer.inventory.includeHint':
-    'Adds records, histories, places, racks, addresses, energy figures and diagrams. It contains serial numbers, asset tags, suppliers, prices, notes, locations and network addresses: share the file with care.',
+    'Adds records, histories, places, racks, addresses, energy figures, diagrams and the floor plan of the house. It contains the layout of your home, serial numbers, asset tags, suppliers, prices, notes, locations and network addresses: share the file with care.',
   'transfer.inventory.size': 'Records: {assets}. Diagrams: {diagrams}.',
   'transfer.inventory.tooLarge':
     'The inventory is too large for a portable file (records: {assets}, diagrams: {diagrams}). Use a database backup instead.',
@@ -344,8 +344,18 @@ export const en = {
     'Reconnect the source of “{name}” after connecting the integration.',
   'transfer.inventory.notice.possible-duplicate':
     '“{name}” has a serial number that is already recorded.',
+  'transfer.inventory.notice.network-profile-skipped':
+    '“{name}” already exists, so the network data in the file is not applied to it. Add it by hand, or import a copy.',
+  'transfer.inventory.notice.house-point-skipped':
+    '“{name}” was added without the access point “{item}”: that record is on another floor already, is not equipment or could not be added.',
+  'transfer.inventory.notice.house-point-unknown':
+    '“{name}” was added without an access point whose record is not in the file.',
+  'transfer.inventory.notice.house-floor-limit':
+    '“{name}” was not added: the house plan cannot hold more than {floors} floors.',
   'transfer.inventoryDone': 'Inventory entries added: {count}',
   'transfer.issue.inventory-invalid': 'The inventory section is not valid and was left out.',
+  'transfer.issue.inventory-house-invalid':
+    'The floor plan of the house breaks a rule or limit of the plan, such as overlapping rooms or too many floors, and was left out. The rest of the inventory is not affected.',
   'transfer.stepper.label': 'Import steps',
   'transfer.stepper.select': '1. Select file',
   'transfer.stepper.review': '2. Review changes',

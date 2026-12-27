@@ -1,0 +1,34 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/LayerTM/unifi-ucg-fiber-ha/blob/main/docs/API.md",
+    "note": "Classic envelope for GET /stat/device, from the LayerTM note read 2026-12-26: a gateway (type ugw) with wan1 and wan2 rx_bytes and tx_bytes, plus rx_bytes-r, port_table and uplink. Those last three count the same traffic and must not be added. wan3 lacks tx_bytes and must be skipped. The access point has only a port table and contributes nothing. uptime is the gateway's whole-number uptime. Identifiers are synthetic. Not a recording."
+  },
+  "body": {
+    "meta": { "rc": "ok" },
+    "data": [
+      {
+        "mac": "00:00:5e:00:53:12",
+        "type": "ugw",
+        "uptime": 3600,
+        "wan1": {
+          "ifname": "eth4",
+          "up": true,
+          "is_uplink": true,
+          "rx_bytes": 1000,
+          "tx_bytes": 2000,
+          "rx_bytes-r": 8
+        },
+        "wan2": { "rx_bytes": 0, "tx_bytes": 40 },
+        "wan3": { "rx_bytes": 10 },
+        "port_table": [{ "name": "eth4", "rx_bytes": 9000, "tx_bytes": 8000 }],
+        "uplink": { "rx_bytes": 1000, "tx_bytes": 2000 }
+      },
+      {
+        "mac": "00:00:5e:00:53:10",
+        "type": "uap",
+        "port_table": [{ "rx_bytes": 5, "tx_bytes": 6 }]
+      }
+    ]
+  }
+}

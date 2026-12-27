@@ -18,6 +18,8 @@ function Impact({ impact }: { impact: DeletionImpact }) {
       t('inventory.retire.releases', { addresses: impact.addresses.join(', ') }),
     impact.diagrams.length > 0 &&
       t('inventory.deletion.diagrams', { names: impact.diagrams.join(', ') }),
+    impact.floor !== null && t('inventory.deletion.floor', { name: impact.floor }),
+    impact.topologyLinks > 0 && t('inventory.deletion.topology', { count: impact.topologyLinks }),
     t('inventory.deletion.labels'),
   ].filter((line): line is string => Boolean(line));
   return (

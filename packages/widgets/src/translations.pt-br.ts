@@ -1,3 +1,5 @@
+import { ptBR as widgetNetworkClientsPt } from './widgets/network-clients/messages.pt-br.js';
+import { ptBR as widgetNetworkConnectivityPt } from './widgets/network-connectivity/messages.pt-br.js';
 import { ptBR as widgetBeszelSummaryPt } from './widgets/beszel-summary/messages.pt-br.js';
 import type { widgetEnglish } from './translations.en.js';
 import { ptBR as widgetDockerContainersPt } from './widgets/docker-containers/messages.pt-br.js';
@@ -48,4 +50,6 @@ export const widgetPortuguese: Record<keyof typeof widgetEnglish, string> = {
   ...widgetHealthchecksJobsPt,
   ...widgetDockerContainersPt,
   ...widgetBeszelSummaryPt,
+  ...widgetNetworkConnectivityPt,
+  ...widgetNetworkClientsPt,
 };

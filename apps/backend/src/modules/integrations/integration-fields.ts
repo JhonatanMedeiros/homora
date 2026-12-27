@@ -3,6 +3,7 @@ import { integrationDefinitions, type IntegrationDefinition } from '@homora/inte
 export {
   integrationTypeSchema,
   integrationTypes,
+  publicBooleanShape,
   publicFieldKeys,
   publicFieldShape,
 } from '@homora/contracts';

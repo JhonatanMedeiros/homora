@@ -11,6 +11,14 @@ import { beszelDefinition as definition4 } from '../integrations/beszel/definiti
 import { createBeszelPresentation as factory4 } from '../integrations/beszel/frontend.js';
 import { frigateDefinition as definition5 } from '../integrations/frigate/definition.js';
 import { createFrigatePresentation as factory5 } from '../integrations/frigate/frontend.js';
+import { openWrtDefinition as definition6 } from '../integrations/openwrt/definition.js';
+import { createOpenWrtPresentation as factory6 } from '../integrations/openwrt/frontend.js';
+import { mikroTikDefinition as definition7 } from '../integrations/mikrotik/definition.js';
+import { createMikroTikPresentation as factory7 } from '../integrations/mikrotik/frontend.js';
+import { opnsenseDefinition as definition8 } from '../integrations/opnsense/definition.js';
+import { createOpnSensePresentation as factory8 } from '../integrations/opnsense/frontend.js';
+import { unifiDefinition as definition9 } from '../integrations/unifi/definition.js';
+import { createUnifiPresentation as factory9 } from '../integrations/unifi/frontend.js';
 export const frontendFactories = [
   { type: 'coolify', definition: definition0, create: factory0 },
   { type: 'proxmox', definition: definition1, create: factory1 },
@@ -18,4 +26,8 @@ export const frontendFactories = [
   { type: 'omada', definition: definition3, create: factory3 },
   { type: 'beszel', definition: definition4, create: factory4 },
   { type: 'frigate', definition: definition5, create: factory5 },
+  { type: 'openwrt', definition: definition6, create: factory6 },
+  { type: 'mikrotik', definition: definition7, create: factory7 },
+  { type: 'opnsense', definition: definition8, create: factory8 },
+  { type: 'unifi', definition: definition9, create: factory9 },
 ];

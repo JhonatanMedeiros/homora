@@ -41,5 +41,6 @@ export const widgetSources = {
     serviceTargets: monitoringRoute('serviceTargets'),
     certificates: monitoringRoute('certificates'),
     maintenance: monitoringRoute('maintenance'),
+    connectivity: monitoringRoute('connectivity'),
   } satisfies Record<MonitoringKind, unknown>,
 };

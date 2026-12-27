@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { translator } from '../../i18n/messages.ts';
 import { service, status } from '../services/test-status.ts';
-import { readPlaced, selectionText, type PlacedWidget } from './placed.ts';
+import { isConfigurable, readPlaced, selectionText, type PlacedWidget } from './placed.ts';
 
 const t = translator('en-US');
 const server = status([service(1)], { groups: [{ id: 7, name: 'Media' }] });
@@ -43,4 +43,10 @@ test('lists the widgets the app knows, in the order they were placed', () => {
     placed.map((widget) => widget.id),
     [2, 5],
   );
+});
+
+test('offers no choice on the network widget', () => {
+  assert.equal(text(null, 'network'), 'Connectivity references');
+  assert.equal(isConfigurable('network'), false);
+  assert.equal(isConfigurable('services'), true);
 });

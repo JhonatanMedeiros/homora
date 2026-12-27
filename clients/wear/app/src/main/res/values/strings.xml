@@ -94,4 +94,22 @@
     <string name="hide_names">Hide names on the watch face</string>
     <string name="show_names">Show names on the watch face</string>
     <string name="names_hidden_by_phone">Names are hidden by discreet mode on the phone.</string>
+    <string name="network">Network</string>
+    <string name="network_tile_label">Homora network</string>
+    <string name="network_external">External</string>
+    <string name="network_local">Local</string>
+    <string name="network_ok">answering</string>
+    <string name="network_attention">attention</string>
+    <string name="network_down">not answering</string>
+    <string name="network_old_check">old check</string>
+    <string name="network_old_data">old data</string>
+    <string name="network_answering">%1$d of %2$d answering</string>
+    <string name="network_checked">checked %1$s</string>
+    <string name="network_never">not checked yet</string>
+    <string name="network_down_since">not answering since %1$s</string>
+    <string name="network_hint">One failing reference does not prove your provider is down.</string>
+    <string name="network_unset">No connectivity reference marked on the server.</string>
+    <string name="network_unset_short">No reference\nmarked</string>
+    <string name="network_unsupported">Update Homora on the server to see the network.</string>
+    <string name="network_unsupported_short">Update the\nserver</string>
 </resources>

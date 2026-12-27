@@ -67,6 +67,9 @@ type SourceRule = {
 
 const rules: Record<MonitoringSourceKind, SourceRule> = {
   serviceTargets: {},
+  connectivity: {
+    accepts: ({ groups, pages, minimumMinutes }) => !groups && !pages && !minimumMinutes,
+  },
   summary: { accepts: byIds },
   problems: { accepts: byIds },
   incidents: { named: true },
@@ -158,4 +161,5 @@ export function registerWidgetMonitoringRoutes(
   registerRoute(app, routes.serviceTargets, answer('serviceTargets', schemas.serviceTargets));
   registerRoute(app, routes.certificates, answer('certificates', schemas.certificates));
   registerRoute(app, routes.maintenance, answer('maintenance', schemas.maintenance));
+  registerRoute(app, routes.connectivity, answer('connectivity', schemas.connectivity));
 }

@@ -1,0 +1,55 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/openwrt/netifd/blob/cbb83a1857407a28a63dc09412a1f209195914ef/ubus.c",
+    "note": "ubus call network.interface dump. Synthetic: field names and types follow that source, the revision OpenWrt 25.12.7 builds; every name, address and number is invented. Not a recording of a router."
+  },
+  "body": {
+    "interface": [
+      {
+        "interface": "loopback",
+        "up": true,
+        "pending": false,
+        "available": true,
+        "uptime": 93000,
+        "l3_device": "lo",
+        "proto": "static",
+        "device": "lo"
+      },
+      {
+        "interface": "lan",
+        "up": true,
+        "pending": false,
+        "available": true,
+        "uptime": 93000,
+        "l3_device": "br-lan",
+        "proto": "static",
+        "device": "br-lan",
+        "ipv4-address": [
+          {
+            "address": "192.0.2.1",
+            "mask": 24
+          }
+        ]
+      },
+      {
+        "interface": "wan",
+        "up": true,
+        "pending": false,
+        "available": true,
+        "uptime": 86000,
+        "l3_device": "eth1",
+        "proto": "dhcp",
+        "device": "eth1"
+      },
+      {
+        "interface": "wan6",
+        "up": false,
+        "pending": false,
+        "available": true,
+        "proto": "dhcpv6",
+        "device": "eth1"
+      }
+    ]
+  }
+}

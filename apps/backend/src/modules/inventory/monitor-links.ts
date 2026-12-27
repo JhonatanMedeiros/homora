@@ -75,6 +75,7 @@ export function setAssetMonitors(
   db: DatabaseSync,
   uid: string,
   input: { version: number; links: readonly { monitorId: number; primary: boolean }[] },
+  now = Date.now(),
 ) {
   atomically(db, () => {
     const store = syncDatabase(db);
@@ -86,18 +87,34 @@ export function setAssetMonitors(
       input.links.filter((link) => link.primary).length > 1
     )
       throw new InventoryError('inventory-invalid');
+    // What stays keeps its dates: saving the list again does not record a link again.
+    const held = new Map(
+      store
+        .select()
+        .from(links)
+        .where(eq(links.assetId, asset.id))
+        .all()
+        .map((row) => [row.monitorId, row]),
+    );
     store.delete(links).where(eq(links.assetId, asset.id)).run();
     for (const link of input.links) {
       const found = store.select().from(monitors).where(eq(monitors.id, link.monitorId)).get();
       if (!found) throw new InventoryError('service-not-found');
+      const kept = held.get(link.monitorId);
       store
         .insert(links)
-        .values({ assetId: asset.id, monitorId: link.monitorId, isPrimary: link.primary })
+        .values({
+          assetId: asset.id,
+          monitorId: link.monitorId,
+          isPrimary: link.primary,
+          linkedAt: kept ? kept.linkedAt : now,
+          primarySince: link.primary ? (kept?.isPrimary ? kept.primarySince : now) : null,
+        })
         .run();
     }
     store
       .update(inventoryAssets)
-      .set({ version: asset.version + 1, updatedAt: Date.now() })
+      .set({ version: asset.version + 1, updatedAt: now })
       .where(eq(inventoryAssets.id, asset.id))
       .run();
   });

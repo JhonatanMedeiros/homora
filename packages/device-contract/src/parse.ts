@@ -7,6 +7,7 @@ import {
   type DeviceStatus,
 } from './status.js';
 import { readCapacity } from './read-capacity.js';
+import { readNetwork } from './read-network.js';
 import { isObject, listOf, numberOr } from './read-fields.js';
 
 const isTime = (value: unknown): value is string | null =>
@@ -122,6 +123,7 @@ export function parseDeviceStatus(value: unknown): DeviceStatus | null {
   if (!services.every((service) => service !== null)) return null;
   const offered = listOf(value.features);
   const capacity = readCapacity(value.capacity);
+  const network = readNetwork(value.network);
   return {
     version: 1,
     generatedAt: value.generatedAt,
@@ -131,6 +133,7 @@ export function parseDeviceStatus(value: unknown): DeviceStatus | null {
     services,
     ...(value.servicesTruncated === true ? { servicesTruncated: true } : {}),
     ...(capacity ? { capacity } : {}),
+    ...(network ? { network } : {}),
     ...(Array.isArray(value.heartbeats)
       ? {
           heartbeats: value.heartbeats.flatMap(readHeartbeat),

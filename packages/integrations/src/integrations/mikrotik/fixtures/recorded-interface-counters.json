@@ -1,0 +1,12 @@
+{
+  "source": {
+    "kind": "recording",
+    "docs": "https://manual.mikrotik.com/docs/developer-guides/rest-api",
+    "note": "Counter .proplist from the same CHR 7.25.3 print as recorded-interfaces.json. These strings matched the console counts at that moment, aside from the console's thousands separators."
+  },
+  "body": [
+    { ".id": "*2", "name": "ether1", "rx-byte": "28408", "tx-byte": "32997" },
+    { ".id": "*3", "name": "ether2", "rx-byte": "420", "tx-byte": "7424" },
+    { ".id": "*1", "name": "lo", "rx-byte": "0", "tx-byte": "0" }
+  ]
+}

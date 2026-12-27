@@ -1,0 +1,10 @@
+{
+  "source": {
+    "kind": "documented",
+    "docs": "https://developer.ui.com/network/v11.1.65/openapi.json",
+    "note": "Documented shape of GET /v1/info (UniFi Network API OpenAPI 11.1.65, fetched 2026-12-26): required applicationVersion. The version string is the spec's own version, not a recording from a console."
+  },
+  "body": {
+    "applicationVersion": "11.1.65"
+  }
+}

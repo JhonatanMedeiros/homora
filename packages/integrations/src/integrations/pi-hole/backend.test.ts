@@ -17,7 +17,7 @@ it('reads blocking state and represents an unavailable status as unknown', async
   expect(data.blocking).toBe('disabled');
   expect(transport.mock.calls[1]?.[0].path).toBe('/api/dns/blocking');
   expect(
-    createPiHolePresentation((key) => key)
+    createPiHolePresentation((key) => key, { number: String, bytes: String })
       .stats(data)
       ?.at(-1),
   ).toEqual({ label: 'pihole.protection', value: 'pihole.disabled' });

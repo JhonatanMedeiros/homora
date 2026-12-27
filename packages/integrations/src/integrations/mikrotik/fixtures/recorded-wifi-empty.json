@@ -1,0 +1,8 @@
+{
+  "source": {
+    "kind": "recording",
+    "docs": "https://manual.mikrotik.com/docs/cli-reference/interface/wifi/registration-table/",
+    "note": "GET /rest/interface/wifi/registration-table on CHR 7.25.3 with only the routeros package. HTTP 200 and an empty array. No radio client, so bytes, band and authorized were not seen. This does not replace the hand-written station fixture."
+  },
+  "body": []
+}

@@ -42,6 +42,8 @@ export const locationRemovalSchema = z.object({
   assets: z.array(z.string()),
   racks: z.array(z.string()),
   parent: z.string().nullable(),
+  /** Rooms of the house plan that stay as drawn and lose the link to this place. */
+  planRooms: count,
   fingerprint: z.string(),
 });
 export type LocationRemoval = z.output<typeof locationRemovalSchema>;

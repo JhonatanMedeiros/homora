@@ -28,17 +28,11 @@ function Tool({
   );
 }
 
-export function DiagramToolbar(props: {
-  canUndo: boolean;
-  canRedo: boolean;
-  undo: () => void;
-  redo: () => void;
-  zoomIn: () => void;
-  zoomOut: () => void;
-  fit: () => void;
-}) {
+type History = { canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void };
+
+export function HistoryTools(props: History) {
   return (
-    <div role="toolbar" aria-label={t('inventory.diagrams.tools')} className="flex gap-2">
+    <>
       <Tool
         label={t('inventory.diagrams.undo')}
         icon={Undo2}
@@ -51,6 +45,20 @@ export function DiagramToolbar(props: {
         disabled={!props.canRedo}
         onClick={props.redo}
       />
+    </>
+  );
+}
+
+export function DiagramToolbar(
+  props: History & {
+    zoomIn: () => void;
+    zoomOut: () => void;
+    fit: () => void;
+  },
+) {
+  return (
+    <div role="toolbar" aria-label={t('inventory.diagrams.tools')} className="flex gap-2">
+      <HistoryTools {...props} />
       <Tool label={t('inventory.diagrams.zoomIn')} icon={ZoomIn} onClick={props.zoomIn} />
       <Tool label={t('inventory.diagrams.zoomOut')} icon={ZoomOut} onClick={props.zoomOut} />
       <Tool label={t('inventory.diagrams.fit')} icon={Maximize} onClick={props.fit} />

@@ -1,3 +1,5 @@
+import { widgetNetworkClientsWidget } from './widgets/network-clients/definition.js';
+import { widgetNetworkConnectivityWidget } from './widgets/network-connectivity/definition.js';
 import { widgetBeszelSummaryWidget } from './widgets/beszel-summary/definition.js';
 import { widgetDockerContainersWidget } from './widgets/docker-containers/definition.js';
 import { widgetHealthchecksJobsWidget } from './widgets/healthchecks-jobs/definition.js';
@@ -51,6 +53,8 @@ const widgets = {
   'healthchecks-jobs': widgetHealthchecksJobsWidget,
   'docker-containers': widgetDockerContainersWidget,
   'beszel-summary': widgetBeszelSummaryWidget,
+  'network-connectivity': widgetNetworkConnectivityWidget,
+  'network-clients': widgetNetworkClientsWidget,
 } as const;
 export type LocalWidgetType = keyof typeof widgets;
 export const localWidgetTypes = Object.keys(widgets) as LocalWidgetType[];

@@ -73,6 +73,37 @@ it.each([
     expect(options.rejectUnauthorized === false).toBe(expected);
   },
 );
+it.each([
+  ['beside the public roots by default', undefined, true],
+  ['alone when the caller asks for it', true, false],
+])('trusts an attached CA %s', async (_label, exclusiveCa, publicRoots) => {
+  vi.spyOn(networkPolicy, 'authorizeDestination').mockResolvedValue({
+    url: new URL('https://service.test/'),
+    address: { address: '10.0.0.4', family: 4 },
+  });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), { statusCode: 200, destroy: vi.fn<() => void>() });
+  const spy = vi.spyOn(https, 'get').mockImplementation((...args: unknown[]) => {
+    queueMicrotask(() => {
+      (args[2] as (response: typeof res) => void)(res);
+      res.emit('end');
+      req.emit('close');
+    });
+    return req as unknown as ReturnType<typeof https.get>;
+  });
+  await getAuthorizedResponse(
+    'https://service.test/',
+    { origins: ['https://service.test'], allowPrivate: true },
+    { ca: 'test-ca', exclusiveCa },
+  );
+  const { ca, rejectUnauthorized } = spy.mock.calls[0][1] as {
+    ca?: string[];
+    rejectUnauthorized?: boolean;
+  };
+  expect(ca).toContain('test-ca');
+  expect(ca!.length > 1).toBe(publicRoots);
+  expect(rejectUnauthorized).toBeUndefined();
+});
 it('pins validated address and preserves original URL for Host and TLS', async () => {
   vi.spyOn(networkPolicy, 'authorizeDestination').mockResolvedValue({
     url: new URL('http://service.test/data'),
@@ -396,3 +427,67 @@ it.each([{ sessionCookie: { name: 'sid', value: 'abc' } }, { captureCookie: 'sid
     ).rejects.toThrow('Credentials require an HTTPS connection.');
   },
 );
+
+const listen = async (server: http.Server) => {
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('Test server did not start.');
+  const origin = `http://127.0.0.1:${address.port}`;
+  vi.spyOn(networkPolicy, 'authorizeDestination').mockImplementation(
+    async (destination: string) => ({
+      url: new URL(destination),
+      address: { address: '127.0.0.1', family: 4 as const },
+    }),
+  );
+  return origin;
+};
+
+it('rejects a body past the limit instead of a generic connection failure', async () => {
+  const server = http.createServer((_request, response) => {
+    response.end(`{"pad":"${'x'.repeat(300)}"}`);
+  });
+  const origin = await listen(server);
+  try {
+    await expect(
+      getAuthorizedResponse(
+        `${origin}/data`,
+        { origins: [origin], allowPrivate: true },
+        {
+          maxBodyBytes: 100,
+        },
+      ),
+    ).rejects.toThrow('Response exceeded limit.');
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        resolve();
+      });
+    });
+  }
+});
+
+it('reports a response that never finishes as a timeout', async () => {
+  const server = http.createServer(() => undefined);
+  const origin = await listen(server);
+  try {
+    await expect(
+      getAuthorizedResponse(
+        `${origin}/data`,
+        { origins: [origin], allowPrivate: true },
+        {
+          timeoutMs: 30,
+        },
+      ),
+    ).rejects.toThrow('Timeout exceeded.');
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        resolve();
+      });
+    });
+  }
+});

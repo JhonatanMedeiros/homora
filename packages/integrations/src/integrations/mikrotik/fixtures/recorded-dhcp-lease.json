@@ -1,0 +1,18 @@
+{
+  "source": {
+    "kind": "recording",
+    "docs": "https://manual.mikrotik.com/docs/cli-reference/ip/dhcp-server/lease/",
+    "note": "Homora's lease .proplist from CHR 7.25.3. The client was synthetic, on an isolated network: documentation address 192.0.2.50 and MAC 00:00:5E:00:53:21. The router printed the MAC with colons and uppercase. Only the bound lease was returned."
+  },
+  "body": [
+    {
+      ".id": "*1",
+      "active-address": "192.0.2.50",
+      "active-mac-address": "00:00:5E:00:53:21",
+      "address": "192.0.2.50",
+      "host-name": "synthetic-handset",
+      "mac-address": "00:00:5E:00:53:21",
+      "status": "bound"
+    }
+  ]
+}

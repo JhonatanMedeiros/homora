@@ -3,6 +3,34 @@ import { constants } from 'node:fs';
 import { access, chmod, copyFile, mkdir, open, readdir, rm, unlink } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
+/** A restored copy must be asked again before it collects individual devices. */
+function withdrawCollectionConsent(snapshot) {
+  const columns = new Set(
+    snapshot
+      .prepare("SELECT name FROM pragma_table_info('inventory_device_sources')")
+      .all()
+      .map((column) => column.name),
+  );
+  // Older databases have no such table, or no collection report to clear.
+  if (columns.size === 0) return;
+  snapshot.exec('UPDATE inventory_device_sources SET individual=0, consented_at=NULL');
+  if (columns.has('collection'))
+    snapshot.exec('UPDATE inventory_device_sources SET collection=NULL');
+}
+
+/** Who used how much, and who came and went, go with the consent. The interface totals stay. */
+function dropCollectedHistory(snapshot) {
+  for (const table of [
+    'network_client_traffic',
+    'network_client_counters',
+    'network_events',
+    'network_event_states',
+    'network_source_periods',
+  ])
+    if (snapshot.prepare('SELECT 1 FROM sqlite_master WHERE type=? AND name=?').get('table', table))
+      snapshot.exec(`DELETE FROM ${table}`);
+}
+
 const [sourceArg, targetArg] = process.argv.slice(2);
 if (!sourceArg || !targetArg) {
   console.error('Usage: node scripts/backup.mjs <source-db> <target-file>');
@@ -39,6 +67,10 @@ if (!sourceArg || !targetArg) {
             "INSERT OR IGNORE INTO app_settings(key,value) VALUES('alert_backup_created_at',?)",
           )
           .run(String(Date.now()));
+      withdrawCollectionConsent(snapshot);
+      dropCollectedHistory(snapshot);
+      // Deleted rows stay readable in free pages, those the running database left included.
+      snapshot.exec('VACUUM');
     } finally {
       snapshot.close();
     }

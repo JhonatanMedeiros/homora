@@ -25,6 +25,15 @@ export function homeSnapshot(
       }),
     ),
     groups: status.groups.map(({ id, name }) => ({ id, name })),
+    // Null says the server sends no summary, which is not the same as no reference marked.
+    network:
+      status.network?.links.map(({ kind, state, total, answering, stale }) => ({
+        kind,
+        state,
+        total,
+        answering,
+        stale,
+      })) ?? null,
   };
 }
 

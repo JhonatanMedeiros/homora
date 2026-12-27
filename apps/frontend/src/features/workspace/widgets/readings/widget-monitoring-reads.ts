@@ -28,6 +28,9 @@ const sourceFailed = (): never => {
   throw new Error('Monitoring source failed');
 };
 
+export function readConnectivity(signal: AbortSignal) {
+  return api.request(monitoring.connectivity, { signal }).catch(sourceFailed);
+}
 export function readSummary(groups: number[], pages: number[], signal: AbortSignal) {
   const query = new URLSearchParams();
   if (groups.length > 0) query.set('groups', groups.join(','));

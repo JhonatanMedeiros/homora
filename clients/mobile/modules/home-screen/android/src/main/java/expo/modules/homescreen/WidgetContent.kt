@@ -2,7 +2,7 @@ package expo.modules.homescreen
 
 /** Decides what one widget says. It has no Android types, so that it is tested on the JVM. */
 
-enum class Kind { SERVICES, SUMMARY, COMPACT, SINGLE }
+enum class Kind { SERVICES, SUMMARY, COMPACT, SINGLE, NETWORK }
 
 /** After this long without an answer, numbers are no longer presented as current. */
 const val CURRENT_FOR_MS = 60 * 60_000L
@@ -16,6 +16,8 @@ sealed interface Label {
     data object Selected : Label
 
     data object Incidents : Label
+
+    data object Network : Label
 
     data class Named(val name: String) : Label
 
@@ -39,6 +41,8 @@ enum class Notice {
     SELECTION_GONE,
     UNSET,
     SERVICE_GONE,
+    NETWORK_UNSUPPORTED,
+    NETWORK_UNSET,
 }
 
 /** A degraded service is up, so it is also counted as online. */
@@ -47,6 +51,15 @@ enum class RowState { ONLINE, DEGRADED, OFFLINE, UNKNOWN, MAINTENANCE }
 data class Row(val id: Int, val name: Label, val state: RowState)
 
 data class Counts(val total: Int, val online: Int, val offline: Int)
+
+data class NetworkRow(
+    val kind: NetworkKind,
+    val state: RowState,
+    val answering: Int,
+    val total: Int,
+    /** Unknown because the server's own check is old. */
+    val oldCheck: Boolean = false,
+)
 
 data class Content(
     val title: Label,
@@ -57,6 +70,8 @@ data class Content(
     val updatedAt: Long? = null,
     /** Chosen services the server no longer lists. */
     val missing: Int = 0,
+    /** Of the network widget, the most serious first. */
+    val links: List<NetworkRow> = emptyList(),
 )
 
 private fun Failure.notice() = when (this) {
@@ -79,6 +94,42 @@ private fun ServiceEntry.row(discreet: Boolean) = Row(
         else -> RowState.UNKNOWN
     },
 )
+
+private fun NetworkEntry.row() = NetworkRow(
+    kind,
+    when (state) {
+        NetworkState.OK -> RowState.ONLINE
+        NetworkState.ATTENTION -> RowState.DEGRADED
+        NetworkState.DOWN -> RowState.OFFLINE
+        NetworkState.MAINTENANCE -> RowState.MAINTENANCE
+        NetworkState.UNKNOWN -> RowState.UNKNOWN
+    },
+    answering,
+    total,
+    oldCheck = state == NetworkState.UNKNOWN && stale,
+)
+
+private val SEVERITY =
+    listOf(RowState.OFFLINE, RowState.DEGRADED, RowState.UNKNOWN, RowState.MAINTENANCE, RowState.ONLINE)
+
+/** Like the counts, the states are shown only while the answer is current. */
+private fun networkContent(snapshot: Snapshot?, problem: Notice?): Content {
+    val summary = snapshot?.network
+    val links = summary?.links
+    val notice = problem ?: when {
+        summary == null -> Notice.LOADING
+        links == null -> Notice.NETWORK_UNSUPPORTED
+        links.isEmpty() -> Notice.NETWORK_UNSET
+        else -> null
+    }
+    return Content(
+        Label.Network,
+        notice,
+        updatedAt = snapshot?.updatedAt,
+        links = if (notice != null) emptyList()
+        else links.orEmpty().map { it.row() }.sortedBy { SEVERITY.indexOf(it.state) },
+    )
+}
 
 /** The services a list widget covers, its title and what is wrong with the choice. */
 private data class Scope(
@@ -153,6 +204,7 @@ fun content(
         now - snapshot.receivedAt > CURRENT_FOR_MS -> Notice.STALE
         else -> null
     }
+    if (kind == Kind.NETWORK) return networkContent(snapshot, problem)
     if (single && chosen == null) return Content(Label.App, Notice.UNSET)
     if (problem != null || snapshot == null || services == null) {
         // A list keeps the name of what it was showing, so that two of them stay apart. A refused

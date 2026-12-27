@@ -235,4 +235,45 @@ describe('device tokens', () => {
     expect(over.statusCode).toBe(409);
     expect(over.json().code).toBe('device-limit');
   });
+
+  it('adds up the connectivity references without naming or addressing them', async () => {
+    // Another test leaves the installation at the token limit.
+    const { devices } = (
+      await context.app.inject({
+        method: 'GET',
+        url: '/api/devices',
+        headers: { cookie: context.cookie },
+      })
+    ).json<{ devices: { id: string }[] }>();
+    await context.app.inject({
+      method: 'DELETE',
+      url: `/api/devices/${devices[0]?.id ?? ''}`,
+      headers: { origin, cookie: context.cookie },
+    });
+    const { token } = (await create('Phone')).json<{ token: string }>();
+    const before = await read('/api/device/status', `Bearer ${token}`);
+    expect(before.statusCode).toBe(200);
+    expect(before.json<DeviceStatus>().network).toEqual({ links: [] });
+
+    // A private address without consent is refused before any network call.
+    const probe = await context.app.inject({
+      method: 'POST',
+      url: '/api/probes',
+      headers: { origin, cookie: context.cookie },
+      payload: {
+        name: 'Office gateway 192.168.50.1',
+        checkType: 'http',
+        address: 'http://192.168.50.1:8080',
+        connectivityReference: true,
+      },
+    });
+    expect(probe.statusCode, probe.body).toBeLessThan(300);
+
+    const status = await read('/api/device/status', `Bearer ${token}`);
+    expect(status.json<DeviceStatus>().features).toContain('network');
+    expect(status.json<DeviceStatus>().network?.links).toEqual([
+      expect.objectContaining({ kind: 'local', total: 1, answering: 0 }),
+    ]);
+    expect(status.body).not.toMatch(/gateway|192\.168\.50\.1|8080/i);
+  });
 });

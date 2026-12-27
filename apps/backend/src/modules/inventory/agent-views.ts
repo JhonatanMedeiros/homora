@@ -13,7 +13,7 @@ import {
   syncDatabase,
 } from '@homora/db';
 import { INVENTORY_LIMITS, type AssetKind, type AssetLifecycle } from '@homora/shared';
-import { monitorScope } from './agent-access.js';
+import { agentVisible, monitorScope } from './agent-access.js';
 import { listCategories } from './places/index.js';
 import { InventoryError } from './errors.js';
 
@@ -62,11 +62,12 @@ const summary = ({ id: _id, categoryRef, categoryName, categoryKey, ...row }: Ro
 });
 
 /** Only the fields an agent may read can be searched, so a filter reveals nothing else. */
-function matching(filters: AgentFilters) {
+function matching(filters: AgentFilters, visibleToAgents: ReturnType<typeof agentVisible>) {
   const text = filters.query?.trim().toLocaleLowerCase('en');
   const contains = (column: AnyColumn) => sql`instr(lower(${column}), ${text}) > 0`;
   return and(
     isNull(assets.archivedAt),
+    visibleToAgents,
     text
       ? or(contains(assets.name), contains(assets.manufacturer), contains(assets.model))
       : undefined,
@@ -81,7 +82,7 @@ function related(db: DatabaseSync, assetId: number) {
   const store = syncDatabase(db);
   const party = { ref: assets.uid, name: assets.name };
   const current = isNull(installs.removedOn);
-  const visible = isNull(assets.archivedAt);
+  const visible = and(isNull(assets.archivedAt), agentVisible(db));
   return {
     installedIn:
       store
@@ -120,7 +121,7 @@ export function agentInventory(db: DatabaseSync, access: AgentAvailability) {
       listCategories(db).map(({ uid, key, name, kind }) => ({ ref: uid, key, name, kind })),
     list(filters: AgentFilters) {
       const page = filters.page ?? 1;
-      const where = matching(filters);
+      const where = matching(filters, agentVisible(db));
       const total =
         syncDatabase(db)
           .select({ n: count() })
@@ -142,7 +143,7 @@ export function agentInventory(db: DatabaseSync, access: AgentAvailability) {
     },
     get(ref: string) {
       const row = selection(db)
-        .where(and(eq(assets.uid, ref), isNull(assets.archivedAt)))
+        .where(and(eq(assets.uid, ref), isNull(assets.archivedAt), agentVisible(db)))
         .get();
       if (!row) throw new InventoryError('inventory-not-found');
       return Object.assign(summary(row), related(db, row.id), availability(db, row.id, access));

@@ -1,0 +1,36 @@
+{
+  "source": {
+    "kind": "recording",
+    "docs": "https://manual.mikrotik.com/docs/developer-guides/rest-api",
+    "note": "GET /rest/interface .proplist from CHR 7.25.3. Flags and counters are strings. Management MAC addresses from the full print were not kept."
+  },
+  "body": [
+    {
+      ".id": "*2",
+      "disabled": "false",
+      "name": "ether1",
+      "running": "true",
+      "rx-byte": "28408",
+      "tx-byte": "32997",
+      "type": "ether"
+    },
+    {
+      ".id": "*3",
+      "disabled": "false",
+      "name": "ether2",
+      "running": "true",
+      "rx-byte": "420",
+      "tx-byte": "7424",
+      "type": "ether"
+    },
+    {
+      ".id": "*1",
+      "disabled": "false",
+      "name": "lo",
+      "running": "true",
+      "rx-byte": "0",
+      "tx-byte": "0",
+      "type": "loopback"
+    }
+  ]
+}

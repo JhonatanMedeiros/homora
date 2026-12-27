@@ -132,6 +132,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'connections.status.ok': 'Funcionando',
   'connections.status.failed': 'Falhou',
   'connections.status.untested': 'Não testada',
+  'connections.reason.site': 'O site informado não foi encontrado. Confira o identificador.',
+  'connections.reason.rate-limited': 'O serviço pediu para esperar. Tente novamente mais tarde.',
   'connections.reason.rejected':
     'O serviço recusou as credenciais. Crie novas no serviço e atualize aqui.',
   'connections.reason.http-error':
@@ -145,6 +147,8 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Este endereço está em uma rede privada e o Homora não tem autorização para acessá-lo. Edite a conexão e marque "Permitir acesso à rede privada para este serviço".',
   'connections.reason.failed':
     'Não foi possível acessar o serviço. Verifique o endereço e se ele está no ar.',
+  'connections.reason.certificate':
+    'Não foi possível verificar o certificado. Anexe a CA e use um nome que esteja no certificado.',
   'connections.testedAt': 'testada {time}',
   'connections.neverTested': 'Ainda não testada. Use Testar conexão para verificar.',
   'connections.detailAddress': 'Endereço',

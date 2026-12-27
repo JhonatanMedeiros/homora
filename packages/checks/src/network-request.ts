@@ -11,6 +11,8 @@ import {
 export type RequestOptions = {
   headers?: Readonly<Record<string, string>>;
   ca?: string;
+  /** Trust `ca` alone instead of adding it to the public roots. */
+  exclusiveCa?: boolean;
   /** Additional trust only when the authorized, pinned address is private. */
   privateCa?: string;
   /** Disable certificate verification only for explicitly opted-in private monitoring targets. */
@@ -146,6 +148,7 @@ export async function getAuthorizedResponse(
   const ca =
     options.ca ??
     (policy.allowPrivate && isPrivateDestination(address.address) ? options.privateCa : undefined);
+  const roots = options.ca && options.exclusiveCa ? [] : getCACertificates('default');
   const insecureTls =
     options.privateInsecureTls === true &&
     policy.allowPrivate &&
@@ -167,7 +170,7 @@ export async function getAuthorizedResponse(
                 'content-type': 'application/json',
                 'content-length': Buffer.byteLength(options.jsonBody),
               },
-        ...(ca && url.protocol === 'https:' ? { ca: [...getCACertificates('default'), ca] } : {}),
+        ...(ca && url.protocol === 'https:' ? { ca: [...roots, ca] } : {}),
         ...(insecureTls && url.protocol === 'https:' ? { rejectUnauthorized: false } : {}),
       },
       (res) => {
@@ -193,7 +196,10 @@ export async function getAuthorizedResponse(
         res.on('data', (chunk: Buffer) => {
           length += chunk.length;
           if (length > maxBodyBytes) {
-            req.destroy(new Error('Response exceeded limit.'));
+            // Reject first. Destroying the socket also emits a generic connection error, and a
+            // later rejection cannot replace this one.
+            reject(new Error('Response exceeded limit.'));
+            req.destroy();
             return;
           }
           chunks.push(chunk);
@@ -212,7 +218,10 @@ export async function getAuthorizedResponse(
         });
       },
     );
-    const timer = setTimeout(() => req.destroy(new Error('Timeout exceeded.')), remainingMs);
+    const timer = setTimeout(() => {
+      reject(new Error('Timeout exceeded.'));
+      req.destroy();
+    }, remainingMs);
     req.on('close', () => clearTimeout(timer));
     // The message stays generic for callers; the system error code (ECONNREFUSED, ENOTFOUND, ...)
     // travels along so the monitor can log why a check failed.

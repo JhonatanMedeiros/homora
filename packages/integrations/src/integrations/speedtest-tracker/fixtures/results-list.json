@@ -1,0 +1,96 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://github.com/alexjustesen/speedtest-tracker/tree/v1.15.3",
+    "note": "GET /api/v1/results?page[size]=25&page[number]=1&sort=-created_at. Synthetic: field names follow ResultResource, the Result schema and the job that fills them at v1.15.3 (read on 2026-12-24); created_at has no zone, as toDateTimestring writes it. Every identifier, name, address and value is invented. Not a recording of a live instance."
+  },
+  "body": {
+    "data": [
+      {
+        "id": 3,
+        "service": "ookla",
+        "ping": 12.345,
+        "download": 12345678,
+        "upload": 2345678,
+        "status": "completed",
+        "scheduled": true,
+        "comments": null,
+        "data": {
+          "isp": "Example ISP",
+          "timestamp": "2026-03-10T09:00:42Z",
+          "ping": {
+            "jitter": 1.25,
+            "latency": 12.345
+          },
+          "interface": {
+            "externalIp": "203.0.113.7",
+            "internalIp": "192.0.2.10",
+            "macAddr": "00:00:5E:00:53:0F"
+          },
+          "server": {
+            "name": "Example server",
+            "host": "speed.example.test",
+            "ip": "198.51.100.4"
+          },
+          "result": {
+            "url": "https://speed.example.test/result/1"
+          }
+        },
+        "created_at": "2026-03-10 09:00:00",
+        "updated_at": "2026-03-10 09:00:00",
+        "download_bits": 98765424,
+        "upload_bits": 18765424,
+        "download_bits_human": "98.77 Mbps",
+        "upload_bits_human": "18.77 Mbps",
+        "healthy": true
+      },
+      {
+        "id": 2,
+        "service": "ookla",
+        "ping": null,
+        "download": null,
+        "upload": null,
+        "status": "failed",
+        "scheduled": true,
+        "comments": null,
+        "data": {
+          "type": "log",
+          "level": "error",
+          "message": "Example error at 203.0.113.7"
+        },
+        "created_at": "2026-03-09 09:00:00",
+        "updated_at": "2026-03-09 09:00:00"
+      },
+      {
+        "id": 1,
+        "service": "ookla",
+        "ping": 0,
+        "download": 0,
+        "upload": 0,
+        "status": "completed",
+        "scheduled": true,
+        "comments": null,
+        "data": {
+          "ping": {}
+        },
+        "created_at": "2026-03-08 09:00:00",
+        "updated_at": "2026-03-08 09:00:00"
+      }
+    ],
+    "links": {
+      "first": "https://speed.example.test/api/v1/results?page%5Bnumber%5D=1",
+      "last": "https://speed.example.test/api/v1/results?page%5Bnumber%5D=3",
+      "prev": null,
+      "next": "https://speed.example.test/api/v1/results?page%5Bnumber%5D=2"
+    },
+    "meta": {
+      "current_page": 1,
+      "from": 1,
+      "last_page": 3,
+      "path": "https://speed.example.test/api/v1/results",
+      "per_page": 25,
+      "to": 3,
+      "total": 53
+    }
+  }
+}

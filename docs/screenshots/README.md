@@ -7,12 +7,14 @@ The same script also writes the documentation site's social preview, `docs/publi
 
 Every screenshot comes from a **demo installation filled with synthetic data**, the development seed plus what
 `e2e/screenshots/demo.ts` adds: invented services, mock servers that answer with a chosen status code and latency, a
-mock Proxmox connection, an agent with pending proposals, a small rack, scheduled jobs and runbooks. Addresses are examples (`192.168.10.x`,
-`*.home.example`). The administrator "Alex Rivera" and the status page title are fictional. No real service, account or
+mock Proxmox connection, an agent with pending proposals, a small rack, scheduled jobs and runbooks. `demo-network.ts`
+adds the home network: stand-in Omada and OpenWrt sources, invented devices and a floor plan. Addresses are examples
+(`192.168.10.x`, `*.home.example`). The administrator "Alex Rivera" and the status page title are fictional. No real service, account or
 credential appears. Treat the numbers as an illustration, not a benchmark.
 
-Two parts of the history are generated for illustration, because a fresh installation has none: the 14 days of check
-results and the 90-day hourly counts behind the uptime figures, heatmaps and incident log.
+Some of the history is generated for illustration, because a fresh installation has none: the 14 days of check results
+and the 90-day hourly counts behind the uptime figures, heatmaps and incident log, and the past traffic and events of the
+network.
 
 ## Conventions
 
@@ -49,6 +51,13 @@ results and the 90-day hourly counts behind the uptime figures, heatmaps and inc
 | `inventory-rack.png`               | A rack and its equipment                                       |
 | `knowledge.png`                    | Runbook library                                                |
 | `theme-studio.png`                 | Theme Studio with its preview                                  |
+| `network-overview.png`             | Network overview                                               |
+| `network-devices.png`              | Network devices                                                |
+| `network-topology.png`             | Physical topology, one access point collapsed                  |
+| `network-traffic.png`              | A day of traffic of the internet interface                     |
+| `network-wifi.png`                 | Wi-Fi by access point                                          |
+| `network-events.png`               | Network events, presence only                                  |
+| `network-house.png`                | Floor plan with the estimated signal                           |
 | `integrations.png`                 | Integrations page                                              |
 | `agents.png`                       | Agents page with a pending proposal                            |
 | `proposal-review.png`              | A proposal's diff with Approve and Reject                      |

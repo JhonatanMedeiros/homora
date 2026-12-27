@@ -12,6 +12,7 @@ export const monitoringSources = {
 
   certificates: { contract: 'homora:monitoring-certificates', version: 1 },
   maintenance: { contract: 'homora:monitoring-maintenance', version: 1 },
+  connectivity: { contract: 'homora:monitoring-connectivity', version: 1 },
 } as const satisfies Record<string, WidgetSource>;
 
 export type MonitoringCounts = Record<MonitoringState, number>;
@@ -154,5 +155,27 @@ export type MonitoringMaintenance = {
     hasService: boolean;
     isHeartbeat?: boolean;
   }[];
+  total: number;
+};
+
+/** A probe the operator marked as a connectivity reference, without the address it dials. */
+export type ConnectivityReference = {
+  id: number;
+  name: string;
+  /** Whether the dialed address is local. It does not say which one is the gateway. */
+  kind: 'public' | 'private';
+  state: MonitoringState;
+  stale: boolean;
+  lastAttempt: number | null;
+  latencyMs: number | null;
+  /** Null below the minimum of measured checks in the last 24 hours. */
+  uptimePct: number | null;
+  /** Checks of the last 24 hours that answered up or down, and those that stayed unknown. */
+  measuredChecks: number;
+  unknownChecks: number;
+};
+export type MonitoringConnectivity = {
+  generatedAt: number;
+  items: ConnectivityReference[];
   total: number;
 };

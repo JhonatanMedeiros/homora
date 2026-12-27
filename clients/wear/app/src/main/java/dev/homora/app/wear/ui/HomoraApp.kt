@@ -28,10 +28,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private const val POLL_MS = 30_000L
-private const val LIST = 0
 
 @Composable
-fun HomoraApp(opened: Int? = null) {
+fun HomoraApp(opened: Int? = null, openNetwork: Boolean = false, tap: TileTap? = null) {
     val context = LocalContext.current
     val repository = remember { Repository(context) }
     // Changes whenever the connection changes, so that everything is read again.
@@ -42,8 +41,8 @@ fun HomoraApp(opened: Int? = null) {
     var requested by remember { mutableIntStateOf(0) }
     var hidden by remember { mutableStateOf(repository.hiddenHere()) }
     var hiddenByPhone by remember { mutableStateOf(repository.hiddenByPhone()) }
-    // The service in detail, or LIST.
-    var shown by rememberSaveable { mutableIntStateOf(opened ?: LIST) }
+    // The service in detail, NETWORK or LIST.
+    var shown by rememberSaveable { mutableIntStateOf(if (openNetwork) NETWORK else opened ?: LIST) }
     val list = rememberTransformingLazyColumnState()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
@@ -52,9 +51,13 @@ fun HomoraApp(opened: Int? = null) {
         snapshot = repository.snapshot()
         chosen = repository.favorites()
         hiddenByPhone = repository.hiddenByPhone()
-        shown = LIST
+        shown = screenAfterChange(shown, connected)
         version++
         updateSurfaces(context)
+    }
+
+    LaunchedEffect(tap) {
+        tap?.let { shown = it.screen }
     }
 
     // Polls only while the app is on screen.
@@ -103,6 +106,7 @@ fun HomoraApp(opened: Int? = null) {
                             favorites = favorites,
                             list = list,
                             onShow = { shown = it.id },
+                            onNetwork = { shown = NETWORK },
                             onRefresh = { requested++ },
                             hidden = hidden,
                             hiddenByPhone = hiddenByPhone,
@@ -116,6 +120,8 @@ fun HomoraApp(opened: Int? = null) {
                                 changed()
                             },
                         )
+                    } else if (screen == NETWORK) {
+                        NetworkScreen(snapshot)
                     } else {
                         ServiceDetailScreen(
                             id = screen,

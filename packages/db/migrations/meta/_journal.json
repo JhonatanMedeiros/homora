@@ -512,6 +512,76 @@
       "when": 1798050271281,
       "tag": "0072_last_reaper",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1798133327675,
+      "tag": "0073_minor_kat_farrell",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1798135418522,
+      "tag": "0074_curvy_vengeance",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "6",
+      "when": 1798136681944,
+      "tag": "0075_complete_leech",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "6",
+      "when": 1798142101392,
+      "tag": "0076_talented_carnage",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1798145274029,
+      "tag": "0077_brown_magneto",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1798147974846,
+      "tag": "0078_stale_zaran",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1798154316249,
+      "tag": "0079_melted_joystick",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1798198287317,
+      "tag": "0080_optimal_gorilla_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1798289243245,
+      "tag": "0081_nice_lionheart",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1798293712024,
+      "tag": "0082_marvelous_raza",
+      "breakpoints": true
     }
   ]
 }

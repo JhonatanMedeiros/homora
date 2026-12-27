@@ -16,6 +16,10 @@ import { healthchecksManifest } from '../integrations/healthchecks/definition.js
 import { omadaDefinition } from '../integrations/omada/definition.js';
 import { beszelDefinition } from '../integrations/beszel/definition.js';
 import { frigateDefinition } from '../integrations/frigate/definition.js';
+import { openWrtDefinition } from '../integrations/openwrt/definition.js';
+import { mikroTikDefinition } from '../integrations/mikrotik/definition.js';
+import { opnsenseDefinition } from '../integrations/opnsense/definition.js';
+import { unifiDefinition } from '../integrations/unifi/definition.js';
 export { jellyfinManifest };
 export { homeAssistantManifest };
 export { uptimeKumaManifest };
@@ -32,6 +36,10 @@ export { healthchecksManifest };
 export { omadaDefinition };
 export { beszelDefinition };
 export { frigateDefinition };
+export { openWrtDefinition };
+export { mikroTikDefinition };
+export { opnsenseDefinition };
+export { unifiDefinition };
 const entries: readonly { type: string; definition: IntegrationDefinition }[] = [
   { type: 'jellyfin', definition: jellyfinManifest },
   { type: 'home-assistant', definition: homeAssistantManifest },
@@ -49,6 +57,10 @@ const entries: readonly { type: string; definition: IntegrationDefinition }[] = 
   { type: 'omada', definition: omadaDefinition },
   { type: 'beszel', definition: beszelDefinition },
   { type: 'frigate', definition: frigateDefinition },
+  { type: 'openwrt', definition: openWrtDefinition },
+  { type: 'mikrotik', definition: mikroTikDefinition },
+  { type: 'opnsense', definition: opnsenseDefinition },
+  { type: 'unifi', definition: unifiDefinition },
 ];
 for (const entry of entries) {
   if (entry.type !== entry.definition.type)

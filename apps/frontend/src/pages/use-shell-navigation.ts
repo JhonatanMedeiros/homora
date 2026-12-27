@@ -8,10 +8,19 @@ import {
 } from '@/features/workspace/toolbox/tool-session';
 import { t } from '@/i18n';
 import { rememberPlace, TV_PATH } from '@/lib/tv-route';
+import { discardUnsavedWork, unsavedWork } from '@/lib/unsaved-work';
 
-/** True when there is nothing to lose, or the person agrees to drop the current tool edit. */
+const hasUnsaved = () => isToolDirty() || unsavedWork() !== null;
+
+/** True when there is nothing to lose, or the person agrees to drop the current edit. */
 function acceptToolLeave(): boolean {
-  return !isToolDirty() || window.confirm(t('tools.discardWarning'));
+  const warning = isToolDirty() ? t('tools.discardWarning') : unsavedWork()?.warning();
+  return warning === undefined || window.confirm(warning);
+}
+
+function discardEdits() {
+  discardToolSession();
+  discardUnsavedWork();
 }
 
 /** Sign-out asks first. The shell unmount drops the draft even if a warning was already open. */
@@ -33,7 +42,7 @@ export function useShellNavigation() {
   useEffect(() => noteShellMounted(), []);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (!isToolDirty()) return;
+      if (!hasUnsaved()) return;
       event.preventDefault();
       event.returnValue = '';
     };
@@ -55,12 +64,12 @@ export function useShellNavigation() {
       previous.current = location;
       return;
     }
-    if (!isToolDirty()) {
+    if (!hasUnsaved()) {
       previous.current = location;
       return;
     }
-    if (window.confirm(t('tools.discardWarning'))) {
-      discardToolSession();
+    if (acceptToolLeave()) {
+      discardEdits();
       previous.current = location;
       return;
     }
@@ -85,7 +94,7 @@ export function useShellNavigation() {
     const same = pathname === location.pathname && search === location.search;
     if (!same) {
       if (!acceptToolLeave()) return;
-      discardToolSession();
+      discardEdits();
     }
     void routerNavigate({ pathname, search }, { replace, state });
   };

@@ -176,7 +176,8 @@ it('points monitoring widgets to the equivalent tools and does not fetch externa
   const f = fixture();
   f.db.exec(`INSERT INTO page_widgets(id,page_id,type,name,config,position) VALUES
     (101,1,'recent-incidents','Incidents','{}',0),(102,1,'weather','Weather','{}',1),
-    (103,1,'calendar','Calendar','{"url":"https://cal.example.test/private-token/basic.ics?key=x","days":7}',2)`);
+    (103,1,'calendar','Calendar','{"url":"https://cal.example.test/private-token/basic.ics?key=x","days":7}',2),
+    (104,1,'network-connectivity','References','{}',3)`);
   const reader = await f.client(['widgets:read']);
   expect(
     json(await reader.callTool({ name: 'get_widget_data', arguments: { pageWidgetId: 101 } })),
@@ -184,6 +185,9 @@ it('points monitoring widgets to the equivalent tools and does not fetch externa
   expect(
     json(await reader.callTool({ name: 'get_widget_data', arguments: { pageWidgetId: 102 } })),
   ).toMatchObject({ data: null, reason: 'external-source' });
+  expect(
+    json(await reader.callTool({ name: 'get_widget_data', arguments: { pageWidgetId: 104 } })),
+  ).toMatchObject({ data: null, equivalentTools: ['list_probes', 'list_service_status'] });
   const missing = await reader.callTool({
     name: 'get_widget_data',
     arguments: { pageWidgetId: 999 },

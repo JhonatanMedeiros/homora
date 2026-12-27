@@ -46,6 +46,12 @@
   --warning-foreground: oklch(0.985 0.005 85);
   --info: oklch(0.48 0.13 250);
   --info-foreground: oklch(0.985 0.005 85);
+  /* Device illustrations: neutral shades of a thing, a dark screen and a cool detail. */
+  --art-light: oklch(0.89 0.01 80);
+  --art-mid: oklch(0.72 0.014 75);
+  --art-dark: oklch(0.36 0.012 65);
+  --art-screen: oklch(0.3 0.035 250);
+  --art-cool: oklch(0.68 0.1 245);
   /* Colors for address types (see LINK_COLORS); red is left out because it means "down". */
   --link-violet: oklch(0.5 0.15 300);
   --link-pink: oklch(0.5 0.17 355);
@@ -92,6 +98,11 @@
   --warning-foreground: oklch(0.2 0.03 90);
   --info: oklch(0.76 0.11 245);
   --info-foreground: oklch(0.18 0.03 245);
+  --art-light: oklch(0.86 0.008 80);
+  --art-mid: oklch(0.68 0.01 75);
+  --art-dark: oklch(0.42 0.012 70);
+  --art-screen: oklch(0.27 0.025 250);
+  --art-cool: oklch(0.6 0.09 245);
   --link-violet: oklch(0.76 0.12 300);
   --link-pink: oklch(0.78 0.12 355);
   --link-teal: oklch(0.78 0.1 190);
@@ -170,6 +181,11 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-art-light: var(--art-light);
+  --color-art-mid: var(--art-mid);
+  --color-art-dark: var(--art-dark);
+  --color-art-screen: var(--art-screen);
+  --color-art-cool: var(--art-cool);
   --color-link-violet: var(--link-violet);
   --color-link-pink: var(--link-pink);
   --color-link-teal: var(--link-teal);

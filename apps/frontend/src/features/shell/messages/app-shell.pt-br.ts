@@ -81,6 +81,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'nav.home': 'Início',
   'nav.map': 'Mapa',
   'nav.maintenance': 'Manutenção',
+  'nav.network': 'Rede',
   'nav.capacity': 'Capacidade',
   'nav.newService': 'Novo serviço',
   'nav.summary': 'Resumo',

@@ -16,6 +16,7 @@ import {
   seedProposals,
   seedRecords,
 } from './demo.ts';
+import { seedNetwork } from './demo-network.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const OUT = join(ROOT, 'docs', 'screenshots');
@@ -309,6 +310,24 @@ await shot(browser, 'knowledge', '/manage/knowledge');
 await shot(browser, 'theme-studio', '/manage/settings/visual', {}, (page) =>
   click(page, 'Open Theme Studio'),
 );
+
+/* The Network screens. Their sources go away again: the widget gallery has connections of its own. */
+if (wanted('network')) {
+  const database = join(ROOT, 'data', 'homora-dev.sqlite');
+  const network = await seedNetwork(api, BASE, HOST, database);
+  seedHistory(database, network.probeId);
+  await shot(browser, 'network-overview', '/network', { height: 1300 });
+  for (const section of ['devices', 'traffic', 'wifi'])
+    await shot(browser, `network-${section}`, `/network/${section}`, { height: 1000 });
+  await shot(browser, 'network-topology', '/network/topology', { height: 1340 }, (page) =>
+    click(page, 'Collapse AP Living room'),
+  );
+  await shot(browser, 'network-events', '/network/events', { height: 1000 }, (page) =>
+    page.getByText('Presence', { exact: true }).first().click(),
+  );
+  await shot(browser, 'network-house', '/network/house', { width: 1200, height: 1160 });
+  await network.remove();
+}
 
 /* Widget gallery: one page per kind, each widget cropped from a tall capture of its page. */
 if (wanted('widgets')) {

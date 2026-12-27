@@ -54,4 +54,17 @@
     </plurals>
     <string name="homora_incidents">Incidentes</string>
     <string name="homora_shortcut_unavailable">Este atalho não está disponível agora</string>
+    <string name="homora_network_name">Rede do Homora</string>
+    <string name="homora_network_description_long">Se as referências de conectividade respondem.</string>
+    <string name="homora_network">Rede</string>
+    <string name="homora_network_external">Externa</string>
+    <string name="homora_network_local">Local</string>
+    <string name="homora_network_ok">respondendo</string>
+    <string name="homora_network_attention">atenção</string>
+    <string name="homora_network_down">sem resposta</string>
+    <string name="homora_network_old">checagem antiga</string>
+    <string name="homora_network_row">%1$s · %2$d/%3$d</string>
+    <string name="homora_network_description">%1$s: %2$s, %3$d de %4$d referências respondendo</string>
+    <string name="homora_notice_network_unsupported">Atualize o servidor para ver a rede</string>
+    <string name="homora_notice_network_unset">Nenhuma referência marcada</string>
 </resources>

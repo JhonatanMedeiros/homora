@@ -54,4 +54,17 @@
     </plurals>
     <string name="homora_incidents">Incidents</string>
     <string name="homora_shortcut_unavailable">This shortcut is not available now</string>
+    <string name="homora_network_name">Homora network</string>
+    <string name="homora_network_description_long">Whether your connectivity references answer.</string>
+    <string name="homora_network">Network</string>
+    <string name="homora_network_external">External</string>
+    <string name="homora_network_local">Local</string>
+    <string name="homora_network_ok">answering</string>
+    <string name="homora_network_attention">attention</string>
+    <string name="homora_network_down">not answering</string>
+    <string name="homora_network_old">old check</string>
+    <string name="homora_network_row">%1$s · %2$d/%3$d</string>
+    <string name="homora_network_description">%1$s: %2$s, %3$d of %4$d references answering</string>
+    <string name="homora_notice_network_unsupported">Update the server to see the network</string>
+    <string name="homora_notice_network_unset">No connectivity reference marked</string>
 </resources>

@@ -280,4 +280,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'scope.inventory:propose': 'Propor registros de inventário',
   'scope.inventory:propose.hint':
     'Sugere registros novos, mudanças básicas e vínculos com monitores; uma pessoa aprova cada um. Alterar e vincular também exigem “ler um resumo do inventário”.',
+  'scope.network:read': 'Ler disponibilidade e impacto da rede',
+  'scope.network:read.hint':
+    'Vê se a conectividade responde, como as fontes estão sendo lidas, totais de tráfego das interfaces e causas prováveis de falhas. Nunca endereços nem nomes de hosts, clientes ou redes.',
 };

@@ -4,21 +4,19 @@
  * connection. It is written only when a person asks for it.
  */
 import { z } from 'zod';
-import { INVENTORY_LIMITS } from '@homora/shared';
-import { dateOnly, inventoryUid, longText, requiredName, shortText } from './inventory-common.js';
-import { diagramEdge, diagramNodeInput } from './inventory-diagrams.js';
+import { INVENTORY_LIMITS, TOPOLOGY_LIMITS, TOPOLOGY_MEDIA } from '@homora/shared';
+import { dateOnly, inventoryUid, longText, shortText } from './inventory-common.js';
+import { deviceProfileInput } from './inventory-devices.js';
 import { consumptionInput, readingInput, tariffInput } from './inventory-energy.js';
 import { maintenanceInput } from './inventory-history.js';
 import { addressInput, networkInput, subnetInput, vlanInput } from './inventory-ipam.js';
 import { locationInput, rackInput } from './inventory-places.js';
+import { diagramsSection, houseSection, list, monitorRef } from './inventory-transfer-drawings.js';
 import { assetInputSchema, categoryInput } from './inventory.js';
-import { defineRoute } from './route.js';
 
-const list = <T extends z.ZodType>(item: T, limit: number) => z.array(item).max(limit).default([]);
 /** A generous cap on rows that hang from records; the file size limit is what bounds them. */
 const HISTORY = 20_000;
 const label = z.string().max(INVENTORY_LIMITS.name);
-const monitorRef = z.strictObject({ name: z.string().max(200), url: z.string().nullable() });
 
 const asset = assetInputSchema.omit({ categoryUid: true, locationUid: true }).extend({
   uid: inventoryUid,
@@ -53,10 +51,6 @@ const stoppage = z.strictObject({
   restoredOn: dateOnly.nullable(),
 });
 
-const node = diagramNodeInput
-  .omit({ monitorId: true })
-  .extend({ monitor: monitorRef.nullable().default(null) });
-
 export const inventorySectionSchema = z.strictObject({
   categories: list(
     categoryInput.extend({ uid: inventoryUid, key: z.string().max(40).nullable() }),
@@ -65,6 +59,31 @@ export const inventorySectionSchema = z.strictObject({
   locations: list(locationInput.extend({ uid: inventoryUid }), INVENTORY_LIMITS.locations),
   racks: list(rackInput.extend({ uid: inventoryUid }), INVENTORY_LIMITS.racks),
   assets: list(asset, INVENTORY_LIMITS.assets),
+  /** Network profiles, only as typed: nothing a source collected and no consent travels. */
+  devices: z
+    .array(deviceProfileInput.extend({ assetUid: inventoryUid, standalone: z.boolean() }))
+    .max(INVENTORY_LIMITS.assets)
+    .optional(),
+  /** Manual topology links in force. Which record an access point is stays with its connection. */
+  links: z
+    .array(
+      z.strictObject({
+        assetUid: inventoryUid,
+        to: z.discriminatedUnion('type', [
+          z.strictObject({
+            type: z.literal('device'),
+            uid: inventoryUid,
+            medium: z.enum(TOPOLOGY_MEDIA),
+          }),
+          z.strictObject({ type: z.literal('subnet'), uid: inventoryUid }),
+          z.strictObject({ type: z.literal('vlan'), uid: inventoryUid }),
+          z.strictObject({ type: z.literal('internet') }),
+        ]),
+        label: shortText,
+      }),
+    )
+    .max(TOPOLOGY_LIMITS.links)
+    .optional(),
   installations: list(installation, HISTORY),
   stoppages: list(stoppage, HISTORY),
   maintenance: list(maintenance, HISTORY),
@@ -102,30 +121,8 @@ export const inventorySectionSchema = z.strictObject({
   tariffs: list(tariffInput, INVENTORY_LIMITS.energyEntries),
   consumption: list(consumptionInput.extend({ assetUid: inventoryUid }), HISTORY),
   readings: list(readingInput.extend({ assetUid: inventoryUid }), HISTORY),
-  diagrams: list(
-    z.strictObject({
-      uid: inventoryUid,
-      name: requiredName,
-      nodes: list(node, INVENTORY_LIMITS.diagramNodes),
-      edges: list(diagramEdge, INVENTORY_LIMITS.diagramEdges),
-    }),
-    INVENTORY_LIMITS.diagrams,
-  ),
+  diagrams: diagramsSection,
+  /** The floors of the house plan; rooms name locations and access points name records. */
+  house: houseSection,
 });
 export type InventorySection = z.output<typeof inventorySectionSchema>;
-
-export const inventoryTransferRoutes = {
-  /** What an export with the inventory would carry, before asking for it. */
-  summary: defineRoute({
-    method: 'GET',
-    path: '/api/inventory/transfer',
-    access: 'session',
-    response: z.object({
-      assets: z.number(),
-      diagrams: z.number(),
-      characters: z.number(),
-      /** The largest file an import reads. */
-      limit: z.number(),
-    }),
-  }),
-};

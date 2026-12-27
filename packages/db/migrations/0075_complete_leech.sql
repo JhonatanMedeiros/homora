@@ -1,0 +1,1 @@
+ALTER TABLE `inventory_device_sightings` ADD `unlinked_at` integer;

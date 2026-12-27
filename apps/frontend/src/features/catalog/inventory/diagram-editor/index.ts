@@ -9,4 +9,5 @@ export * from './diagram-model';
 export * from './diagram-node-controls';
 export * from './diagram-screen';
 export * from './diagrams-view';
+export * from './editing-history';
 export * from './use-diagram-editor';

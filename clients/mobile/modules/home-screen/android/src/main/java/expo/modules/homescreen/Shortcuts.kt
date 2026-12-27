@@ -24,6 +24,8 @@ data class Shortcut(val id: String, val label: Label, val path: String)
 
 private fun encoded(value: String) = URLEncoder.encode(value, "UTF-8")
 
+fun networkPath(pairing: String?) = "network" + (pairing?.let { "?pairing=${encoded(it)}" }.orEmpty())
+
 fun servicePath(id: Int, pairing: String?) =
     "service/$id" + (pairing?.let { "?pairing=${encoded(it)}" }.orEmpty())
 

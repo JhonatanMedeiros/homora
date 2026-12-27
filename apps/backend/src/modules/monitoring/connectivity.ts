@@ -27,6 +27,21 @@ export function referenceKind(address: string): ReferenceKind {
 export type ReferenceReading = { kind: ReferenceKind; failing: boolean };
 
 /**
+ * A check shown as old: twice its interval without a new one, and never under two minutes. A check
+ * that never ran is not old, it is missing.
+ */
+export function isCheckStale(
+  intervalSeconds: number | null | undefined,
+  lastAttemptMs: number | null,
+  nowMs: number,
+): boolean {
+  if (lastAttemptMs === null) return false;
+  return (
+    nowMs - lastAttemptMs > Math.max(120_000, (intervalSeconds ?? CHECK_INTERVAL_DEFAULT) * 2_000)
+  );
+}
+
+/**
  * Kinds are independent. A public target is held when every reference of one applicable kind is
  * unavailable. A private target is held only by private references. A kind with no reference, or
  * with one that is not unavailable, does not hold.
