@@ -116,9 +116,18 @@ roteiro de dez minutos do primeiro card ao primeiro alerta, ou gere e visualize 
 - **Página pública de status** (desativada por padrão): um `/status` mínimo, somente leitura, que nunca expõe URLs nem
   detalhes internos.
 
+### Entender a sua rede
+
+- **Área de Rede:** dispositivos, Wi-Fi por ponto de acesso, tráfego das interfaces, verificações da internet e uma linha
+  do tempo das mudanças, lidos de TP-Link Omada, OpenWrt, MikroTik, UniFi Network ou OPNsense. O que cada um informa varia.
+- **Topologia, impacto de falhas e planta da casa:** como tudo se liga, o que uma falha pode levar junto e por quê, e uma
+  estimativa do sinal de Wi-Fi por cômodo. Tudo pode ser preenchido à mão, sem nenhuma integração.
+- **Somente leitura e privado:** dispositivos individuais só são coletados depois que você liga isso em uma conexão. Veja
+  [o guia](docs/pt-BR/user-guide/inventory.md#dispositivos-de-rede).
+
 ### Conectar
 
-- **Integrações somente leitura** ([14 no total](#integrações-compatíveis)) exibidas como **widgets dentro dos cards e nas
+- **Integrações somente leitura** ([20 no total](#integrações-compatíveis)) exibidas como **widgets dentro dos cards e nas
   páginas**. Uma conexão com falha nunca afeta os outros cards.
 - **Widgets sem conexão:** relógio, calendário, contagem regressiva, notas, clima, RSS e resumos de monitoramento. Veja a
   [galeria de widgets](docs/pt-BR/user-guide/widget-gallery.md).
@@ -239,7 +248,6 @@ Todas são **somente leitura**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Ta
 com instalações reais; as demais, com mocks e respostas de exemplo. Speedtest Tracker, OpenWrt, MikroTik, UniFi Network
 e OPNsense também rodaram como software real em ambiente virtual, sem hardware. Veja
 a [referência de integrações](docs/integrations.md#integration-status) e [como escrever uma](docs/adapters.md).
-O MikroTik está implementado e não validado: as fixtures foram escritas à mão a partir do manual do RouterOS 7.26, e nenhum roteador foi contatado.
 
 ## Seguro por projeto
 

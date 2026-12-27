@@ -803,6 +803,19 @@ release page, widgets and the watch after changing servers, physical devices and
   Not verified: real Proxmox or Beszel installations, scanning a printed label with a physical camera, a physical
   printer, screen readers, and very large inventories.
 
+### Network area
+
+- Connectivity overview, network devices, Wi-Fi by access point, interface and per-client traffic, events, topology,
+  failure impact and a house plan with an estimated Wi-Fi signal; TP-Link Omada, OpenWrt, MikroTik, UniFi Network and
+  OPNsense as read-only sources; two page widgets, a summary on the phone and watch, and aggregated MCP reads. See
+  [the guide](user-guide/inventory.md#network-devices) and ADRs [0073](decisions/0073-network-observations.md) to
+  [0085](decisions/0085-opnsense-dhcp-lease-privilege.md).
+- Validated with migration, route, MCP and interface tests, the end-to-end suite against the built image and a browser
+  check with synthetic data. OpenWrt, MikroTik, UniFi OS Server and OPNsense were also read as real software in virtual
+  machines; [integrations](integrations.md#integration-status) records the versions.
+- Not verified: any router, access point or console hardware; Wi-Fi clients of MikroTik and UniFi, seen only in
+  synthetic answers; the Wi-Fi estimate against a measured signal; the phone and watch summary on physical devices.
+
 ### Personalization (issues #502 to #507)
 
 - Theme Studio, a local theme catalog with safe files and reviewed CSS, per-page looks, scheduled wallpapers, a local

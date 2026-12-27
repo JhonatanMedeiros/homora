@@ -109,6 +109,15 @@ simulated scenarios (`bun run playground:build && bun run playground:preview`).
 - **Maintenance windows** that pause checks and keep planned work out of your statistics.
 - **Public status page** (off by default): a minimal read-only `/status` that never exposes URLs or internals.
 
+### Understand your network
+
+- **Network area:** devices, Wi-Fi by access point, interface traffic, internet checks and a timeline of changes, read
+  from TP-Link Omada, OpenWrt, MikroTik, UniFi Network or OPNsense. What each one reports varies.
+- **Topology, failure impact and a house plan:** how things connect, what a failure may take with it and why, and an
+  estimate of Wi-Fi signal per room. All of it can be filled in by hand, without any integration.
+- **Read-only and private:** individual devices are collected only after you turn it on for a connection. See
+  [the guide](docs/user-guide/inventory.md#network-devices).
+
 ### Keep track of the hardware
 
 - **Physical inventory:** equipment, installed parts and maintenance history, locations and racks, a manual IPv4 and
@@ -117,7 +126,7 @@ simulated scenarios (`bun run playground:build && bun run playground:preview`).
 
 ### Connect
 
-- **Read-only integrations** ([18 of them](#supported-integrations)) shown as **widgets inside cards and on pages**. A
+- **Read-only integrations** ([20 of them](#supported-integrations)) shown as **widgets inside cards and on pages**. A
   failing connection never affects other cards.
 - **Widgets that need no connection:** clock, calendar, countdown, notes, weather, RSS and monitoring summaries. See the
   [widget gallery](docs/user-guide/widget-gallery.md).
@@ -238,7 +247,6 @@ against live installations; the others were validated with mocks and documented 
 OpenWrt, MikroTik, UniFi Network and OPNsense also ran as real software in a virtual setup, without hardware. See the
 [integration reference](docs/integrations.md#integration-status) for each one's status and
 [how to write one](docs/adapters.md) for another service.
-MikroTik is implemented and unvalidated: its fixtures were written by hand from the RouterOS 7.26 manual, and no router was contacted.
 
 ## Safe by design
 
