@@ -80,6 +80,24 @@ A integração **OPNsense** foi **validada num firewall virtual 26.7 em 2026-12-
 
 Para criar uma integração, siga o [guia do SDK em inglês](/adapters). Para contêineres, veja [descoberta Docker](docker-discovery.md).
 
+## Escolha o que o widget mostra
+
+Em **Informações exibidas**, no diálogo do widget, desmarque o que não quer ver. A prévia abaixo da lista acompanha a
+escolha. Para abrir:
+
+- em um widget de cartão, pelo menu do cartão (botão direito ou toque longo, depois **Configurar** e o nome do widget)
+  ou em **Integrações → Widgets**;
+- em um widget de página ou do Resumo, por **Editar** no menu **⋯**.
+
+Cada widget guarda a própria escolha: a mesma conexão pode mostrar CPU em um cartão e só as VMs em uma página. Um
+widget de conexão mantém pelo menos um valor. Erros e avisos de dado antigo ou cortado sempre aparecem. Uma informação
+criada em uma versão futura do Homora já vem marcada. **Marcar todas** traz tudo de volta.
+
+O relógio continua com as opções próprias de segundos e data. Nota, links rápidos e calendário não têm o que ocultar.
+
+As exportações guardam essa escolha nos widgets locais. Uma versão anterior do Homora recusa um widget local com algo
+oculto; mostre tudo antes de exportar para ela.
+
 [Leia o guia completo de integrações e widgets em inglês](/user-guide/integrations-and-widgets).
 
 ## Contagem regressiva

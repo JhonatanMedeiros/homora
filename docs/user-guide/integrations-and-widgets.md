@@ -144,6 +144,24 @@ Each widget has a **⋯** menu to edit it (the type cannot change), move it, or 
 screen the menu is always visible, and you can drag widgets to reorder them. Exports include local and internal monitoring widgets; connected
 widgets appear as skipped in the import preview and must be recreated with a connection you choose.
 
+## Choose what a widget shows
+
+Under **Information shown** in a widget's dialog, uncheck what you do not want to see. The preview below the list
+follows your choice. Open it:
+
+- for a card widget, from the card's menu (right click or long press, then **Configure** and the widget's name), or on
+  **Integrations → Widgets**;
+- for a page or Summary widget, with **Edit** in its **⋯** menu.
+
+Each widget keeps its own choice: the same connection can show CPU on one card and only VMs on a page. A widget from a
+connection keeps at least one value. Errors and warnings about old or cut-off data are always shown. Information added
+by a later version of Homora appears checked. **Show all** brings everything back.
+
+The clock keeps its own seconds and date options. Notes, quick links and the calendar have nothing to hide.
+
+Exports keep this choice for local widgets. An older version of Homora rejects a local widget that hides something, so
+show everything before exporting to one.
+
 ## The top bar
 
 Turn it on in **Account → Preferences**. It shows the date, the time, and CPU, memory and disk usage from a

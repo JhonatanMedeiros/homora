@@ -9,6 +9,42 @@ Execute `bun run widget:create meu-widget` com um tipo único, minúsculo e sepa
 - Substitua as mensagens em inglês e português em `messages.en.ts` e `messages.pt-br.ts`. O registro gerado as reúne nos recursos do host.
 - Amplie o teste de definição e adicione testes de UI para comportamento, configuração inválida, acessibilidade e casos relevantes. Preserve configurações armazenadas e exportações portáveis ao alterar um widget.
 
+## Informações que a pessoa pode ocultar
+
+Todo widget declara `fields`: as informações que a pessoa pode deixar de fora em **Informações exibidas**, no diálogo
+do widget. O campo é obrigatório, então um widget novo precisa decidir. Veja o
+[ADR 0086](../decisions/0086-widget-shown-information.md) (em inglês).
+
+```ts
+// definition.ts
+fields: [
+  { id: 'wind', label: 'widgetField.weather.wind' },
+  { id: 'forecast', label: 'widgetField.weather.forecast' },
+],
+```
+
+```tsx
+// ui/index.tsx
+const shows = shownFields(config); // de '../../../ui/host.js'
+return shows('wind') && <p>{data.wind}</p>;
+```
+
+- Declare o que é opcional: um detalhe, uma linha secundária, um gráfico, um grupo de contagens. A lista ou o gráfico
+  que é o widget inteiro não é um campo, nem o único nome de uma linha. Sem nada opcional, declare `fields: []`.
+- Nunca permita ocultar erros, avisos de dado desatualizado ou de lista cortada ("mostrando 5 de 12").
+- Nomeie cada campo com uma chave de mensagem, `widgetField.<widget>.<id>`, em `messages.en.ts` e
+  `messages.pt-br.ts`.
+- O id começa com letra minúscula, tem só letras, dígitos e hífens e no máximo 40 caracteres. **Nunca renomeie nem
+  reaproveite um id publicado**: as configurações salvas guardam os ids que a pessoa ocultou.
+- `parseConfig` e `portableConfig` não enxergam `hiddenFields`; o `defineWidget` cuida disso em volta deles. Nada mais
+  no widget precisa validar ou copiar esse valor.
+- Uma informação criada depois aparece sozinha, porque só os ids ocultos são salvos.
+- Retire do layout o que foi ocultado, sem deixar linha, título ou separador vazio.
+- Teste que ocultar um campo o remove e que o widget continua legível com todos os campos ocultos.
+
+Um widget do Resumo declara os campos em `packages/widgets/src/summary.ts`, com os rótulos em
+`summary-messages.*.ts`; o desenho dele recebe `shows`.
+
 Execute os testes específicos, `bun run check` e `bun run build`; valide a galeria e os layouts relevantes no navegador e registre o que não foi verificado. O scaffold é interno e não é uma API de plugins nem uma autorização para acesso à rede.
 
 Widgets de página podem declarar `sizes: ['normal', 'wide']` na definição quando esse escopo for aprovado; omitir o campo significa apenas normal. O host guarda a escolha. Largo ocupa duas colunas na faixa a partir de `sm` e aparece normal no painel lateral e em telas pequenas; todo widget deve funcionar na largura normal.
