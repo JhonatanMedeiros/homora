@@ -26,4 +26,6 @@ export const en = {
   'certificate.state.maintenance': 'Maintenance',
   'certificate.state.blocked': 'Blocked',
   'certificate.state.unknown': 'Unknown',
+  'widgetField.certificate.prior': 'Previous observation',
+  'widgetField.certificate.note': 'Note about validity',
 } as const;

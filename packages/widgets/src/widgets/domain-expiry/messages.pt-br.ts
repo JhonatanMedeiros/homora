@@ -35,4 +35,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   'domainExpiryWidget.expiredToday': 'Expirou hoje',
   'domainExpiryWidget.expiresToday': 'Expira hoje',
   'domainExpiryWidget.noExpiryDate': 'Sem data de expiração RDAP',
+  'widgetField.domainExpiry.detail': 'Detalhe de dias restantes',
 };

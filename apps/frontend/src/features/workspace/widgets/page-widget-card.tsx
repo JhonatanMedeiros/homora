@@ -1,6 +1,7 @@
 import { cn } from '@homora/ui/lib/utils';
 import { ConnectionLogo } from './gallery/index';
 import { CardWidgets } from './card-widgets';
+import { hiddenFieldsOf } from './hidden-fields';
 import { PageWidgetMenu } from './page-widget-menu';
 import { savePageWidget } from './readings/index';
 import { WidgetErrorBoundary } from './widget-error-boundary';
@@ -85,6 +86,7 @@ export function PageWidgetCard({
       type: item.type,
       name: displayName,
       serviceId: null,
+      hiddenFields: hiddenFieldsOf(item.config),
     },
   };
   const missingConnection = item.connectionId !== null && !loading && !connection;
@@ -104,7 +106,8 @@ export function PageWidgetCard({
       type: item.type,
       name: item.name,
       connectionId: item.connectionId,
-      config: ui ? (config ?? ui.defaultConfig) : {},
+      // A connection widget has no editor; its configuration is only what it hides.
+      config: ui ? (config ?? ui.defaultConfig) : item.config,
       size: item.size,
     });
   };
@@ -115,7 +118,7 @@ export function PageWidgetCard({
         type: item.type,
         name: item.name,
         connectionId: item.connectionId,
-        config: ui ? item.config : {},
+        config: item.config,
         size: item.size,
       }),
     );
@@ -183,7 +186,12 @@ export function PageWidgetCard({
             <p>{t('cardWidget.invalid')}</p>
           )
         ) : (
-          <CardWidgets widgets={[state]} layout="page" />
+          <CardWidgets
+            widgets={[
+              { ...state, widget: { ...state.widget, hiddenFields: base.widget.hiddenFields } },
+            ]}
+            layout="page"
+          />
         )}
       </WidgetErrorBoundary>
       <PageWidgetMenu

@@ -22,4 +22,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'beszelSummary.pending': 'Pendente',
   'beszelSummary.stale': 'Desatualizado',
   'beszelSummary.unknown': 'Desconhecido',
+  'widgetField.beszel.counts': 'Contagem por estado',
+  'widgetField.beszel.cpu': 'CPU',
+  'widgetField.beszel.memory': 'Memória',
+  'widgetField.beszel.disk': 'Disco',
+  'widgetField.beszel.updated': 'Horários de atualização',
 };

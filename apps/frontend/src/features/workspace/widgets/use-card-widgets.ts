@@ -1,5 +1,5 @@
 import type { WidgetState } from '@homora/widgets';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import {
   widgetStats,
   type IntegrationWidget,
@@ -19,6 +19,18 @@ export type CardWidgetState = { widget: IntegrationWidget } & (
 
 const REFRESH_MS = 60_000;
 
+let version = 0;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+/** Read the widgets again now, after one of them was changed from a card. */
+export function reloadCardWidgets() {
+  version += 1;
+  for (const listener of listeners) listener();
+}
+
 /**
  * Widgets attached to cards, grouped by card. Each connection is queried once per cycle,
  * even if multiple widgets use it; failure of one does not affect others or the rest of the page.
@@ -26,6 +38,7 @@ const REFRESH_MS = 60_000;
  */
 export function useCardWidgets(reloadKey?: unknown): Record<number, CardWidgetState[]> {
   const [byService, setByService] = useState<Record<number, CardWidgetState[]>>({});
+  const changes = useSyncExternalStore(subscribe, () => version);
 
   usePolling(
     async (signal) => {
@@ -80,7 +93,7 @@ export function useCardWidgets(reloadKey?: unknown): Record<number, CardWidgetSt
       );
     },
     REFRESH_MS,
-    { resetKey: reloadKey },
+    { resetKey: `${String(reloadKey)}:${changes}` },
   );
 
   return byService;

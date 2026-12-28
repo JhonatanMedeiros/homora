@@ -28,4 +28,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'latencyWidget.state.maintenance': 'Manutenção',
   'latencyWidget.state.blocked': 'Bloqueado',
   'latencyWidget.state.unknown': 'Desconhecido',
+  'widgetField.latency.chart': 'Gráfico',
+  'widgetField.latency.scale': 'Escala e ajuda',
+  'widgetField.latency.values': 'Lista de valores',
 };

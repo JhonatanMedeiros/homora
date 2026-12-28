@@ -22,4 +22,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   'rssWidget.stale': 'Exibindo entradas em cache; a atualização falhou.',
   'rssWidget.openEntry': 'Abrir entrada em nova aba: {title}',
   'rssWidget.noDate': 'Sem data',
+  'widgetField.rss.date': 'Data de cada item',
 };

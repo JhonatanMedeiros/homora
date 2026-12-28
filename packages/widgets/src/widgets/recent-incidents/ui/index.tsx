@@ -6,7 +6,7 @@ import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
 import { Input } from '@homora/ui/input';
 import { Checkbox } from '@homora/ui/checkbox';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   defaultRecentIncidentsConfig,
@@ -36,6 +36,7 @@ export function RecentIncidentsView({ config }: { config: RecentIncidentsConfig 
   // oxlint-disable-next-line react/purity -- durations are measured from the time of this render
   const now = Date.now();
   const items = recentIncidents(reading.data.items, config, now);
+  const shows = shownFields(config);
   const format = (at: number) => dates.format(at, { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -83,17 +84,24 @@ export function RecentIncidentsView({ config }: { config: RecentIncidentsConfig 
                         <span className="text-destructive">{t('incWidget.ongoing')}</span>
                       )}
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {start}
-                      {end !== null && (
-                        <>
-                          {' '}
-                          <span aria-hidden="true">→</span> {end}
-                        </>
-                      )}{' '}
-                      · {duration}
-                    </span>
-                    {wide && (
+                    {(shows('times') || shows('duration')) && (
+                      <span className="text-xs text-muted-foreground">
+                        {shows('times') && (
+                          <>
+                            {start}
+                            {end !== null && (
+                              <>
+                                {' '}
+                                <span aria-hidden="true">→</span> {end}
+                              </>
+                            )}
+                          </>
+                        )}
+                        {shows('times') && shows('duration') && ' · '}
+                        {shows('duration') && duration}
+                      </span>
+                    )}
+                    {shows('reason') && wide && (
                       <span className="hidden text-xs text-muted-foreground sm:block">
                         {t('incWidget.reason', { reason })}
                       </span>

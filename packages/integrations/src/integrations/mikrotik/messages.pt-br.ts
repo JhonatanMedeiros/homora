@@ -13,4 +13,5 @@ export const ptBR: Record<keyof typeof en, string> = {
     'O endereço HTTPS do serviço REST do roteador, sem caminho. O nome precisa constar no certificado; anexe abaixo esse certificado ou a CA dele.',
   'integration.mikrotik.username.help':
     'Um usuário dedicado, num grupo só com as políticas read, api e rest-api. Não use o grupo read embutido.',
+  'mikrotik.field.interfaces': 'Tráfego por interface',
 };

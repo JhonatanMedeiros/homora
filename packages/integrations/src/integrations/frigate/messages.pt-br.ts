@@ -14,4 +14,6 @@ export const ptBR = {
   'frigate.quality.unusable': 'Inutilizável',
   'frigate.reconnects': 'Reconexões (1 h)',
   'frigate.stalls': 'Paradas (1 h)',
+  'frigate.field.eventTypes': 'Tipos de evento',
+  'frigate.field.cameras': 'Câmeras',
 } as const;

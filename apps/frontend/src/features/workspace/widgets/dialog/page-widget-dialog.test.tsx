@@ -139,3 +139,31 @@ it('shows validation instead of a save error and retains real save errors for va
   );
   expect(screen.getByText(props.error)).toBeTruthy();
 });
+
+it('previews a connection widget, which has no screen of its own, without what is hidden', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) =>
+      url === '/api/connections/10/data'
+        ? new Response(
+            JSON.stringify({
+              data: { up: 6, down: 7, pending: 0, maintenance: 0, unknown: 0 },
+              checkedAt: '2026-11-10T12:00:00.000Z',
+            }),
+          )
+        : new Response('[]'),
+    ),
+  );
+  renderDialog({
+    id: 1,
+    pageId: 1,
+    type: 'uptime-kuma',
+    name: 'Sites',
+    config: { hiddenFields: ['down'] },
+    connectionId: 10,
+    size: 'normal',
+  });
+
+  expect(await screen.findByText('6')).toBeTruthy();
+  expect(screen.queryByText('7')).toBeNull();
+});

@@ -68,7 +68,7 @@ export function renderManifestDisplay(
     if (stat.hideWhenZero !== undefined && data[stat.hideWhenZero] === 0) continue;
     const text = fill(stat.value);
     if (text === null) return null;
-    stats.push({ label: translate(stat.labelKey, stat.label), value: text });
+    stats.push({ field: stat.field, label: translate(stat.labelKey, stat.label), value: text });
   }
   return { summary, stats };
 }

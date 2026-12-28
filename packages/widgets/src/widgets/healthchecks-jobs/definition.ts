@@ -6,6 +6,11 @@ export const widgetHealthchecksJobsWidget = defineWidget<Config>({
   type: 'healthchecks-jobs',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'lastPing', label: 'widgetField.healthchecks.lastPing' },
+    { id: 'source', label: 'widgetField.healthchecks.source' },
+    { id: 'updated', label: 'widgetField.healthchecks.updated' },
+  ],
   source: { contract: 'integration:healthchecks', version: 1 },
   sizes: ['normal', 'wide'],
   portable: true,

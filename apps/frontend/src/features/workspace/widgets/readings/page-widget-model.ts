@@ -13,7 +13,8 @@ export const widgetName = (item: PageWidget) => {
 
 /** Whether one of the Summary's own widgets has anything to choose. */
 export const hasSummaryOptions = (item: PageWidget) =>
-  isSummaryWidgetType(item.type) && summaryOptions[item.type].length > 0;
+  isSummaryWidgetType(item.type) &&
+  (summaryOptions[item.type].length > 0 || (resolveWidget(item.type)?.fields.length ?? 0) > 0);
 
 /** A widget that hides itself after a date, and the date has passed. */
 export const isExpiredWidget = (item: PageWidget, now: Date) =>

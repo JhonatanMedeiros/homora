@@ -25,6 +25,10 @@ export const widgetMaintenanceScheduleWidget = defineWidget<MaintenanceConfig>({
   type: 'maintenance-schedule',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'times', label: 'widgetField.maintenance.times' },
+    { id: 'timezone', label: 'widgetField.maintenance.timezone' },
+  ],
   source: monitoringSources.maintenance,
   portable: true,
   sizes: ['normal', 'wide'],

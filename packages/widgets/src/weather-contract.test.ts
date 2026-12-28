@@ -12,6 +12,7 @@ it('lets a minimal host resolve only exact, versioned weather source contracts',
     type: 'synthetic-weather',
     version: 1,
     locations: ['page'],
+    fields: [],
     source: weatherSources.weather,
     parseConfig: (value: unknown) => value,
   });

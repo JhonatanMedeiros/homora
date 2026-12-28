@@ -12,7 +12,11 @@ const config = {
 const NOW = 1_780_315_200_000;
 const inputError = (code: string) => new Error(code);
 const page = (start: number) =>
-  Array.from({ length: 200 }, (_, index) => ({ label: 'person', start_time: start - index }));
+  Array.from({ length: 200 }, (_, index) => ({
+    field: 'eventTypes',
+    label: 'person',
+    start_time: start - index,
+  }));
 const serve = (events: (path: URL) => unknown) =>
   vi.fn<IntegrationTransport>(async ({ path }) => ({
     status: 200,
@@ -82,16 +86,20 @@ describe('frigate card', () => {
         { name: 'garage', state: 'offline', ...idle },
       ],
       counts: { online: 1, offline: 1, disabled: 1, unknown: 0 },
-      events: { total: 1000, truncated: true, labels: [{ label: 'person', count: 1000 }] },
+      events: {
+        total: 1000,
+        truncated: true,
+        labels: [{ field: 'eventTypes', label: 'person', count: 1000 }],
+      },
     });
     expect(stats).toEqual([
-      { label: 'frigate.camerasOnline', value: '1/2' },
-      { label: 'frigate.events', value: '1000+' },
-      { label: 'person', value: '1000+' },
-      { label: 'frigate.reconnects', value: '2' },
-      { label: 'garage', value: 'frigate.offline' },
-      { label: 'front', value: '10 FPS · frigate.quality.fair' },
-      { label: 'attic', value: 'frigate.disabled' },
+      { field: 'camerasOnline', label: 'frigate.camerasOnline', value: '1/2' },
+      { field: 'events', label: 'frigate.events', value: '1000+' },
+      { field: 'eventTypes', label: 'person', value: '1000+' },
+      { field: 'reconnects', label: 'frigate.reconnects', value: '2' },
+      { field: 'cameras', label: 'garage', value: 'frigate.offline' },
+      { field: 'cameras', label: 'front', value: '10 FPS · frigate.quality.fair' },
+      { field: 'cameras', label: 'attic', value: 'frigate.disabled' },
     ]);
   });
 
@@ -101,7 +109,11 @@ describe('frigate card', () => {
       counts: { online: 0, offline: 1, disabled: 0, unknown: 0 },
       events: { total: 0, truncated: false, labels: [] },
     });
-    expect(stats?.at(-1)).toEqual({ label: 'driveway_north_en…', value: 'frigate.offline' });
+    expect(stats?.at(-1)).toEqual({
+      field: 'cameras',
+      label: 'driveway_north_en…',
+      value: 'frigate.offline',
+    });
   });
 
   it('shows nothing for data it did not produce', () => {

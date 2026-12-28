@@ -734,8 +734,12 @@ describe('leakage', () => {
     expect(presentation.placeholderCount).toBe(4);
     expect(stats).toEqual(
       expect.arrayContaining([
-        { label: 'mikrotik.interfacesUp', value: '3/3' },
-        { label: 'bridge · mikrotik.receivedSent', value: '0\u00A0B / 0\u00A0B' },
+        { field: 'interfacesUp', label: 'mikrotik.interfacesUp', value: '3/3' },
+        {
+          field: 'interfaces',
+          label: 'bridge · mikrotik.receivedSent',
+          value: '0\u00A0B / 0\u00A0B',
+        },
       ]),
     );
     expect(presentation.stats({ ...summary, mac: '00:00:5e:00:53:10' })).toBeNull();
@@ -766,10 +770,12 @@ describe('leakage', () => {
       bytes: (value) => `${value} B`,
     });
     expect(pt.stats(partial)).toContainEqual({
+      field: 'notice',
       label: ptBR['mikrotik.notRead'],
       value: 'recursos do sistema, interfaces',
     });
     expect(english.stats(partial)).toContainEqual({
+      field: 'notice',
       label: en['mikrotik.notRead'],
       value: 'system resource, interfaces',
     });

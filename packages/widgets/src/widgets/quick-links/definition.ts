@@ -28,6 +28,7 @@ export const widgetQuickLinksWidget = defineWidget<QuickLinksConfig>({
   type: 'quick-links',
   version: 1,
   locations: ['page'],
+  fields: [],
   source: null,
   portable: true,
   sizes: ['normal', 'wide'],

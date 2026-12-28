@@ -59,5 +59,14 @@ export const omadaDefinition: CodeDefinition = {
       errorCode: 'invalid-token',
     },
   ],
+  widgetFields: [
+    { id: 'clients', label: 'omada.clients' },
+    { id: 'wirelessWired', label: 'omada.wirelessWired' },
+    { id: 'ap', label: 'omada.ap' },
+    { id: 'switch', label: 'omada.switch' },
+    { id: 'gateway', label: 'omada.gateway' },
+    { id: 'otherDevices', label: 'omada.otherDevices' },
+    { id: 'alerts', label: 'omada.alerts' },
+  ],
   display: 'custom',
 };

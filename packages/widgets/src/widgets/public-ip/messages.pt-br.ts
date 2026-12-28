@@ -32,4 +32,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'publicIpWidget.refresh': 'Atualizar IP público',
   'publicIpWidget.hiddenIpv4': 'Endereço IPv4 oculto',
   'publicIpWidget.hiddenIpv6': 'Endereço IPv6 oculto',
+  'widgetField.publicIp.provider': 'Provedor',
+  'widgetField.publicIp.lastChecked': 'Última consulta',
 };

@@ -25,4 +25,6 @@ export const en = {
     'Leave all unchecked to include all. Renamed or removed selections must be updated here.',
   'maintenance.scopeError': 'Could not load pages and groups.',
   'maintenance.openHeartbeat': 'Open heartbeats',
+  'widgetField.maintenance.times': 'Start and end',
+  'widgetField.maintenance.timezone': 'Time zone',
 } as const;

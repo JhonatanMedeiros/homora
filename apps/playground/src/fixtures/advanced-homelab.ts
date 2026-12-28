@@ -336,6 +336,7 @@ export function buildAdvancedHomelab(now: number): ScenarioState {
       type: 'proxmox',
       name: 'Lab Cluster',
       serviceId: BASE + 21,
+      hiddenFields: [],
     },
     {
       id: BASE + 162,
@@ -343,6 +344,7 @@ export function buildAdvancedHomelab(now: number): ScenarioState {
       type: 'pi-hole',
       name: 'Pi-hole DNS',
       serviceId: BASE + 23,
+      hiddenFields: [],
     },
   ];
 

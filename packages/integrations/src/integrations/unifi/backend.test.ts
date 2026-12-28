@@ -671,7 +671,11 @@ describe('UniFi presentation', () => {
     const view = createUnifiPresentation((key) => key);
     const data = await setup().adapter.collect(config);
     const stats = view.stats({ ...data, mac: '00:00:5e:00:53:10', name: 'Synthetic phone' });
-    expect(stats).toContainEqual({ label: 'unifi.notReported', value: 'unifi.notReportedValue' });
+    expect(stats).toContainEqual({
+      field: 'notice',
+      label: 'unifi.notReported',
+      value: 'unifi.notReportedValue',
+    });
     expect(JSON.stringify(stats)).not.toMatch(/00:00:5e|Synthetic phone/);
     expect(view.stats({ clients: { total: 1e20 } })).toBeNull();
     expect(view.placeholderCount).toBe(7);

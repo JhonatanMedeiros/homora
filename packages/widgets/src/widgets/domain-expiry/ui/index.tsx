@@ -5,7 +5,7 @@ import { Button } from '@homora/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { Skeleton } from '@homora/ui/skeleton';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   DEFAULT_WARN_DAYS,
@@ -109,6 +109,7 @@ export function DomainExpiryContent({
 
   const { data, stale } = reading;
   const heading = config.title.trim();
+  const shows = shownFields(config);
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -197,7 +198,7 @@ export function DomainExpiryContent({
                   {formattedDate && entry.expiresAt !== null && (
                     <time dateTime={new Date(entry.expiresAt).toISOString()}>{formattedDate}</time>
                   )}
-                  {detailText && <span>{detailText}</span>}
+                  {shows('detail') && detailText && <span>{detailText}</span>}
                   {wide && (
                     <Badge variant={badgeVariant} className="shrink-0">
                       {badgeLabel}

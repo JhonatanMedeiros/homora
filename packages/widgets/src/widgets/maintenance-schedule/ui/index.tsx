@@ -2,7 +2,7 @@ import { CalendarClock } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Empty, EmptyHeader, EmptyTitle } from '@homora/ui/empty';
 import { Skeleton } from '@homora/ui/skeleton';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields, showAllFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   defaultMaintenanceConfig,
@@ -15,10 +15,19 @@ import { Editor } from './editor.js';
 export function MaintenanceView({ config }: { config: MaintenanceConfig }) {
   const { monitoring } = useWidgetHost();
   return (
-    <MaintenanceContent reading={useMaintenanceReading(config, monitoring?.readMaintenance)} />
+    <MaintenanceContent
+      reading={useMaintenanceReading(config, monitoring?.readMaintenance)}
+      shows={shownFields(config)}
+    />
   );
 }
-export function MaintenanceContent({ reading }: { reading: MaintenanceReading }) {
+export function MaintenanceContent({
+  reading,
+  shows = showAllFields,
+}: {
+  reading: MaintenanceReading;
+  shows?: (field: string) => boolean;
+}) {
   const { t, dates, openMonitor } = useWidgetHost();
   if (reading.status === 'loading')
     return (
@@ -41,7 +50,7 @@ export function MaintenanceContent({ reading }: { reading: MaintenanceReading })
           {t('maintenance.stale', { time: format(data.generatedAt) })}
         </p>
       )}
-      {data.items.length > 0 && (
+      {shows('timezone') && data.items.length > 0 && (
         <p className="text-xs text-muted-foreground">
           {t('maintenance.timezone', { zone: dates.zone() })}
         </p>
@@ -87,11 +96,13 @@ export function MaintenanceContent({ reading }: { reading: MaintenanceReading })
                       <span>{state}</span>
                       {!item.hasService && <span>{t('maintenance.probe')}</span>}
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {start}
-                      <br />
-                      {end}
-                    </span>
+                    {shows('times') && (
+                      <span className="text-xs text-muted-foreground">
+                        {start}
+                        <br />
+                        {end}
+                      </span>
+                    )}
                   </span>
                 </Button>
               </li>

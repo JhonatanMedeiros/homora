@@ -22,7 +22,7 @@ const json = (body: unknown) => () => new Response(JSON.stringify(body));
 it('displays CPU, memory, and disk from Proxmox without exposing VMs and containers', async () => {
   stubApi({
     '/api/widgets': json([
-      { id: 1, integrationId: 9, type: 'proxmox', name: 'PVE', serviceId: null },
+      { id: 1, integrationId: 9, type: 'proxmox', name: 'PVE', serviceId: null, hiddenFields: [] },
     ]),
     '/api/connections/9/data': json({
       data: {
@@ -73,7 +73,7 @@ it('queries the selected connection even without a widget', async () => {
 it('warns when system resources fail to load', async () => {
   stubApi({
     '/api/widgets': json([
-      { id: 1, integrationId: 9, type: 'proxmox', name: 'PVE', serviceId: null },
+      { id: 1, integrationId: 9, type: 'proxmox', name: 'PVE', serviceId: null, hiddenFields: [] },
     ]),
     '/api/connections/9/data': () => new Response('{}', { status: 502 }),
   });
@@ -92,7 +92,7 @@ it('accepts Proxmox responses without disk and rejects invalid disk values', () 
 it('says the selected node is unavailable instead of showing cluster totals', async () => {
   stubApi({
     '/api/widgets': json([
-      { id: 1, integrationId: 9, type: 'proxmox', name: 'PVE', serviceId: null },
+      { id: 1, integrationId: 9, type: 'proxmox', name: 'PVE', serviceId: null, hiddenFields: [] },
     ]),
     '/api/connections/9/data': json({ data: { unavailable: true } }),
   });
@@ -100,6 +100,6 @@ it('says the selected node is unavailable instead of showing cluster totals', as
   await waitFor(() => expect(screen.getByText('Nó selecionado indisponível')).toBeTruthy());
   expect(screen.queryByText(/%/)).toBeNull();
   expect(widgetStats('proxmox', { unavailable: true })).toEqual([
-    { label: 'Nó', value: 'Nó indisponível' },
+    { field: 'notice', label: 'Nó', value: 'Nó indisponível' },
   ]);
 });

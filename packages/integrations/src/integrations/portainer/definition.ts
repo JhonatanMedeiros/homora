@@ -41,9 +41,20 @@ export const portainerManifest: IntegrationManifest = {
   display: {
     summary: { text: 'Environments: {environments} · Up: {up} · Down: {down}' },
     stats: [
-      { label: 'Environments', labelKey: 'stat.environments', value: '{environments}' },
-      { label: 'Up', labelKey: 'stat.up', value: '{up}' },
-      { label: 'Down', labelKey: 'stat.down', value: '{down}', hideWhenZero: 'down' },
+      {
+        label: 'Environments',
+        labelKey: 'stat.environments',
+        field: 'environments',
+        value: '{environments}',
+      },
+      { label: 'Up', labelKey: 'stat.up', field: 'up', value: '{up}' },
+      {
+        label: 'Down',
+        labelKey: 'stat.down',
+        field: 'down',
+        value: '{down}',
+        hideWhenZero: 'down',
+      },
     ],
   },
 };

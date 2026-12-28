@@ -1,3 +1,4 @@
+import type { WidgetField } from '@homora/widgets';
 import { integrationDefinitions } from './generated/definitions.js';
 
 /**
@@ -144,6 +145,8 @@ export type DisplayValue = {
   map?: Readonly<Record<string, { text: string; key?: string }>>;
 };
 export type DisplayStat = {
+  /** Stable id of this information, so that a person can hide it. */
+  field: string;
   label: string;
   labelKey?: string;
   /** Template over value names: `{name}`. */
@@ -206,7 +209,12 @@ export type IntegrationManifest = Identity & {
   messages?: { notFound?: string };
 };
 /** Adapters that stay code (multi-request, CA pinning, large payload). Metadata only. */
-export type CodeDefinition = Identity & { kind: 'code'; display: 'custom' };
+export type CodeDefinition = Identity & {
+  kind: 'code';
+  display: 'custom';
+  /** Information a person can hide; every value of the presentation names one, or `notice`. */
+  widgetFields: readonly WidgetField[];
+};
 export type IntegrationDefinition = IntegrationManifest | CodeDefinition;
 
 export * from './generated/definitions.js';
@@ -217,6 +225,18 @@ export const integrationDefinition = (type: string) =>
 /** Match the shape of an inventory, independent of the integration's identifier. */
 export const hasInventoryDomain = (type: string, domain: 'hosts' | 'resources'): boolean =>
   integrationDefinition(type)?.inventoryDomain === domain;
+
+/** What the widget of a type can leave out: declared by code, read from the display of a manifest. */
+export function integrationWidgetFields(type: string): readonly WidgetField[] {
+  const definition = integrationDefinition(type);
+  if (!definition) return [];
+  return definition.kind === 'code'
+    ? definition.widgetFields
+    : definition.display.stats.map((stat) => ({
+        id: stat.field,
+        label: stat.labelKey ?? stat.label,
+      }));
+}
 
 export const hasSystemTelemetry = (type: string): boolean =>
   integrationDefinition(type)?.systemTelemetry === true;

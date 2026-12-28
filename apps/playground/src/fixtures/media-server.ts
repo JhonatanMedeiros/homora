@@ -226,6 +226,7 @@ export function buildMediaServer(now: number): ScenarioState {
       type: 'jellyfin',
       name: 'Jellyfin Server',
       serviceId: BASE + 21,
+      hiddenFields: [],
     },
   ];
 

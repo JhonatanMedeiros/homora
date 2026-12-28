@@ -152,11 +152,11 @@ describe('OPNsense reads', () => {
       notRead: ['uptime'],
     });
     expect(stats).toEqual([
-      { label: 'opnsense.version', value: 'OPNsense 26.7.11-amd64' },
-      { label: 'opnsense.uptime', value: '1 h 2 min' },
-      { label: 'opnsense.states', value: '0 / 10' },
-      { label: 'LAN · opnsense.receivedSent', value: '0\u00A0B / 0\u00A0B' },
-      { label: 'opnsense.notRead', value: 'opnsense.notRead.uptime' },
+      { field: 'version', label: 'opnsense.version', value: 'OPNsense 26.7.11-amd64' },
+      { field: 'uptime', label: 'opnsense.uptime', value: '1 h 2 min' },
+      { field: 'states', label: 'opnsense.states', value: '0 / 10' },
+      { field: 'interfaces', label: 'LAN · opnsense.receivedSent', value: '0\u00A0B / 0\u00A0B' },
+      { field: 'notice', label: 'opnsense.notRead', value: 'opnsense.notRead.uptime' },
     ]);
     const ptPresentation = createOpnSensePresentation(
       (key) => ptBR[key as keyof typeof ptBR] ?? key,
@@ -174,10 +174,12 @@ describe('OPNsense reads', () => {
       notRead: ['version', 'uptime', 'states', 'interfaces'],
     };
     expect(ptPresentation.stats(allUnread)).toContainEqual({
+      field: 'notice',
       label: ptBR['opnsense.notRead'],
       value: 'versão, tempo ligado, estados, interfaces',
     });
     expect(enPresentation.stats(allUnread)).toContainEqual({
+      field: 'notice',
       label: en['opnsense.notRead'],
       value: 'version, uptime, states, interfaces',
     });
@@ -259,6 +261,7 @@ describe('OPNsense reads', () => {
     });
     expect(stats).not.toBeNull();
     expect(stats).toContainEqual({
+      field: 'notice',
       label: 'opnsense.interfacesTruncated',
       value: 'opnsense.interfacesTruncatedValue',
     });

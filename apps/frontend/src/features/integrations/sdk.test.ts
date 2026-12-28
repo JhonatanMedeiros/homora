@@ -13,13 +13,13 @@ const translate = (_key: string | undefined, fallback: string, params?: Record<s
 it('provides built-in widget presentations and placeholders without host registrations', () => {
   const catalog = createPresentationCatalog((key) => key, format);
   expect(catalog.get('proxmox')?.stats({ unavailable: true })).toEqual([
-    { label: 'stat.node', value: 'stat.nodeUnavailable' },
+    { field: 'notice', label: 'stat.node', value: 'stat.nodeUnavailable' },
   ]);
   expect(
     catalog.get('coolify')?.stats({ total: 1, running: 1, degraded: 0, stopped: 0, unknown: 0 }),
   ).toEqual([
-    { label: 'resources.stat.total', value: '1' },
-    { label: 'resources.stat.running', value: '1' },
+    { field: 'total', label: 'resources.stat.total', value: '1' },
+    { field: 'running', label: 'resources.stat.running', value: '1' },
   ]);
   expect(catalog.get('__proto__')).toBeUndefined();
   expect(catalog.placeholderCount('jellyfin')).toBe(2);
@@ -38,13 +38,14 @@ it("writes a presentation's numbers the way the language on screen does", () => 
   });
   // No-break spaces: a narrow screen must not end a line between a number and its unit.
   expect(openwrt).toContainEqual({
+    field: 'interfaces',
     label: 'wan · openwrt.receivedSent',
     value: '464,5\u00A0GB / 0\u00A0B',
   });
   const pihole = catalog
     .get('pi-hole')
     ?.stats({ queries: 10, blocked: 2, percent: 34.5, domains: 3, blocking: 'enabled' });
-  expect(pihole).toContainEqual({ label: 'pihole.percent', value: '34,5%' });
+  expect(pihole).toContainEqual({ field: 'percent', label: 'pihole.percent', value: '34,5%' });
   setLocale('en');
 });
 
@@ -54,8 +55,8 @@ it('renders manifest data with injected translation and rejects malformed data',
   ).toEqual({
     summary: 'Server: Home · Version: 1',
     stats: [
-      { label: 'Server', value: 'Home' },
-      { label: 'Version', value: '1' },
+      { field: 'server', label: 'Server', value: 'Home' },
+      { field: 'version', label: 'Version', value: '1' },
     ],
   });
   expect(renderManifestDisplay(jellyfinManifest.display, { name: 1 }, translate)).toBeNull();
@@ -76,8 +77,8 @@ it('omits zero-valued optional metrics', () => {
     translate,
   );
   expect(result?.stats).toEqual([
-    { label: 'Up', value: '1' },
-    { label: 'Down', value: '0' },
+    { field: 'up', label: 'Up', value: '1' },
+    { field: 'down', label: 'Down', value: '0' },
   ]);
 });
 

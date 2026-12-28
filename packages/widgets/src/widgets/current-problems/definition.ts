@@ -33,6 +33,10 @@ export const widgetProblemsWidget = defineWidget<ProblemsConfig>({
   type: 'current-problems',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'lastCheck', label: 'widgetField.problems.lastCheck' },
+    { id: 'unmeasured', label: 'widgetField.problems.unmeasured' },
+  ],
   source: monitoringSources.problems,
   portable: true,
   defaultConfig: defaultProblemsConfig,

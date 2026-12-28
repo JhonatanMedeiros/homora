@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Hourglass } from 'lucide-react';
 import { countdownRemaining, type CountdownConfig } from '../../../countdown.js';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 
 export function Countdown({ config }: { config: CountdownConfig }) {
   const { locale, dates } = useWidgetHost();
@@ -49,9 +49,11 @@ export function Countdown({ config }: { config: CountdownConfig }) {
         {remaining}
         {extra}
       </span>
-      <time dateTime={result.target.toISOString()} className="text-sm text-muted-foreground">
-        {date} ({zone})
-      </time>
+      {shownFields(config)('date') && (
+        <time dateTime={result.target.toISOString()} className="text-sm text-muted-foreground">
+          {date} ({zone})
+        </time>
+      )}
     </div>
   );
 }

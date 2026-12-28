@@ -47,5 +47,11 @@ export const opnsenseDefinition: CodeDefinition = {
       warningKey: 'integration.opnsense.readDhcpLeases.warning',
     }),
   ],
+  widgetFields: [
+    { id: 'version', label: 'opnsense.version' },
+    { id: 'uptime', label: 'opnsense.uptime' },
+    { id: 'states', label: 'opnsense.states' },
+    { id: 'interfaces', label: 'opnsense.field.interfaces' },
+  ],
   display: 'custom',
 };

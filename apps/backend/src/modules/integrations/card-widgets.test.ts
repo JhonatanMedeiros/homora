@@ -81,3 +81,54 @@ it('attaches a widget to a card, switches it, detaches it, and preserves the wid
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+it('remembers what a person hid on a widget, keeping only information the type declares', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'homora-card-fields-'));
+  const path = join(dir, 'db.sqlite');
+  const db = createDatabase(path);
+  const { auth, cookie } = createTestSession();
+  const headers = { origin: 'http://localhost:5173', cookie };
+  const app = createApp(db.db, 5173, auth, createVault(path));
+  const send = (method: 'POST' | 'PATCH', url: string, payload: object) =>
+    app.inject({ method, url, headers, payload });
+  const stored = async () =>
+    (await app.inject({ method: 'GET', url: '/api/widgets', headers })).json()[0].hiddenFields;
+  try {
+    const home = (
+      await send('POST', '/api/connections', {
+        type: 'home-assistant',
+        name: 'Casa',
+        url: 'https://hass.example',
+        entityId: 'sensor.temperatura',
+        secret: 'fake-test-token-123',
+      })
+    ).json();
+
+    const created = (
+      await send('POST', '/api/widgets', {
+        integrationId: home.id,
+        name: 'A',
+        hiddenFields: ['state', 'from-another-version'],
+      })
+    ).json();
+    expect(created.hiddenFields).toEqual(['state']);
+    const url = `/api/widgets/${created.id}`;
+
+    await send('PATCH', url, { name: 'B' });
+    expect(await stored()).toEqual(['state']);
+
+    expect((await send('PATCH', url, { hiddenFields: ['Not an id'] })).statusCode).toBe(400);
+    expect((await send('PATCH', url, { hiddenFields: 'state' })).statusCode).toBe(400);
+    expect(await stored()).toEqual(['state']);
+
+    expect((await send('PATCH', url, { hiddenFields: [] })).json().hiddenFields).toEqual([]);
+    expect(await stored()).toEqual([]);
+    expect((await send('PATCH', '/api/widgets/9999', { hiddenFields: ['state'] })).statusCode).toBe(
+      404,
+    );
+  } finally {
+    await app.close();
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

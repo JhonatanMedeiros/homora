@@ -20,5 +20,12 @@ export const piHoleDefinition: CodeDefinition = {
       errorCode: 'invalid-token',
     },
   ],
+  widgetFields: [
+    { id: 'queries', label: 'pihole.queries' },
+    { id: 'blocked', label: 'pihole.blocked' },
+    { id: 'percent', label: 'pihole.percent' },
+    { id: 'domains', label: 'pihole.domains' },
+    { id: 'protection', label: 'pihole.protection' },
+  ],
   display: 'custom',
 };

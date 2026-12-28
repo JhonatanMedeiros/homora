@@ -22,4 +22,6 @@ export const en = {
   'problems.stale': 'Reading from {time}',
   'problems.lastCheck': 'Last check {time}',
   'problems.openHeartbeat': '{name}, {state}, {time}, open heartbeats',
+  'widgetField.problems.lastCheck': 'Last check',
+  'widgetField.problems.unmeasured': 'Unmeasured count',
 } as const;

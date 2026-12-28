@@ -25,20 +25,31 @@ export function createProxmoxPresentation(t: (key: Key) => string) {
     const data = value as Record<string, unknown>;
     // A selected node that is missing or offline: say so, never show the cluster totals.
     if (data.unavailable === true)
-      return [{ label: t('stat.node'), value: t('stat.nodeUnavailable') }];
+      return [{ field: 'notice', label: t('stat.node'), value: t('stat.nodeUnavailable') }];
     if (!group(data.vms) || !group(data.containers) || !share(data.cpu) || !share(data.memory))
       return null;
     // Responses from older versions lacked disk metric; treat as absent.
     const disk = data.disk === undefined ? null : data.disk;
     if (!share(disk)) return null;
     const figures: WidgetStat[] = [
-      { label: t('stat.vms'), value: `${data.vms.running} / ${data.vms.total}` },
-      { label: t('stat.lxc'), value: `${data.containers.running} / ${data.containers.total}` },
+      { field: 'vms', label: t('stat.vms'), value: `${data.vms.running} / ${data.vms.total}` },
+      {
+        field: 'lxc',
+        label: t('stat.lxc'),
+        value: `${data.containers.running} / ${data.containers.total}`,
+      },
     ];
-    if (data.cpu !== null) figures.push({ id: 'cpu', label: t('stat.cpu'), value: `${data.cpu}%` });
+    if (data.cpu !== null)
+      figures.push({ field: 'cpu', id: 'cpu', label: t('stat.cpu'), value: `${data.cpu}%` });
     if (data.memory !== null)
-      figures.push({ id: 'memory', label: t('stat.memory'), value: `${data.memory}%` });
-    if (disk !== null) figures.push({ id: 'disk', label: t('stat.disk'), value: `${disk}%` });
+      figures.push({
+        field: 'memory',
+        id: 'memory',
+        label: t('stat.memory'),
+        value: `${data.memory}%`,
+      });
+    if (disk !== null)
+      figures.push({ field: 'disk', id: 'disk', label: t('stat.disk'), value: `${disk}%` });
     return figures;
   }
 

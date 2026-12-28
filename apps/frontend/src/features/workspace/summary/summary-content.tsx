@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
-import { isSummaryWidgetType, summaryWidgets, type SummaryConfig } from '@homora/widgets/summary';
+import {
+  isSummaryWidgetType,
+  summaryWidgets,
+  type SummaryConfig,
+  shownFields,
+} from '@homora/widgets/summary';
 import { HealthFigures } from '@/features/monitoring/health-figures';
 import type { StatusFilter } from '@/features/workspace/filters/index';
 import { scopedHealth, type Scoped, type ScopeSources } from '@/features/workspace/summary/scope';
@@ -70,7 +75,7 @@ export function summaryContent(context: Context): SummaryContent {
             rows: 2,
             node: <Empty title={title} text={t('summarygrid.emptyScope')} />,
           }
-        : summaryRenderers[type]({ ...context, ...scope, config });
+        : summaryRenderers[type]({ ...context, ...scope, config, shows: shownFields(config) });
     return {
       ...view,
       title: name || view.title,

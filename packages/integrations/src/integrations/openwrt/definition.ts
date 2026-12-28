@@ -36,5 +36,12 @@ export const openWrtDefinition: CodeDefinition = {
       errorCode: 'invalid-credentials',
     },
   ],
+  widgetFields: [
+    { id: 'version', label: 'openwrt.version' },
+    { id: 'uptime', label: 'openwrt.uptime' },
+    { id: 'interfacesUp', label: 'openwrt.interfacesUp' },
+    { id: 'wirelessInterfaces', label: 'openwrt.wirelessInterfaces' },
+    { id: 'interfaces', label: 'openwrt.field.interfaces' },
+  ],
   display: 'custom',
 };

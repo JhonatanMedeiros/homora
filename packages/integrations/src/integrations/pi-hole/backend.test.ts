@@ -20,7 +20,7 @@ it('reads blocking state and represents an unavailable status as unknown', async
     createPiHolePresentation((key) => key, { number: String, bytes: String })
       .stats(data)
       ?.at(-1),
-  ).toEqual({ label: 'pihole.protection', value: 'pihole.disabled' });
+  ).toEqual({ field: 'protection', label: 'pihole.protection', value: 'pihole.disabled' });
   transport
     .mockResolvedValueOnce({ status: 200, body: summary })
     .mockRejectedValueOnce(new Error('unreachable'));

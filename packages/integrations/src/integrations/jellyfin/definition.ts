@@ -18,8 +18,8 @@ export const jellyfinManifest: IntegrationManifest = {
   display: {
     summary: { text: 'Server: {name} · Version: {version}', key: 'data.jellyfin' },
     stats: [
-      { label: 'Server', labelKey: 'stat.server', value: '{name}' },
-      { label: 'Version', labelKey: 'stat.version', value: '{version}' },
+      { label: 'Server', labelKey: 'stat.server', field: 'server', value: '{name}' },
+      { label: 'Version', labelKey: 'stat.version', field: 'version', value: '{version}' },
     ],
   },
 };

@@ -13,4 +13,7 @@ export const en = {
   'netClients.unreported': 'The controller did not report client counts for this site.',
   'netClients.failed': 'The controller did not answer for clients.',
   'netClients.stale': 'Old reading. The connection is not answering.',
+  'widgetField.netClients.total': 'Total',
+  'widgetField.netClients.wireless': 'Wi-Fi',
+  'widgetField.netClients.wired': 'Wired',
 } as const;

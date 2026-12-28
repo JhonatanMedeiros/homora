@@ -38,5 +38,13 @@ export const beszelDefinition: CodeDefinition = {
       errorCode: 'invalid-token',
     },
   ],
+  widgetFields: [
+    { id: 'up', label: 'beszel.up' },
+    { id: 'down', label: 'beszel.down' },
+    { id: 'paused', label: 'beszel.paused' },
+    { id: 'pending', label: 'beszel.pending' },
+    { id: 'stale', label: 'beszel.stale' },
+    { id: 'unknown', label: 'beszel.unknown' },
+  ],
   display: 'custom',
 };

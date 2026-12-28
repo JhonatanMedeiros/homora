@@ -73,7 +73,10 @@ function DialogContents({
   const Preview = entry?.Preview;
   const parsedConfig = !gallery && draft && entry ? entry.parse(draft.config) : null;
   const canSubmitConfig = !draft || !entry?.canSubmit || entry.canSubmit(draft.config);
-  const hasPreview = Boolean(Preview || entry?.View);
+  // An integration widget has no screen of its own; its connection is what there is to preview.
+  const hasPreview = entry
+    ? Boolean(Preview || entry.View)
+    : typeof draft?.connectionId === 'number';
   const kindName =
     draft?.connectionId === null || draft?.connectionId === undefined
       ? entry
@@ -141,7 +144,7 @@ function DialogContents({
               pages={pages}
               onChange={onChange}
             />
-            {entry && (Preview || entry.View) && (
+            {hasPreview && (
               <WidgetDialogPreview
                 draft={draft}
                 entry={entry}

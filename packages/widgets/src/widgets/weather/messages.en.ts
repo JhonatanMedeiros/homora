@@ -55,4 +55,9 @@ export const en = {
   'weatherWidget.condition.snow': 'Snow',
   'weatherWidget.condition.thunderstorm': 'Thunderstorm',
   'weatherWidget.condition.unknown': 'Unknown',
+  'widgetField.weather.highLow': 'High and low',
+  'widgetField.weather.feelsLike': 'Feels like',
+  'widgetField.weather.humidity': 'Humidity',
+  'widgetField.weather.wind': 'Wind',
+  'widgetField.weather.forecast': 'Forecast',
 } as const;

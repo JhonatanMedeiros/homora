@@ -16,6 +16,7 @@ it('validates and persists an injected synthetic widget without type-specific ho
     version: 1,
     locations: ['page'],
     source: null,
+    fields: [],
     sizes: ['normal', 'wide'],
     parseConfig(value: unknown) {
       if (

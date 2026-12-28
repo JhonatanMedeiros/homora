@@ -33,4 +33,5 @@ export const en = {
   'domainExpiryWidget.expiredToday': 'Expired today',
   'domainExpiryWidget.expiresToday': 'Expires today',
   'domainExpiryWidget.noExpiryDate': 'No RDAP expiration date',
+  'widgetField.domainExpiry.detail': 'Days remaining detail',
 } as const;

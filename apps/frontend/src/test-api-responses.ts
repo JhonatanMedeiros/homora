@@ -54,7 +54,7 @@ export const connection = (
 
 export const integrationWidget = (
   fields: Pick<IntegrationWidget, 'id' | 'integrationId' | 'name'> & Partial<IntegrationWidget>,
-): IntegrationWidget => ({ type: 'generic', serviceId: null, ...fields });
+): IntegrationWidget => ({ type: 'generic', serviceId: null, hiddenFields: [], ...fields });
 
 export const healthStatus = (fields: Partial<Health> = {}): Health => ({
   status: 'ok',

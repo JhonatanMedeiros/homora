@@ -3,7 +3,7 @@
  * They read nothing themselves; the application draws them from what it already knows. Some can be
  * narrowed to part of the installation; an empty configuration shows everything.
  */
-import { defineWidget, type SummaryPlacement } from './index.js';
+import { defineWidget, type SummaryPlacement, type WidgetField } from './index.js';
 
 /** In the default reading order of wide screens. */
 export const summaryWidgetTypes = [
@@ -65,6 +65,27 @@ export const summaryOptions: Record<SummaryWidgetType, readonly SummaryOption[]>
   'summary-capacity': [],
 };
 
+export { shownFields } from './fields.js';
+
+const named = (widget: string, ...ids: string[]): WidgetField[] =>
+  ids.map((id) => ({ id, label: `widgetField.${widget}.${id}` }));
+
+/** What each widget can leave out; an empty list is a widget with a single piece of content. */
+const summaryFields: Record<SummaryWidgetType, readonly WidgetField[]> = {
+  'summary-pinned': [],
+  'summary-attention': named('attention', 'slow'),
+  'summary-services': [],
+  'summary-hosts': [],
+  'summary-probes': named('probes', 'address', 'latency'),
+  'summary-figures': named('figures', 'availability', 'incidents', 'recovery', 'certificates'),
+  'summary-proposals': [],
+  'summary-status': [],
+  'summary-availability': named('summaryAvailability', 'hint'),
+  'summary-latency': named('summaryLatency', 'hint'),
+  'summary-maintenance': named('summaryMaintenance', 'note'),
+  'summary-capacity': named('capacity', 'chart', 'observed'),
+};
+
 const isNames = (value: unknown): value is string[] =>
   Array.isArray(value) &&
   value.length <= 100 &&
@@ -96,6 +117,7 @@ function summaryWidget(type: SummaryWidgetType) {
     summaryOnly: true,
     summary: placements[type],
     defaultConfig: {},
+    fields: summaryFields[type],
     parseConfig: (value) => parseSummaryConfig(summaryOptions[type], value),
   });
 }

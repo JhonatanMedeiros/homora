@@ -39,6 +39,7 @@ export const widgetRssFeedWidget = defineWidget<RssFeedConfig>({
   type: 'rss-feed',
   version: 1,
   locations: ['page'],
+  fields: [{ id: 'date', label: 'widgetField.rss.date' }],
   sizes: ['normal', 'wide'],
   source: null,
   portable: true,

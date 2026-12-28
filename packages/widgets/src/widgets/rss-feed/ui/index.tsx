@@ -5,7 +5,7 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@homora/ui/empty';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { Skeleton } from '@homora/ui/skeleton';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   DEFAULT_FEED_LIMIT,
@@ -78,6 +78,7 @@ export function RssFeedContent({
   }
 
   const { data, stale } = reading;
+  const shows = shownFields(config);
   const heading = config.title.trim() || data.feedTitle;
   const dateOptions: Intl.DateTimeFormatOptions = wide
     ? { dateStyle: 'medium', timeStyle: 'short' }
@@ -121,15 +122,17 @@ export function RssFeedContent({
                 }
               >
                 <span className="min-w-0 break-words text-sm font-medium">{entry.title}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {entry.publishedAt === null ? (
-                    formattedDate
-                  ) : (
-                    <time dateTime={new Date(entry.publishedAt).toISOString()}>
-                      {formattedDate}
-                    </time>
-                  )}
-                </span>
+                {shows('date') && (
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {entry.publishedAt === null ? (
+                      formattedDate
+                    ) : (
+                      <time dateTime={new Date(entry.publishedAt).toISOString()}>
+                        {formattedDate}
+                      </time>
+                    )}
+                  </span>
+                )}
               </span>
             );
             return (

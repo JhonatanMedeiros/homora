@@ -17,4 +17,7 @@ export const en = {
   'summary.groups': 'Groups',
   'summary.pages': 'Pages',
   'summary.all': 'All when none are selected',
+  'widgetField.homelabSummary.bar': 'State bar',
+  'widgetField.homelabSummary.legend': 'Legend',
+  'widgetField.homelabSummary.sentence': 'Status sentence',
 } as const;

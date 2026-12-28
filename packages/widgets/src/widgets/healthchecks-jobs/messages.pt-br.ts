@@ -20,4 +20,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'healthchecksJobs.new': 'Novo',
   'healthchecksJobs.paused': 'Pausado',
   'healthchecksJobs.unknown': 'Desconhecido',
+  'widgetField.healthchecks.lastPing': 'Último ping',
+  'widgetField.healthchecks.source': 'Nota de origem',
+  'widgetField.healthchecks.updated': 'Horário de atualização',
 };

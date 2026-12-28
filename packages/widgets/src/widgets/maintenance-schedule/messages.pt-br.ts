@@ -28,4 +28,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'maintenance.scopeHint':
     'Deixe tudo desmarcado para incluir todos. Atualize aqui seleções renomeadas ou removidas.',
   'maintenance.scopeError': 'Não foi possível carregar páginas e grupos.',
+  'widgetField.maintenance.times': 'Início e fim',
+  'widgetField.maintenance.timezone': 'Fuso horário',
 };

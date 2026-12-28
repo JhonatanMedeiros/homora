@@ -5,6 +5,7 @@ export const systemTelemetryWidget = defineWidget({
   type: 'system-telemetry',
   version: 1,
   locations: ['top-bar'],
+  fields: [],
   source: { contract: 'system-telemetry', version: 1 },
   parseConfig(value: unknown) {
     return value &&

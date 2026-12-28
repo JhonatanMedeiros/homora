@@ -10,6 +10,10 @@ export const widgetCertificateExpiryWidget = defineWidget<CertificateConfig>({
   type: 'certificate-expiry',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'prior', label: 'widgetField.certificate.prior' },
+    { id: 'note', label: 'widgetField.certificate.note' },
+  ],
   portable: true,
   source: monitoringSources.certificates,
   sizes: ['normal', 'wide'],

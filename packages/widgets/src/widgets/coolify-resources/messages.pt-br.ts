@@ -22,4 +22,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'coolifyResources.preview': 'Os recursos aparecem após adicionar o widget.',
   'coolifyResources.more': 'Exibindo {shown} de {total} recursos',
   'coolifyResources.link': 'Abrir endereço {number} de {name}',
+  'widgetField.coolify.type': 'Tipo do recurso',
+  'widgetField.coolify.links': 'Links',
+  'widgetField.coolify.source': 'Nota de origem',
 };

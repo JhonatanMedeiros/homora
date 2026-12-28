@@ -59,9 +59,15 @@ export const tailscaleManifest: IntegrationManifest = {
   display: {
     summary: { text: 'Devices: {devices} · Online: {online} · Updates available: {updates}' },
     stats: [
-      { label: 'Devices', labelKey: 'stat.devices', value: '{devices}' },
-      { label: 'Online', labelKey: 'stat.online', value: '{online}' },
-      { label: 'Updates', labelKey: 'stat.updates', value: '{updates}', hideWhenZero: 'updates' },
+      { label: 'Devices', labelKey: 'stat.devices', field: 'devices', value: '{devices}' },
+      { label: 'Online', labelKey: 'stat.online', field: 'online', value: '{online}' },
+      {
+        label: 'Updates',
+        labelKey: 'stat.updates',
+        field: 'updates',
+        value: '{updates}',
+        hideWhenZero: 'updates',
+      },
     ],
   },
 };

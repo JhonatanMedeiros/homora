@@ -54,4 +54,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'pageWidgets.loadFailed': 'Não foi possível carregar os widgets da página.',
   'pageWidgets.skipped': 'Ignorado',
   'pageWidgets.importDone': 'Importação concluída: {cards} cards e {widgets} widgets adicionados.',
+  'shownFields.title': 'Informações exibidas',
+  'shownFields.all': 'Marcar todas',
+  'shownFields.keepOne': 'Ao menos uma fica marcada.',
+  'shownFields.configure': 'Configurar {name}',
 };

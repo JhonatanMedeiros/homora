@@ -138,7 +138,10 @@ function Editor({
 /** The dialog says what the widget will cover; the Summary itself draws the widget. */
 function Preview({ config }: { config: SummaryConfig }) {
   const { t } = useWidgetHost();
-  const names = Object.values(config).flatMap((value) => value ?? []);
+  // Hidden information is chosen in its own list; it is not part of what the widget covers.
+  const { hiddenFields, ...scope } = config as SummaryConfig & { hiddenFields?: string[] };
+  const names = Object.values(scope).flatMap((value) => value ?? []);
+  if (names.length === 0 && hiddenFields?.length) return null;
   return (
     <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
       {names.length > 0

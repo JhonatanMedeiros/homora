@@ -1,3 +1,4 @@
+import { hiddenFieldsOf } from '@/features/workspace/widgets/index';
 import type { PageWidget } from '@homora/contracts';
 import { CardWidgets } from '@/features/workspace/widgets/index';
 import type { CardWidgetState } from '@/features/workspace/widgets/index';
@@ -44,6 +45,7 @@ function ShownWidget({ widget, privacy, reading }: Props) {
       type: widget.type,
       name: title,
       serviceId: null,
+      hiddenFields: hiddenFieldsOf(widget.config),
     },
     status: 'loading',
   };
@@ -69,7 +71,18 @@ function ShownWidget({ widget, privacy, reading }: Props) {
               </WidgetHost>
             )
           ) : (
-            <CardWidgets widgets={[{ ...state, widget: { ...state.widget, name: title } }]} />
+            <CardWidgets
+              widgets={[
+                {
+                  ...state,
+                  widget: {
+                    ...state.widget,
+                    name: title,
+                    hiddenFields: hiddenFieldsOf(widget.config),
+                  },
+                },
+              ]}
+            />
           )}
         </WidgetErrorBoundary>
       </div>

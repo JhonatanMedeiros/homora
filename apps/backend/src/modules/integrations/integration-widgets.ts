@@ -2,7 +2,12 @@ import { eq } from 'drizzle-orm';
 import { InputError } from '../../core/http/errors.js';
 import { z } from 'zod';
 import { createDatabase, integrationInstances, integrationWidgets, services } from '@homora/db';
-import { legacyUnavailableCode, type LegacyWidgetSource } from '@homora/integrations';
+import {
+  integrationWidgetFields,
+  legacyUnavailableCode,
+  type LegacyWidgetSource,
+} from '@homora/integrations';
+import { readHiddenFields } from '@homora/widgets';
 
 type Db = ReturnType<typeof createDatabase>['db'];
 type Connection = typeof integrationInstances.$inferSelect;
@@ -16,6 +21,25 @@ const widgetSchema = z
     serviceId: z.number().nullable(),
   })
   .strict();
+
+/** Only what was hidden is stored, and only ids the type still declares. */
+const storedConfig = (type: string, hidden: string[]) => {
+  const hiddenFields = readHiddenFields(integrationWidgetFields(type), hidden) ?? [];
+  return JSON.stringify(hiddenFields.length > 0 ? { hiddenFields } : {});
+};
+
+/** A widget as callers see it; unreadable stored options hide nothing. */
+function view(row: unknown) {
+  const { publicConfig, ...widget } = widgetSchema.parse(row);
+  let stored: unknown;
+  try {
+    stored = (JSON.parse(publicConfig) as { hiddenFields?: unknown } | null)?.hiddenFields;
+  } catch {
+    stored = undefined;
+  }
+  const fields = integrationWidgetFields(widget.type);
+  return { ...widget, hiddenFields: readHiddenFields(fields, stored) ?? [] };
+}
 
 /** Storage operations for dashboard widgets attached to integration connections. */
 export function createIntegrationWidgets(
@@ -32,12 +56,13 @@ export function createIntegrationWidgets(
   return {
     async listWidgets() {
       const rows = await db.select().from(integrationWidgets);
-      return rows.map((row) => widgetSchema.parse(row));
+      return rows.map((row) => view(row));
     },
     async createWidget(
       target: { integrationId: number } | { source: LegacyWidgetSource },
       name: string,
       serviceId: number | null = null,
+      hiddenFields: string[] = [],
     ) {
       const legacyIds = migrateLegacy();
       const legacyId = 'source' in target ? legacyIds.get(target.source) : undefined;
@@ -55,22 +80,35 @@ export function createIntegrationWidgets(
           integrationId: connection.id,
           type: connection.type,
           name,
-          publicConfig: '{}',
+          publicConfig: storedConfig(connection.type, hiddenFields),
           serviceId,
         })
         .returning();
-      return widgetSchema.parse(widget);
+      return view(widget);
     },
-    async updateWidget(id: number, patch: { serviceId?: number | null; name?: string }) {
+    async updateWidget(
+      id: number,
+      patch: { serviceId?: number | null; name?: string; hiddenFields?: string[] },
+    ) {
       const serviceId = patch.serviceId;
       if (serviceId !== undefined && serviceId !== null && !(await serviceExists(serviceId)))
         return 'service-missing' as const;
+      const { hiddenFields, ...values } = patch;
+      let publicConfig: string | undefined;
+      if (hiddenFields) {
+        const [current] = await db
+          .select({ type: integrationWidgets.type })
+          .from(integrationWidgets)
+          .where(eq(integrationWidgets.id, id));
+        if (!current) return null;
+        publicConfig = storedConfig(current.type, hiddenFields);
+      }
       const [widget] = await db
         .update(integrationWidgets)
-        .set(patch)
+        .set({ ...values, ...(publicConfig !== undefined && { publicConfig }) })
         .where(eq(integrationWidgets.id, id))
         .returning();
-      return widget ? widgetSchema.parse(widget) : null;
+      return widget ? view(widget) : null;
     },
     async deleteWidget(id: number) {
       const rows = await db

@@ -19,6 +19,11 @@ export const widgetHomelabSummaryWidget = defineWidget<HomelabSummaryConfig>({
   type: 'homelab-summary',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'bar', label: 'widgetField.homelabSummary.bar' },
+    { id: 'legend', label: 'widgetField.homelabSummary.legend' },
+    { id: 'sentence', label: 'widgetField.homelabSummary.sentence' },
+  ],
   source: monitoringSources.summary,
   portable: true,
   defaultConfig: defaultHomelabSummaryConfig,

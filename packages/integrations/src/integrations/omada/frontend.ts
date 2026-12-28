@@ -11,8 +11,13 @@ export function createOmadaPresentation(t: (key: string) => string) {
       const data = parseSummary(value);
       if (!data) return null;
       const stats: WidgetStat[] = [
-        { label: t('omada.clients'), value: data.clients ? String(data.clients.total) : dash() },
         {
+          field: 'clients',
+          label: t('omada.clients'),
+          value: data.clients ? String(data.clients.total) : dash(),
+        },
+        {
+          field: 'wirelessWired',
           label: t('omada.wirelessWired'),
           value: data.clients ? `${data.clients.wireless} / ${data.clients.wired}` : dash(),
         },
@@ -20,6 +25,7 @@ export function createOmadaPresentation(t: (key: string) => string) {
       const reason = data.clients ? undefined : data.unavailable.clients;
       if (reason === 'collection-disabled' || reason === 'collection-unknown')
         stats.push({
+          field: 'notice',
           label: t('omada.clientHistory'),
           value: t(
             reason === 'collection-disabled'
@@ -31,7 +37,7 @@ export function createOmadaPresentation(t: (key: string) => string) {
       const missing = data.unavailable.devices === 'incomplete' ? t('omada.incomplete') : dash();
       const group = (key: 'ap' | 'switch' | 'gateway', label: string): WidgetStat => {
         const g: OmadaDeviceGroup | undefined = devices?.[key];
-        return { label: t(label), value: g ? `${g.connected}/${g.total}` : missing };
+        return { field: key, label: t(label), value: g ? `${g.connected}/${g.total}` : missing };
       };
       stats.push(
         group('ap', 'omada.ap'),
@@ -40,11 +46,17 @@ export function createOmadaPresentation(t: (key: string) => string) {
       );
       if (devices) {
         const unknown = devices.ap.unknown + devices.switch.unknown + devices.gateway.unknown;
-        if (unknown > 0) stats.push({ label: t('omada.unknownState'), value: String(unknown) });
+        if (unknown > 0)
+          stats.push({ field: 'notice', label: t('omada.unknownState'), value: String(unknown) });
         if (devices.other > 0)
-          stats.push({ label: t('omada.otherDevices'), value: String(devices.other) });
+          stats.push({
+            field: 'otherDevices',
+            label: t('omada.otherDevices'),
+            value: String(devices.other),
+          });
       }
       stats.push({
+        field: 'alerts',
         label: t('omada.alerts'),
         value: data.alerts ? String(data.alerts.unresolved) : dash(),
       });

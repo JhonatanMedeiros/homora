@@ -39,4 +39,7 @@ export const en = {
     'Only sources with container state turned on are listed. A source is saved by name.',
   'dockerContainers.sourceError': 'Could not load the sources.',
   'dockerContainers.limit': 'Maximum containers per list',
+  'widgetField.docker.attention': 'Containers needing attention',
+  'widgetField.docker.inactive': 'Inactive containers',
+  'widgetField.docker.totals': 'Totals',
 } as const;

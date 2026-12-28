@@ -24,6 +24,9 @@ function parseDiff(raw: string): ParsedDiff | null {
  * Handles scripted agent proposal review and simulated integration widget placement.
  * Real agent token issuance, rotation, revocation and live connection credentials stay blocked (501).
  */
+const stringList = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+
 export function handleProposalAndWidgetWrite(
   store: PlaygroundStore,
   method: string,
@@ -188,6 +191,7 @@ export function handleProposalAndWidgetWrite(
         type: typeof body.type === 'string' ? body.type : conn.type,
         name: typeof body.name === 'string' && body.name.trim() ? body.name.trim() : conn.name,
         serviceId: typeof body.serviceId === 'number' ? body.serviceId : null,
+        hiddenFields: stringList(body.hiddenFields),
       };
       state.integrationWidgets.push(widget);
       return widget;
@@ -196,6 +200,20 @@ export function handleProposalAndWidgetWrite(
   }
 
   match = matchPath('/api/widgets/:id', pathname);
+  if (match && method === 'PATCH') {
+    const id = parsePositiveId(match.id);
+    if (!id || !isRecord(body)) return errorResponse(400, 'invalid-widget');
+    const updated = store.mutate((state) => {
+      const widget = state.integrationWidgets.find((w) => w.id === id);
+      if (!widget) return null;
+      if (typeof body.name === 'string' && body.name.trim()) widget.name = body.name.trim();
+      if (typeof body.serviceId === 'number' || body.serviceId === null)
+        widget.serviceId = body.serviceId;
+      if (body.hiddenFields !== undefined) widget.hiddenFields = stringList(body.hiddenFields);
+      return widget;
+    });
+    return updated ? jsonResponse(updated) : errorResponse(404, 'widget-not-found');
+  }
   if (match && method === 'DELETE') {
     const id = parsePositiveId(match.id);
     if (!id) return errorResponse(404, 'widget-not-found');

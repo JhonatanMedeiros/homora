@@ -47,4 +47,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'availabilityWidget.state.maintenance': 'Manutenção',
   'availabilityWidget.state.blocked': 'Bloqueado',
   'availabilityWidget.state.unknown': 'Desconhecido',
+  'widgetField.availability.bars': 'Barras do período',
+  'widgetField.availability.note': 'Nota explicativa',
 };

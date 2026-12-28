@@ -26,7 +26,17 @@ export function summaryPlacement(
     }
   );
 }
-export type WidgetStat = { label: string; value: string; id?: 'cpu' | 'memory' | 'disk' };
+/** `field` is the declared information this value belongs to. */
+export type WidgetStat = {
+  field: string;
+  label: string;
+  value: string;
+  id?: 'cpu' | 'memory' | 'disk';
+};
+
+import { assertFields, parseWithHiddenFields, type WidgetField } from './fields.js';
+export { parseWithHiddenFields, readHiddenFields, shownFields } from './fields.js';
+export type { WidgetField } from './fields.js';
 
 /** Source identifiers name a data contract, not a transport or credentials. */
 export type WidgetSource = { contract: string; version: number };
@@ -39,6 +49,8 @@ export type WidgetDefinition<Config> = {
   /** Select the existing authenticated connection observation. */
   connectionData?: 'resources';
   defaultConfig?: Config;
+  /** Information that can be hidden; empty when the widget has a single piece of content. */
+  fields: readonly WidgetField[];
   sizes?: readonly WidgetSize[];
   /** How the widget sits on the Summary grid when it differs from what its size gives. */
   summary?: SummaryPlacement;
@@ -75,7 +87,20 @@ export function defineWidget<Config>(
   const sizes = definition.sizes ?? ['normal'];
   if (!sizes.includes('normal') || sizes.some((size) => size !== 'normal' && size !== 'wide'))
     throw new Error('Invalid widget sizes');
-  return { ...definition, sizes };
+  assertFields(definition.type, definition.fields);
+  const { portableConfig } = definition;
+  return {
+    ...definition,
+    sizes,
+    parseConfig: parseWithHiddenFields(definition.fields, definition.parseConfig),
+    ...(portableConfig && {
+      portableConfig: (config: Config) => {
+        const { hiddenFields } = config as { hiddenFields?: string[] };
+        const portable = portableConfig(config);
+        return hiddenFields ? { ...portable, hiddenFields } : portable;
+      },
+    }),
+  };
 }
 
 /** Presentation is pure and receives only host-provided, validated observations. */

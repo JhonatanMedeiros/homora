@@ -1,3 +1,4 @@
+import { hiddenFieldsOf } from '../hidden-fields';
 import { getWidget } from '@homora/widgets/registry';
 import type { Connection, PageWidget } from '@homora/contracts';
 import { widgetStats } from '@/features/integrations/connections/index';
@@ -47,6 +48,7 @@ function readingOf(
       connections.find((connection) => connection.id === item.connectionId)?.name ||
       item.type,
     serviceId: null,
+    hiddenFields: hiddenFieldsOf(item.config),
   };
   let stats: ReturnType<typeof widgetStats> = null;
   try {

@@ -14,8 +14,10 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
   area,
   openEntry,
   navigate,
+  shows,
 }) => {
   const { downNow, summary, quietNow } = health;
+  const slowShown = shows('slow');
   const calm = !summary.measurement && downNow.length === 0 && summary.slow.length === 0;
   const title = t('homeview.attention');
   if (calm && !data.statusError && summary.unknown === 0) {
@@ -61,7 +63,7 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
           onAcknowledge={(members, minutes) => void area.actions.acknowledge(members, minutes)}
           onShowAgain={(members) => void sources.attention.clear(members.map((item) => item.id))}
         />
-        {summary.slow.length > 0 && (
+        {slowShown && summary.slow.length > 0 && (
           <SummaryCard title={t('homeview.attention.slow')}>
             <SlowList lines={summary.slow} />
           </SummaryCard>
@@ -69,7 +71,7 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
       </>
     ) : (
       <SummaryCard title={title}>
-        {summary.slow.length === 0 ? (
+        {!slowShown || summary.slow.length === 0 ? (
           <NothingToDo coverage={coverageOf(summary, data.statusError)} />
         ) : (
           <>

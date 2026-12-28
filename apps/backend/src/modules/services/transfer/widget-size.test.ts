@@ -10,6 +10,7 @@ vi.mock('@homora/integrations', async (importOriginal) => {
     version: 1,
     locations: ['page'],
     source: null,
+    fields: [],
     portable: true,
     sizes: ['normal', 'wide'],
     parseConfig: (value: unknown) => value,
@@ -18,6 +19,7 @@ vi.mock('@homora/integrations', async (importOriginal) => {
     ...synthetic,
     type: 'internal',
     source: { contract: 'homora:monitoring-summary', version: 1 },
+    fields: [],
     portable: false,
   };
   return {
@@ -52,6 +54,7 @@ it('defaults definitions and rejects invalid sizes', () => {
     version: 1,
     locations: ['page'] as const,
     source: null,
+    fields: [],
     parseConfig: (value: unknown) => value,
   };
   expect(defineWidget(base).sizes).toEqual(['normal']);

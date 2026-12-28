@@ -14,4 +14,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netClients.unreported': 'O controlador não informou a contagem de clientes deste site.',
   'netClients.failed': 'O controlador não respondeu sobre os clientes.',
   'netClients.stale': 'Leitura antiga. A conexão não está respondendo.',
+  'widgetField.netClients.total': 'Total',
+  'widgetField.netClients.wireless': 'Wi-Fi',
+  'widgetField.netClients.wired': 'Cabo',
 };

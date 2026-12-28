@@ -1,4 +1,8 @@
 import { createDateTime, type DateTime } from '@homora/utils';
+
+export { shownFields } from '../fields.js';
+/** For a part of a widget drawn without a configuration. */
+export const showAllFields = () => true;
 import type {
   AvailabilityRange,
   MonitoringAvailability,

@@ -5,7 +5,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@h
 import { Skeleton } from '@homora/ui/skeleton';
 import { cn } from '@homora/ui/lib/utils';
 import type { MonitoringState } from '../../../monitoring-state.js';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   availabilityStateKey,
@@ -93,6 +93,7 @@ export function AvailabilityContent({
   }
 
   const { data, now, stale } = reading;
+  const shows = shownFields(config);
   const target = data.target;
 
   if (!target) {
@@ -205,24 +206,28 @@ export function AvailabilityContent({
       </div>
 
       {target.isHeartbeat ? (
-        <p className="text-xs text-muted-foreground">{t('availabilityWidget.passive')}</p>
+        shows('note') && (
+          <p className="text-xs text-muted-foreground">{t('availabilityWidget.passive')}</p>
+        )
       ) : (
         <>
-          <div
-            role="img"
-            aria-label={barLabel}
-            className={cn(
-              'flex w-full items-stretch gap-px overflow-hidden rounded-sm',
-              wide ? 'h-7' : 'h-5',
-            )}
-          >
-            {target.buckets.map((bucket) => (
-              <span
-                key={bucket.start}
-                className={cn('min-w-[2px] flex-1 rounded-xs', bucketClass(bucket.status))}
-              />
-            ))}
-          </div>
+          {shows('bars') && (
+            <div
+              role="img"
+              aria-label={barLabel}
+              className={cn(
+                'flex w-full items-stretch gap-px overflow-hidden rounded-sm',
+                wide ? 'h-7' : 'h-5',
+              )}
+            >
+              {target.buckets.map((bucket) => (
+                <span
+                  key={bucket.start}
+                  className={cn('min-w-[2px] flex-1 rounded-xs', bucketClass(bucket.status))}
+                />
+              ))}
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {pctText === null ? (
@@ -232,15 +237,15 @@ export function AvailabilityContent({
                   min: numberFormat.format(target.minChecks),
                 })}
               </span>
-            ) : (
+            ) : shows('note') ? (
               <span>
                 {t('availabilityWidget.checksSummary', {
                   up: numberFormat.format(target.upChecks),
                   down: numberFormat.format(target.downChecks),
                 })}
               </span>
-            )}
-            {target.unknownChecks > 0 && (
+            ) : null}
+            {shows('note') && target.unknownChecks > 0 && (
               <span>
                 {t('availabilityWidget.excludedChecks', {
                   count: numberFormat.format(target.unknownChecks),

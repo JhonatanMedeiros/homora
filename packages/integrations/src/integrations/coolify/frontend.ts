@@ -31,15 +31,27 @@ export function createCoolifyPresentation(t: (key: Key) => string) {
     const summary = parseSummary(value);
     if (!summary) return null;
     const figures: WidgetStat[] = [
-      { label: t('resources.stat.total'), value: String(summary.total) },
-      { label: t('resources.stat.running'), value: String(summary.running) },
+      { field: 'total', label: t('resources.stat.total'), value: String(summary.total) },
+      { field: 'running', label: t('resources.stat.running'), value: String(summary.running) },
     ];
     if (summary.degraded > 0)
-      figures.push({ label: t('resources.stat.degraded'), value: String(summary.degraded) });
+      figures.push({
+        field: 'degraded',
+        label: t('resources.stat.degraded'),
+        value: String(summary.degraded),
+      });
     if (summary.stopped > 0)
-      figures.push({ label: t('resources.stat.stopped'), value: String(summary.stopped) });
+      figures.push({
+        field: 'stopped',
+        label: t('resources.stat.stopped'),
+        value: String(summary.stopped),
+      });
     if (summary.unknown > 0)
-      figures.push({ label: t('resources.stat.unknown'), value: String(summary.unknown) });
+      figures.push({
+        field: 'unknown',
+        label: t('resources.stat.unknown'),
+        value: String(summary.unknown),
+      });
     return figures;
   }
 

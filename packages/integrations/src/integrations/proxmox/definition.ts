@@ -45,5 +45,12 @@ export const proxmoxDefinition: CodeDefinition = {
       errorCode: 'invalid-token',
     },
   ],
+  widgetFields: [
+    { id: 'vms', label: 'stat.vms' },
+    { id: 'lxc', label: 'stat.lxc' },
+    { id: 'cpu', label: 'stat.cpu' },
+    { id: 'memory', label: 'stat.memory' },
+    { id: 'disk', label: 'stat.disk' },
+  ],
   display: 'custom',
 };

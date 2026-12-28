@@ -60,9 +60,14 @@ export const adguardManifest: IntegrationManifest = {
       key: 'data.adguard',
     },
     stats: [
-      { label: 'Service', labelKey: 'stat.service', value: '{service}' },
-      { label: 'Protection', labelKey: 'stat.protection', value: '{protection}' },
-      { label: 'Version', labelKey: 'stat.version', value: '{version}' },
+      { label: 'Service', labelKey: 'stat.service', field: 'service', value: '{service}' },
+      {
+        label: 'Protection',
+        labelKey: 'stat.protection',
+        field: 'protection',
+        value: '{protection}',
+      },
+      { label: 'Version', labelKey: 'stat.version', field: 'version', value: '{version}' },
     ],
   },
 };

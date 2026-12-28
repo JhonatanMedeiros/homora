@@ -5,6 +5,11 @@ export const widgetNetworkConnectivityWidget = defineWidget<Record<string, never
   type: 'network-connectivity',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'kind', label: 'widgetField.netConnectivity.kind' },
+    { id: 'latency', label: 'widgetField.netConnectivity.latency' },
+    { id: 'checked', label: 'widgetField.netConnectivity.checked' },
+  ],
   source: monitoringSources.connectivity,
   sizes: ['normal', 'wide'],
   portable: true,

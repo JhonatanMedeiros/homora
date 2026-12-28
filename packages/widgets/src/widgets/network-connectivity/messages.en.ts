@@ -19,4 +19,7 @@ export const en = {
   'netConnectivity.never': 'Not checked yet',
   'netConnectivity.hint': 'One failing reference does not prove your provider is down.',
   'netConnectivity.more': 'Showing {shown} of {total}',
+  'widgetField.netConnectivity.kind': 'Type',
+  'widgetField.netConnectivity.latency': 'Latency',
+  'widgetField.netConnectivity.checked': 'Check time',
 } as const;

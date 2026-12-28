@@ -15,6 +15,11 @@ export const widgetDockerContainersWidget = defineWidget<DockerContainersConfig>
   type: 'docker-containers',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'attention', label: 'widgetField.docker.attention' },
+    { id: 'inactive', label: 'widgetField.docker.inactive' },
+    { id: 'totals', label: 'widgetField.docker.totals' },
+  ],
   source: dockerStateSource,
   portable: true,
   sizes: ['normal', 'wide'],

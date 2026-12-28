@@ -29,6 +29,11 @@ export const widgetRecentIncidentsWidget = defineWidget<RecentIncidentsConfig>({
   type: 'recent-incidents',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'times', label: 'widgetField.incidents.times' },
+    { id: 'duration', label: 'widgetField.incidents.duration' },
+    { id: 'reason', label: 'widgetField.incidents.reason' },
+  ],
   source: monitoringSources.incidents,
   portable: true,
   sizes: ['normal', 'wide'],

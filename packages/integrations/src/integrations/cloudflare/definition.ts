@@ -59,8 +59,8 @@ export const cloudflareManifest: IntegrationManifest = {
   display: {
     summary: { text: 'Zones: {zones} · Active: {active}' },
     stats: [
-      { label: 'Zones', labelKey: 'stat.zones', value: '{zones}' },
-      { label: 'Active', labelKey: 'stat.active', value: '{active}' },
+      { label: 'Zones', labelKey: 'stat.zones', field: 'zones', value: '{zones}' },
+      { label: 'Active', labelKey: 'stat.active', field: 'active', value: '{active}' },
     ],
   },
 };

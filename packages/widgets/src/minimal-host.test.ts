@@ -7,6 +7,7 @@ describe('independent widget in a minimal host', () => {
       type: 'sample-counter',
       version: 1,
       locations: ['page'],
+      fields: [],
       source: { contract: 'sample-count', version: 1 },
       parseConfig(value: unknown) {
         if (!value || typeof value !== 'object' || Array.isArray(value)) return null;

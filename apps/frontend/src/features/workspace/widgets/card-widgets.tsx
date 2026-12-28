@@ -1,3 +1,4 @@
+import { shownFields } from '@homora/widgets';
 import { createPresentationCatalog } from '@homora/integrations/frontend/catalog';
 import { formatNumber, formatTime, t } from '@/i18n';
 import { formatBytes } from '@/lib/data-units';
@@ -40,36 +41,38 @@ export function CardWidgets({
                       : 'flex flex-wrap items-baseline gap-x-4 gap-y-1'
                   }
                 >
-                  {entry.stats.map((stat) => (
-                    <div
-                      key={stat.label}
-                      className={
-                        layout === 'page'
-                          ? 'flex min-w-0 flex-col gap-1'
-                          : 'flex min-w-0 items-baseline gap-1.5'
-                      }
-                    >
-                      <dt className="shrink-0 text-xs text-muted-foreground">{stat.label}</dt>
-                      <dd
+                  {entry.stats
+                    .filter((stat) => shownFields(entry.widget)(stat.field))
+                    .map((stat) => (
+                      <div
+                        key={stat.label}
                         className={
                           layout === 'page'
-                            ? 'font-mono text-lg font-semibold tabular-nums wrap-anywhere'
-                            : 'min-w-0 truncate font-mono text-sm font-medium tabular-nums'
+                            ? 'flex min-w-0 flex-col gap-1'
+                            : 'flex min-w-0 items-baseline gap-1.5'
                         }
                       >
-                        {layout === 'page' ? (
-                          <span key={stat.value} className="motion-feedback">
-                            {stat.value}
-                          </span>
-                        ) : (
-                          stat.value
-                        )}
-                        {layout === 'page' && stat.id && (
-                          <UsageBar metric={stat.id} value={stat.value} />
-                        )}
-                      </dd>
-                    </div>
-                  ))}
+                        <dt className="shrink-0 text-xs text-muted-foreground">{stat.label}</dt>
+                        <dd
+                          className={
+                            layout === 'page'
+                              ? 'font-mono text-lg font-semibold tabular-nums wrap-anywhere'
+                              : 'min-w-0 truncate font-mono text-sm font-medium tabular-nums'
+                          }
+                        >
+                          {layout === 'page' ? (
+                            <span key={stat.value} className="motion-feedback">
+                              {stat.value}
+                            </span>
+                          ) : (
+                            stat.value
+                          )}
+                          {layout === 'page' && stat.id && (
+                            <UsageBar metric={stat.id} value={stat.value} />
+                          )}
+                        </dd>
+                      </div>
+                    ))}
                 </dl>
                 {entry.stale && (
                   <p role="status" className="mt-1.5 text-xs text-warning">

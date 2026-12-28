@@ -80,6 +80,7 @@ function registerWidgetRoutes(app: FastifyInstance, connections: Connections) {
         body.source ? { source: body.source } : { integrationId: body.integrationId! },
         body.name,
         body.serviceId ?? null,
+        body.hiddenFields,
       );
     } catch (error) {
       request.log.warn({ err: error }, 'could not create the integration widget');

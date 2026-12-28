@@ -314,22 +314,34 @@ it('opens the options of a Summary widget only where there is something to choos
   stubApi();
   show();
   await customize();
-  openMenu('figures');
+  openMenu('proposals');
   await screen.findByRole('menuitem', { name: 'Remove' });
   expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
   fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
   openMenu('latency');
   await choose('Edit');
-  expect(await screen.findByText('Shows everything.')).toBeTruthy();
+  expect(await screen.findByRole('checkbox', { name: 'Explanatory text' })).toBeTruthy();
 });
 
 it('opens the options on a phone too', async () => {
   stubApi();
   show(true);
   await customize();
-  expect(screen.queryByRole('button', { name: 'Edit figures' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Edit proposals' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Edit latency' }));
+  expect(await screen.findByRole('checkbox', { name: 'Explanatory text' })).toBeTruthy();
+});
+
+it('does not describe hidden information as what the widget covers', async () => {
+  stubApi();
+  show();
+  await customize();
+  openMenu('figures');
+  await choose('Edit');
   expect(await screen.findByText('Shows everything.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Incidents' }));
+  await waitFor(() => expect(screen.queryByText('Shows everything.')).toBeNull());
+  expect(screen.queryByText(/Showing|incidents$/)).toBeNull();
 });
 
 const illustrationToggle = () => screen.getByRole('button', { name: 'Show page illustration' });

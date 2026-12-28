@@ -5,6 +5,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/
 import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
+import { ShownFieldsField } from '@/components/shown-fields-field';
+import { hiddenFieldsOf, withHiddenFields } from '../hidden-fields';
 import type { Connection } from '@/features/integrations/connections/index';
 import type { PageRow } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n/index';
@@ -148,8 +150,21 @@ export function WidgetFields({
         <WidgetConnectionField draft={draft} connections={connections} onChange={onChange} />
       )}
       {Editor && (
-        <Editor config={draft.config} onChange={(config) => onChange({ ...draft, config })} />
+        <Editor
+          config={draft.config}
+          // Some editors rebuild their configuration, so what is hidden is put back.
+          onChange={(config) =>
+            onChange({ ...draft, config: withHiddenFields(config, hiddenFieldsOf(draft.config)) })
+          }
+        />
       )}
+      <ShownFieldsField
+        type={draft.type}
+        hidden={hiddenFieldsOf(draft.config)}
+        onChange={(hidden) =>
+          onChange({ ...draft, config: withHiddenFields(draft.config, hidden) })
+        }
+      />
       <WidgetDetailsFields draft={draft} pages={pages} onChange={onChange} />
     </FieldGroup>
   );

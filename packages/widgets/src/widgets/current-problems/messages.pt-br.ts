@@ -24,4 +24,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'problems.now': 'início desconhecido',
   'problems.stale': 'Leitura de {time}',
   'problems.lastCheck': 'Última verificação {time}',
+  'widgetField.problems.lastCheck': 'Última verificação',
+  'widgetField.problems.unmeasured': 'Total sem medição',
 };

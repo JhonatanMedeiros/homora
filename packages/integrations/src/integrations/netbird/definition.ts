@@ -37,8 +37,8 @@ export const netbirdManifest: IntegrationManifest = {
   display: {
     summary: { text: 'Peers: {peers} · Connected: {connected}' },
     stats: [
-      { label: 'Peers', labelKey: 'stat.peers', value: '{peers}' },
-      { label: 'Connected', labelKey: 'stat.connected', value: '{connected}' },
+      { label: 'Peers', labelKey: 'stat.peers', field: 'peers', value: '{peers}' },
+      { label: 'Connected', labelKey: 'stat.connected', field: 'connected', value: '{connected}' },
     ],
   },
 };

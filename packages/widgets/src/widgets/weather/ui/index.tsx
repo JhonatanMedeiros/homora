@@ -1,6 +1,6 @@
 import { CloudSun, Droplets, MapPin, Wind } from 'lucide-react';
 import { Skeleton } from '@homora/ui/skeleton';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import { defaultWeatherConfig, widgetWeatherWidget, type WeatherConfig } from '../definition.js';
 import { Editor } from './editor.js';
@@ -61,6 +61,7 @@ export function WeatherContent({
   }
 
   const { data, stale } = reading;
+  const shows = shownFields(config);
   const locationLabel = config.locationName.trim() || data.location.name;
   const conditionText = t(`weatherWidget.condition.${data.current.condition}`);
   const today = data.daily[0];
@@ -100,7 +101,7 @@ export function WeatherContent({
         </div>
 
         <div className="flex flex-col items-end gap-0.5 text-xs text-muted-foreground">
-          {today && (
+          {shows('highLow') && today && (
             <span
               className="tabular-nums"
               aria-label={t('weatherWidget.highLowLabel', {
@@ -114,7 +115,7 @@ export function WeatherContent({
               })}
             </span>
           )}
-          {wide && data.current.feelsLike !== null && (
+          {shows('feelsLike') && wide && data.current.feelsLike !== null && (
             <span className="tabular-nums">
               {t('weatherWidget.feelsLike', {
                 temp: formatTemp(data.current.feelsLike, data.unit, locale),
@@ -124,9 +125,9 @@ export function WeatherContent({
         </div>
       </div>
 
-      {wide && (data.current.humidity !== null || data.current.windSpeed !== null) && (
+      {wide && (shows('humidity') || shows('wind')) && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          {data.current.humidity !== null && (
+          {shows('humidity') && data.current.humidity !== null && (
             <span className="inline-flex items-center gap-1 tabular-nums">
               <Droplets aria-hidden="true" className="size-3.5 shrink-0" />
               {t('weatherWidget.humidity', {
@@ -134,7 +135,7 @@ export function WeatherContent({
               })}
             </span>
           )}
-          {data.current.windSpeed !== null && (
+          {shows('wind') && data.current.windSpeed !== null && (
             <span className="inline-flex items-center gap-1 tabular-nums">
               <Wind aria-hidden="true" className="size-3.5 shrink-0" />
               {t('weatherWidget.wind', {
@@ -146,7 +147,7 @@ export function WeatherContent({
         </div>
       )}
 
-      {forecastDays.length > 0 && (
+      {shows('forecast') && forecastDays.length > 0 && (
         <ul
           aria-label={t('weatherWidget.forecastLabel')}
           className={

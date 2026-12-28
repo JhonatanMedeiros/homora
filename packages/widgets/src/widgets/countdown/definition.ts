@@ -19,6 +19,7 @@ export const countdownWidget = defineWidget<CountdownConfig>({
   type: 'countdown',
   version: 1,
   locations: ['page'],
+  fields: [{ id: 'date', label: 'widgetField.countdown.date' }],
   source: null,
   portable: true,
   defaultConfig: defaultCountdownConfig,

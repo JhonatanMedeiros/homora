@@ -17,4 +17,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   'homeAssistantEntities.notFound': 'Não encontrada',
   'homeAssistantEntities.unavailable': 'Indisponível',
   'homeAssistantEntities.updated': 'Atualizada {time}',
+  'widgetField.homeAssistant.updated': 'Horário de atualização',
 };

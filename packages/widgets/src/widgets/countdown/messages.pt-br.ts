@@ -14,4 +14,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   'pageWidgets.hidePast': 'Ocultar automaticamente',
   'pageWidgets.showExpired': 'Gerenciar contagens ocultas ({count})',
   'pageWidgets.hideExpired': 'Ocultar contagens encerradas',
+  'widgetField.countdown.date': 'Data do evento',
 };
