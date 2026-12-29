@@ -12,4 +12,5 @@ export const en = {
   'pageWidgets.hidePast': 'Hide automatically',
   'pageWidgets.showExpired': 'Manage hidden countdowns ({count})',
   'pageWidgets.hideExpired': 'Hide expired countdowns',
+  'widgetField.countdown.date': 'Event date',
 } as const;

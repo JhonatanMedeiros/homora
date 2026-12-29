@@ -73,6 +73,9 @@ export const createConnectionSchema = connectionFields.extend({
 /** The fields to change; a secret or CA left out keeps the stored one. */
 export const updateConnectionSchema = connectionFields;
 
+/** Ids the widget's definition declares; others are ignored, so versions can differ. */
+const hiddenFields = z.array(z.string().regex(/^[a-z][a-zA-Z0-9-]{0,39}$/)).max(64);
+
 /** A widget reads one connection, or a legacy source of the instance itself. */
 export const createWidgetSchema = z
   .object({
@@ -80,6 +83,7 @@ export const createWidgetSchema = z
     source: z.enum(LEGACY_WIDGET_SOURCES).optional(),
     name: z.string().trim().min(1).max(80),
     serviceId: z.number().int().safe().positive().nullable().optional(),
+    hiddenFields: hiddenFields.optional(),
   })
   .strict()
   .refine((value) => (value.integrationId === undefined) !== (value.source === undefined));
@@ -88,6 +92,7 @@ export const updateWidgetSchema = z
   .object({
     serviceId: z.number().int().safe().positive().nullable().optional(),
     name: z.string().trim().min(1).max(80).optional(),
+    hiddenFields: hiddenFields.optional(),
   })
   .strict()
-  .refine((value) => value.serviceId !== undefined || value.name !== undefined);
+  .refine((value) => Object.values(value).some((entry) => entry !== undefined));

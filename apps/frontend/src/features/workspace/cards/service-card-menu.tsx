@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Copy, ExternalLink, FolderInput, Info, Pencil } from 'lucide-react';
+import { Copy, ExternalLink, FolderInput, Info, Pencil, SlidersHorizontal } from 'lucide-react';
 import type { Service } from '@homora/shared';
 import {
   ContextMenu,
@@ -22,6 +22,9 @@ type Props = {
   /** Groups the service can move to (the current one left out); the entry is hidden when empty. */
   otherGroups?: string[];
   onMoveToGroup?: (group: string) => void;
+  /** Widgets of the card whose shown information can be chosen. */
+  widgets?: { id: number; name: string }[];
+  onConfigureWidget?: (id: number) => void;
   /** The card's list item; it opens the menu on right click, long press or the context menu key. */
   children: ReactNode;
 };
@@ -35,6 +38,8 @@ export function ServiceCardMenu({
   onEdit,
   otherGroups = noGroups,
   onMoveToGroup,
+  widgets,
+  onConfigureWidget,
   children,
 }: Props) {
   const canMove = onMoveToGroup !== undefined && otherGroups.length > 0;
@@ -68,6 +73,13 @@ export function ServiceCardMenu({
           <Pencil aria-hidden="true" />
           {t('common.edit')}
         </ContextMenuItem>
+        {onConfigureWidget &&
+          widgets?.map((widget) => (
+            <ContextMenuItem key={widget.id} onSelect={() => onConfigureWidget(widget.id)}>
+              <SlidersHorizontal aria-hidden="true" />
+              {t('shownFields.configure', { name: widget.name })}
+            </ContextMenuItem>
+          ))}
         {canMove && (
           <ContextMenuSub>
             <ContextMenuSubTrigger>

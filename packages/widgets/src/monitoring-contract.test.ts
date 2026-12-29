@@ -13,6 +13,7 @@ it('lets a minimal host resolve only exact, versioned internal contracts', () =>
     type: 'synthetic',
     version: 1,
     locations: ['page'],
+    fields: [],
     source: monitoringSources.summary,
     parseConfig: (value: unknown) => value,
   });

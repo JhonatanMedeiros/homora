@@ -10,10 +10,11 @@ import { CapacitySummary } from './capacity-summary';
 export const renderCapacity: (drawing: Drawing) => SummaryView = ({
   hasCapacity = true,
   navigate,
+  shows,
 }) => ({
   title: t('summaryWidgets.capacity'),
   absent: !hasCapacity,
-  node: <CapacitySummary onManage={() => navigate('/manage/capacity')} />,
+  node: <CapacitySummary shows={shows} onManage={() => navigate('/manage/capacity')} />,
 });
 
 /** The hosts that run services, and the way to see one of them. */
@@ -43,7 +44,12 @@ export const renderHosts: (drawing: Drawing) => SummaryView = ({
 };
 
 /** The probes the widget was set to show, or all of them. */
-export const renderProbes: (drawing: Drawing) => SummaryView = ({ health, config, navigate }) => {
+export const renderProbes: (drawing: Drawing) => SummaryView = ({
+  health,
+  config,
+  navigate,
+  shows,
+}) => {
   const title = t('summaryWidgets.probes');
   const chosen = config.probes ?? [];
   const probes = health.allProbes.filter(
@@ -56,7 +62,7 @@ export const renderProbes: (drawing: Drawing) => SummaryView = ({ health, config
       probes.length > 0 ? (
         <Card className="py-3">
           <CardContent className="px-2">
-            <ProbesBlock items={probes} onOpen={open} />
+            <ProbesBlock items={probes} onOpen={open} shows={shows} />
           </CardContent>
         </Card>
       ) : chosen.length > 0 ? (

@@ -36,9 +36,12 @@ header, transport method, permission, scope or destination rule, a login flow ou
    `bun run integration:catalog`. Review the generated diff; never edit generated files.
 6. Keep service-specific behavior, widgets and translations (English and Portuguese) in the
    integration directory; brand assets go in `packages/icons`. Add no per-service branch to `apps/`.
-7. Preserve type IDs, stored fields and existing behavior unless a tested migration is part of the
+7. Give every widget value a `field` a person can hide, declared and translated, or `notice` for
+   warnings. Never rename a published id. Follow
+   [the SDK guide](../../../docs/adapters.md#information-a-person-can-hide).
+8. Preserve type IDs, stored fields and existing behavior unless a tested migration is part of the
    request.
-8. Update the integration reference, with required permissions, and mark a new integration
+9. Update the integration reference, with required permissions, and mark a new integration
    **implemented, unvalidated**.
 
 ## Validate

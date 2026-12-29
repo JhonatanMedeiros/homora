@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '@/App';
 import { widgetStats } from '@/features/integrations/connections/connection-model';
 import { authStatus } from '@/test-api-responses';
@@ -27,8 +27,8 @@ it('summarizes each integration type and rejects malformed data', () => {
   expect(
     widgetStats('uptime-kuma', { up: 6, down: 7, pending: 0, maintenance: 0, unknown: 0 }),
   ).toEqual([
-    { label: 'No ar', value: '6' },
-    { label: 'Fora do ar', value: '7' },
+    { field: 'up', label: 'No ar', value: '6' },
+    { field: 'down', label: 'Fora do ar', value: '7' },
   ]);
   expect(
     widgetStats('uptime-kuma', { up: 1, down: 0, pending: 2, maintenance: 0, unknown: 3 })?.map(
@@ -37,7 +37,7 @@ it('summarizes each integration type and rejects malformed data', () => {
   ).toEqual(['No ar', 'Fora do ar', 'Pendentes', 'Desconhecidos']);
   expect(widgetStats('jellyfin', { name: 'Casa', version: '10.9' })).toHaveLength(2);
   expect(widgetStats('home-assistant', { entityId: 'sensor.a', state: '21' })).toEqual([
-    { label: 'Estado', value: '21' },
+    { field: 'state', label: 'Estado', value: '21' },
   ]);
   expect(
     widgetStats('adguard-home', {
@@ -57,10 +57,10 @@ it('summarizes each integration type and rejects malformed data', () => {
       memory: 54,
     }),
   ).toEqual([
-    { label: 'VMs', value: '1 / 1' },
-    { label: 'LXC', value: '16 / 25' },
-    { id: 'cpu', label: 'CPU', value: '6%' },
-    { id: 'memory', label: 'Mem', value: '54%' },
+    { field: 'vms', label: 'VMs', value: '1 / 1' },
+    { field: 'lxc', label: 'LXC', value: '16 / 25' },
+    { field: 'cpu', id: 'cpu', label: 'CPU', value: '6%' },
+    { field: 'memory', id: 'memory', label: 'Mem', value: '54%' },
   ]);
   expect(
     widgetStats('proxmox', {
@@ -91,9 +91,23 @@ it('displays card data, isolates connection failure, and ignores widgets without
     { id: 3, name: 'Livre', url: 'http://localhost:3003/', category: 'Infra', description: '' },
   ];
   const widgets = [
-    { id: 1, integrationId: 10, type: 'uptime-kuma', name: 'Sites', serviceId: 1 },
-    { id: 2, integrationId: 11, type: 'adguard-home', name: 'DNS', serviceId: 2 },
-    { id: 3, integrationId: 10, type: 'uptime-kuma', name: 'Solto', serviceId: null },
+    {
+      id: 1,
+      integrationId: 10,
+      type: 'uptime-kuma',
+      name: 'Sites',
+      serviceId: 1,
+      hiddenFields: [],
+    },
+    { id: 2, integrationId: 11, type: 'adguard-home', name: 'DNS', serviceId: 2, hiddenFields: [] },
+    {
+      id: 3,
+      integrationId: 10,
+      type: 'uptime-kuma',
+      name: 'Solto',
+      serviceId: null,
+      hiddenFields: [],
+    },
   ];
   const requested: string[] = [];
   vi.stubGlobal(
@@ -150,4 +164,62 @@ it('preserves cards when widget list request fails', async () => {
   render(<App />);
   expect(await screen.findByRole('link', { name: /Monitor/ })).toBeTruthy();
   expect(screen.queryByRole('region', { name: /^Dados de/ })).toBeNull();
+});
+
+const json = (value: unknown) => new Response(JSON.stringify(value));
+const sitesRegion = () => screen.getByRole('region', { name: 'Dados de Sites' });
+
+it('leaves out what was hidden and lets the card menu change it', async () => {
+  const widget = {
+    id: 1,
+    integrationId: 10,
+    type: 'uptime-kuma',
+    name: 'Sites',
+    serviceId: 1,
+    hiddenFields: ['down'],
+  };
+  const saved: unknown[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === '/api/auth/status') return json(authStatus());
+      if (url === '/api/services')
+        return json([
+          {
+            id: 1,
+            name: 'Monitor',
+            url: 'http://localhost:3001/',
+            category: 'Infra',
+            description: '',
+          },
+        ]);
+      if (url === '/api/widgets/1' && init?.method === 'PATCH') {
+        const body = JSON.parse(String(init.body)) as { hiddenFields: string[] };
+        saved.push(body);
+        widget.hiddenFields = body.hiddenFields;
+        return json(widget);
+      }
+      if (url === '/api/widgets') return json([widget]);
+      if (url === '/api/connections/10/data')
+        return json({
+          data: { up: 6, down: 7, pending: 0, maintenance: 0, unknown: 0 },
+          checkedAt: '2026-11-10T12:00:00.000Z',
+        });
+      return json([]);
+    }),
+  );
+  render(<App />);
+  await waitFor(() => expect(within(sitesRegion()).getByText('6')).toBeTruthy());
+  expect(within(sitesRegion()).queryByText('Fora do ar')).toBeNull();
+
+  fireEvent.contextMenu(screen.getByRole('link', { name: /Monitor/ }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Configurar Sites' }));
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Fora do ar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+  await waitFor(() => expect(within(sitesRegion()).getByText('Fora do ar')).toBeTruthy());
+  expect(saved).toEqual([{ hiddenFields: [] }]);
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: /Monitor/ })),
+  );
 });

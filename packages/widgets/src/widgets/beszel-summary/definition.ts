@@ -6,6 +6,13 @@ export const widgetBeszelSummaryWidget = defineWidget<Config>({
   type: 'beszel-summary',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'counts', label: 'widgetField.beszel.counts' },
+    { id: 'cpu', label: 'widgetField.beszel.cpu' },
+    { id: 'memory', label: 'widgetField.beszel.memory' },
+    { id: 'disk', label: 'widgetField.beszel.disk' },
+    { id: 'updated', label: 'widgetField.beszel.updated' },
+  ],
   source: { contract: 'integration:beszel', version: 1 },
   sizes: ['normal', 'wide'],
   portable: true,

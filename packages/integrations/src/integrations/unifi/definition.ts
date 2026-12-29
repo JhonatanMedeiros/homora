@@ -48,5 +48,13 @@ export const unifiDefinition: CodeDefinition = {
       warningKey: 'integration.unifi.internalRead.warning',
     }),
   ],
+  widgetFields: [
+    { id: 'version', label: 'unifi.version' },
+    { id: 'clients', label: 'unifi.clients' },
+    { id: 'devices', label: 'unifi.devices' },
+    { id: 'ap', label: 'unifi.ap' },
+    { id: 'switch', label: 'unifi.switch' },
+    { id: 'gateway', label: 'unifi.gateway' },
+  ],
   display: 'custom',
 };

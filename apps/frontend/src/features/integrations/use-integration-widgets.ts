@@ -11,7 +11,13 @@ import { api } from '@/lib/api-client';
 import { useApiQuery } from '@/lib/server-state';
 import { readConnection } from '@/lib/connection-reading';
 
-export type WidgetFormState = { id: number | null; name: string; connection: string; card: string };
+export type WidgetFormState = {
+  id: number | null;
+  name: string;
+  connection: string;
+  card: string;
+  hidden: string[];
+};
 
 type Options = {
   items: Connection[] | null;
@@ -35,13 +41,20 @@ export function useIntegrationWidgets({ items, setWidgets, setBusy, setMessage, 
   const [removingWidget, setRemovingWidget] = useState<IntegrationWidget | null>(null);
 
   const newWidget = () =>
-    setWidgetForm({ id: null, name: '', connection: String(items?.[0]?.id ?? ''), card: '' });
+    setWidgetForm({
+      id: null,
+      name: '',
+      connection: String(items?.[0]?.id ?? ''),
+      card: '',
+      hidden: [],
+    });
   const editWidget = (widget: IntegrationWidget) =>
     setWidgetForm({
       id: widget.id,
       name: widget.name,
       connection: String(widget.integrationId),
       card: widget.serviceId ? String(widget.serviceId) : '',
+      hidden: widget.hiddenFields,
     });
   async function saveWidget(event: FormEvent) {
     event.preventDefault();
@@ -56,6 +69,7 @@ export function useIntegrationWidgets({ items, setWidgets, setBusy, setMessage, 
             body: {
               integrationId: Number(widgetForm.connection),
               name: widgetForm.name,
+              ...(widgetForm.hidden.length > 0 ? { hiddenFields: widgetForm.hidden } : {}),
               ...(widgetForm.card ? { serviceId: Number(widgetForm.card) } : {}),
             },
           }),
@@ -67,6 +81,7 @@ export function useIntegrationWidgets({ items, setWidgets, setBusy, setMessage, 
             body: {
               name: widgetForm.name.trim(),
               serviceId: widgetForm.card ? Number(widgetForm.card) : null,
+              hiddenFields: widgetForm.hidden,
             },
           }),
         );

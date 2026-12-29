@@ -17,7 +17,7 @@ it('registers a synthetic integration and presents its widget in a minimal host'
     extract: [{ op: 'pick', out: 'count', path: ['count'], type: 'integer', min: 0, max: 100 }],
     display: {
       summary: { text: '{count} sensors' },
-      stats: [{ label: 'Sensors', value: '{count}' }],
+      stats: [{ field: 'sensors', label: 'Sensors', value: '{count}' }],
     },
   };
   const collect = vi.fn<() => Promise<{ count: number }>>(async () => ({ count: 3 }));
@@ -27,6 +27,7 @@ it('registers a synthetic integration and presents its widget in a minimal host'
     type: integration.type,
     version: 1,
     locations: ['card'],
+    fields: [],
     source: { contract: `integration:${integration.type}`, version: 1 },
     parseConfig: (value: unknown) =>
       value && typeof value === 'object' && Object.keys(value).length === 0 ? {} : null,
@@ -40,7 +41,10 @@ it('registers a synthetic integration and presents its widget in a minimal host'
     renderManifestDisplay(definition.display, input, (_key, fallback, params) =>
       fallback.replace(/\{(\w+)\}/g, (_, name: string) => params?.[name] ?? ''),
     );
-  expect(render(data)).toEqual({ summary: '3 sensors', stats: [{ label: 'Sensors', value: '3' }] });
+  expect(render(data)).toEqual({
+    summary: '3 sensors',
+    stats: [{ field: 'sensors', label: 'Sensors', value: '3' }],
+  });
   expect(render({ count: {} })).toBeNull();
   expect(render(null)).toBeNull();
   expect(collect).toHaveBeenCalledOnce();

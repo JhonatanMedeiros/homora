@@ -29,6 +29,7 @@ export const integrationWidgetSchema = shaped<IntegrationWidget>()(
     type: z.string(),
     name: z.string(),
     serviceId: z.number().nullable(),
+    hiddenFields: z.array(z.string()),
   }),
 );
 
@@ -63,6 +64,7 @@ const manifestDisplay = z.object({
   summary: z.object(text),
   stats: z.array(
     z.object({
+      field: z.string(),
       label: z.string(),
       labelKey: z.string().optional(),
       value: z.string(),

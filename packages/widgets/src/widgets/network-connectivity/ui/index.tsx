@@ -3,7 +3,7 @@ import { Cable } from 'lucide-react';
 import { cn } from '@homora/ui/lib/utils';
 import { Skeleton } from '@homora/ui/skeleton';
 import type { MonitoringConnectivity } from '../../../monitoring.js';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import { widgetNetworkConnectivityWidget } from '../definition.js';
 
@@ -45,8 +45,15 @@ const dot: Record<string, string> = {
   maintenance: 'bg-info',
 };
 
-function View() {
+function View({ config }: { config: unknown }) {
   const { t, dates } = useWidgetHost();
+  const shows = shownFields(config);
+  const checkedText = (at: number | null) =>
+    at === null
+      ? t('netConnectivity.never')
+      : t('netConnectivity.checked', {
+          time: dates.format(at, { dateStyle: 'short', timeStyle: 'short' }),
+        });
   const { data, failed, unavailable } = useConnectivity();
   if (!data)
     return failed || unavailable ? (
@@ -76,18 +83,11 @@ function View() {
                   <p className="font-medium break-words">{item.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {[
-                      t(`netConnectivity.${item.kind}`),
-                      item.latencyMs === null
-                        ? null
-                        : t('netConnectivity.latency', { latency: item.latencyMs }),
-                      item.lastAttempt === null
-                        ? t('netConnectivity.never')
-                        : t('netConnectivity.checked', {
-                            time: dates.format(item.lastAttempt, {
-                              dateStyle: 'short',
-                              timeStyle: 'short',
-                            }),
-                          }),
+                      shows('kind') ? t(`netConnectivity.${item.kind}`) : null,
+                      shows('latency') && item.latencyMs !== null
+                        ? t('netConnectivity.latency', { latency: item.latencyMs })
+                        : null,
+                      shows('checked') ? checkedText(item.lastAttempt) : null,
                     ]
                       .filter(Boolean)
                       .join(' · ')}
@@ -128,7 +128,7 @@ export const widgetUI: WidgetUI = {
   keywords: ['network', 'internet', 'connectivity', 'rede', 'conectividade'],
   defaultConfig: widgetNetworkConnectivityWidget.defaultConfig,
   parse: widgetNetworkConnectivityWidget.parseConfig,
-  View: () => <View />,
+  View: ({ config }) => <View config={config} />,
   Editor: () => null,
   Gallery: () => <Cable aria-hidden="true" />,
 };

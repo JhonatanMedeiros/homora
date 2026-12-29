@@ -20,4 +20,7 @@ export const en = {
   'coolifyResources.preview': 'Resources appear after adding the widget.',
   'coolifyResources.more': 'Showing {shown} of {total} resources',
   'coolifyResources.link': 'Open address {number} for {name}',
+  'widgetField.coolify.type': 'Resource type',
+  'widgetField.coolify.links': 'Links',
+  'widgetField.coolify.source': 'Note about the source',
 } as const;

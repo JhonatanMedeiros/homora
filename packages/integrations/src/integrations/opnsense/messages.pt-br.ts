@@ -26,4 +26,5 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Desligado por padrão. Com isto ligado e a coleta individual consentida, o Homora lê as concessões Kea DHCPv4 e DHCPv6. Uma concessão não significa que o aparelho está presente.',
   'integration.opnsense.readDhcpLeases.warning':
     'Os privilégios Services: DHCP: Kea(v4) e Kea(v6) do OPNsense também permitem alterar o DHCP, apagar concessões e controlar o serviço. O Homora só lê concessões, e só enquanto isto está ligado.',
+  'opnsense.field.interfaces': 'Tráfego por interface',
 };

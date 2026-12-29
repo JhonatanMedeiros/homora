@@ -2,7 +2,7 @@ import { Activity } from 'lucide-react';
 import { cn } from '@homora/ui/lib/utils';
 import { Input } from '@homora/ui/input';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import { defaultConfig, widgetUptimeKumaMonitorsWidget, type Config } from '../definition.js';
 import { parseMonitors, selectMonitors } from '../logic.js';
@@ -11,9 +11,12 @@ function View({ config }: { config: Config }) {
   const { t, connectionReading } = useWidgetHost();
   const rows = connectionReading?.status === 'ready' ? parseMonitors(connectionReading.data) : null;
   const selected = rows && selectMonitors(rows, config);
+  const shows = shownFields(config);
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <p className="text-xs text-muted-foreground">{t('kumaMonitors.reported')}</p>
+      {shows('source') && (
+        <p className="text-xs text-muted-foreground">{t('kumaMonitors.reported')}</p>
+      )}
       {connectionReading ? (
         connectionReading.status === 'loading' ? (
           <p role="status" className="text-sm text-muted-foreground">
@@ -37,7 +40,11 @@ function View({ config }: { config: Config }) {
                   >
                     <span className="flex min-w-0 flex-col">
                       <span className="break-words text-sm font-medium">{row.name}</span>
-                      <span className="break-words text-xs text-muted-foreground">{row.group}</span>
+                      {shows('group') && (
+                        <span className="break-words text-xs text-muted-foreground">
+                          {row.group}
+                        </span>
+                      )}
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium">
                       <span

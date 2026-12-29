@@ -14,4 +14,6 @@ export const en = {
   'frigate.quality.unusable': 'Unusable',
   'frigate.reconnects': 'Reconnects (1 h)',
   'frigate.stalls': 'Stalls (1 h)',
+  'frigate.field.eventTypes': 'Event types',
+  'frigate.field.cameras': 'Cameras',
 } as const;

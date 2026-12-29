@@ -13,4 +13,5 @@ export const en = {
   'homeAssistantEntities.notFound': 'Not found',
   'homeAssistantEntities.unavailable': 'Unavailable',
   'homeAssistantEntities.updated': 'Updated {time}',
+  'widgetField.homeAssistant.updated': 'Update time',
 } as const;

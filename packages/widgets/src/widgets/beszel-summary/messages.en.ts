@@ -20,4 +20,9 @@ export const en = {
   'beszelSummary.pending': 'Pending',
   'beszelSummary.stale': 'Stale',
   'beszelSummary.unknown': 'Unknown',
+  'widgetField.beszel.counts': 'Count by state',
+  'widgetField.beszel.cpu': 'CPU',
+  'widgetField.beszel.memory': 'Memory',
+  'widgetField.beszel.disk': 'Disk',
+  'widgetField.beszel.updated': 'Update times',
 } as const;

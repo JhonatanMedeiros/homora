@@ -109,12 +109,18 @@ export function SlowList({ lines }: { lines: string[] }) {
   );
 }
 
-export function AvailabilityCard({ sla }: { sla?: StatusOverview['sla'] }) {
+export function AvailabilityCard({
+  sla,
+  hint = true,
+}: {
+  sla?: StatusOverview['sla'];
+  hint?: boolean;
+}) {
   return (
     <SummaryCard
       title={t('homeview.availability')}
       description={
-        sla ? t('homeview.availability.hint', { target: pct(sla.targetPct) }) : undefined
+        sla && hint ? t('homeview.availability.hint', { target: pct(sla.targetPct) }) : undefined
       }
     >
       {sla ? (
@@ -137,7 +143,9 @@ export function LatencyCard({
   statuses,
   settings,
   onSelect,
+  hint = true,
 }: {
+  hint?: boolean;
   entries: { id: number; name: string }[];
   statuses: Record<number, ServiceStatus>;
   settings?: Record<number, MonitorSettings>;
@@ -162,7 +170,7 @@ export function LatencyCard({
   return (
     <SummaryCard
       title={t('homeview.latency')}
-      description={rows.length > 0 ? t('homeview.latency.hint') : undefined}
+      description={hint && rows.length > 0 ? t('homeview.latency.hint') : undefined}
     >
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('homeview.latency.none')}</p>
@@ -229,7 +237,9 @@ export function UpcomingMaintenance({
   now,
   nameOf,
   onAll,
+  notes = true,
 }: {
+  notes?: boolean;
   windows: Maintenance[];
   now: number;
   nameOf: (serviceId: number) => string;
@@ -273,7 +283,7 @@ export function UpcomingMaintenance({
                       end: formatDateTime(item.endsAt),
                     })}
               </Badge>
-              {item.note && (
+              {notes && item.note && (
                 <span className="min-w-0 break-words text-muted-foreground">{item.note}</span>
               )}
             </li>

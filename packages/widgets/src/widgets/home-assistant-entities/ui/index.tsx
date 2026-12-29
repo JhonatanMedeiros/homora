@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Home } from 'lucide-react';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Textarea } from '@homora/ui/textarea';
-import { useWidgetHost, WidgetSourceError } from '../../../ui/host.js';
+import { useWidgetHost, WidgetSourceError, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   defaultConfig,
@@ -113,6 +113,7 @@ function View({ config }: { config: Config }) {
       </p>
     );
   }
+  const shows = shownFields(config);
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {reading.stale && (
@@ -139,7 +140,7 @@ function View({ config }: { config: Config }) {
                         : 'homeAssistantEntities.unavailable',
                     )}
               </span>
-              {updated && (
+              {shows('updated') && updated && (
                 <time
                   dateTime={entity.lastUpdated ?? undefined}
                   className="text-xs text-muted-foreground"

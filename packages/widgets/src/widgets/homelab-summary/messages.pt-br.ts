@@ -19,4 +19,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'summary.groups': 'Grupos',
   'summary.pages': 'Páginas',
   'summary.all': 'Todos quando nenhum estiver selecionado',
+  'widgetField.homelabSummary.bar': 'Barra de estados',
+  'widgetField.homelabSummary.legend': 'Legenda',
+  'widgetField.homelabSummary.sentence': 'Frase de situação',
 };

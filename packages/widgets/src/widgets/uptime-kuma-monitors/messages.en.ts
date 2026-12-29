@@ -18,4 +18,6 @@ export const en = {
   'kumaMonitors.pending': 'Pending',
   'kumaMonitors.maintenance': 'Maintenance',
   'kumaMonitors.unknown': 'Unknown',
+  'widgetField.kuma.group': 'Group',
+  'widgetField.kuma.source': 'Note about the source',
 } as const;

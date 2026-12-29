@@ -52,7 +52,7 @@ export const homeAssistantManifest: IntegrationManifest = {
   display: {
     values: { entity: { from: 'entityId' } },
     summary: { text: 'Entity: {entity} · State: {state}', key: 'data.homeAssistant' },
-    stats: [{ label: 'State', labelKey: 'stat.state', value: '{state}' }],
+    stats: [{ label: 'State', labelKey: 'stat.state', field: 'state', value: '{state}' }],
   },
   messages: { notFound: 'Entity not found in Home Assistant.' },
 };

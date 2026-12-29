@@ -34,4 +34,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'incWidget.reason.cert-expiring': 'Certificado prestes a expirar',
   'incWidget.reason.maintenance': 'Manutenção',
   'incWidget.reason.other': 'Outro motivo',
+  'widgetField.incidents.times': 'Início e fim',
+  'widgetField.incidents.duration': 'Duração',
+  'widgetField.incidents.reason': 'Motivo',
 };

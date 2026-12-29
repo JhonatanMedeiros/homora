@@ -19,9 +19,10 @@ export function createPiHolePresentation(t: (key: string) => string, format: Num
             : null,
         );
         return [
-          { label: t('pihole.queries'), value: String(data.queries) },
-          { label: t('pihole.blocked'), value: String(data.blocked) },
+          { field: 'queries', label: t('pihole.queries'), value: String(data.queries) },
+          { field: 'blocked', label: t('pihole.blocked'), value: String(data.blocked) },
           {
+            field: 'percent',
             label: t('pihole.percent'),
             value: format.number(data.percent / 100, {
               style: 'percent',
@@ -29,8 +30,12 @@ export function createPiHolePresentation(t: (key: string) => string, format: Num
               maximumFractionDigits: 1,
             }),
           },
-          { label: t('pihole.domains'), value: String(data.domains) },
-          { label: t('pihole.protection'), value: t(`pihole.${parseBlocking(value)}`) },
+          { field: 'domains', label: t('pihole.domains'), value: String(data.domains) },
+          {
+            field: 'protection',
+            label: t('pihole.protection'),
+            value: t(`pihole.${parseBlocking(value)}`),
+          },
         ];
       } catch {
         return null;

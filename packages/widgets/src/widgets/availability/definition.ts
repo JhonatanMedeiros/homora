@@ -22,6 +22,10 @@ export const widgetAvailabilityWidget = defineWidget<AvailabilityConfig>({
   type: 'availability',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'bars', label: 'widgetField.availability.bars' },
+    { id: 'note', label: 'widgetField.availability.note' },
+  ],
   source: monitoringSources.availability,
   portable: true,
   sizes: ['normal', 'wide'],

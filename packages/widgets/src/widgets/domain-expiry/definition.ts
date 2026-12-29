@@ -71,6 +71,7 @@ export const widgetDomainExpiryWidget = defineWidget<DomainExpiryConfig>({
   type: 'domain-expiry',
   version: 1,
   locations: ['page'],
+  fields: [{ id: 'detail', label: 'widgetField.domainExpiry.detail' }],
   sizes: ['normal', 'wide'],
   source: null,
   portable: true,

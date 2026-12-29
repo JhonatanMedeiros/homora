@@ -19,6 +19,11 @@ export const widgetLatencyHistoryWidget = defineWidget<LatencyHistoryConfig>({
   type: 'latency-history',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'chart', label: 'widgetField.latency.chart' },
+    { id: 'scale', label: 'widgetField.latency.scale' },
+    { id: 'values', label: 'widgetField.latency.values' },
+  ],
   source: monitoringSources.latency,
   portable: true,
   portableConfig: (config) => ({ ...config, target: null }),

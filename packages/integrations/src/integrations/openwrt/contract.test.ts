@@ -195,8 +195,12 @@ describe('openwrt adapter contract', () => {
     });
     expect(presentation.stats(expected)).toEqual(
       expect.arrayContaining([
-        { label: 'openwrt.interfacesUp', value: '2/3' },
-        { label: 'wan · openwrt.receivedSent', value: '123456789000\u00A0B / 4567890000\u00A0B' },
+        { field: 'interfacesUp', label: 'openwrt.interfacesUp', value: '2/3' },
+        {
+          field: 'interfaces',
+          label: 'wan · openwrt.receivedSent',
+          value: '123456789000\u00A0B / 4567890000\u00A0B',
+        },
       ]),
     );
     const partial = presentation.stats({
@@ -208,10 +212,10 @@ describe('openwrt adapter contract', () => {
     });
     expect(partial).toEqual(
       expect.arrayContaining([
-        { label: 'openwrt.wirelessInterfaces', value: '0' },
-        { label: 'openwrt.uptime', value: '—' },
-        { label: 'wan · openwrt.receivedSent', value: '— / 0\u00A0B' },
-        { label: 'openwrt.notRead', value: 'openwrt.notRead.systemInfo' },
+        { field: 'wirelessInterfaces', label: 'openwrt.wirelessInterfaces', value: '0' },
+        { field: 'uptime', label: 'openwrt.uptime', value: '—' },
+        { field: 'interfaces', label: 'wan · openwrt.receivedSent', value: '— / 0\u00A0B' },
+        { field: 'notice', label: 'openwrt.notRead', value: 'openwrt.notRead.systemInfo' },
       ]),
     );
     const pt = createOpenWrtPresentation((key) => ptBR[key as keyof typeof ptBR] ?? key, {
@@ -233,10 +237,12 @@ describe('openwrt adapter contract', () => {
       ],
     };
     expect(pt.stats(allUnread)).toContainEqual({
+      field: 'notice',
       label: ptBR['openwrt.notRead'],
       value: 'versão, tempo ligado, interfaces, contadores de interface, interfaces sem fio',
     });
     expect(english.stats(allUnread)).toContainEqual({
+      field: 'notice',
       label: en['openwrt.notRead'],
       value: 'version, uptime, interfaces, interface counters, wireless interfaces',
     });

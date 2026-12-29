@@ -1,4 +1,6 @@
+export * from './card-widget-options-dialog';
 export * from './card-widgets';
+export * from './hidden-fields';
 export * from './page-widgets';
 export * from './readings/index';
 export * from './top-bar/index';

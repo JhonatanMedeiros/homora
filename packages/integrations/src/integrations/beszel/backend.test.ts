@@ -272,11 +272,11 @@ it('shows counts on the card and never turns paused into up or down', () => {
     worst: [],
   });
   expect(stats).toEqual([
-    { label: 'beszel.up', value: '0' },
-    { label: 'beszel.down', value: '0' },
-    { label: 'beszel.paused', value: '2' },
-    { label: 'beszel.pending', value: '0' },
-    { label: 'beszel.stale', value: '1' },
+    { field: 'up', label: 'beszel.up', value: '0' },
+    { field: 'down', label: 'beszel.down', value: '0' },
+    { field: 'paused', label: 'beszel.paused', value: '2' },
+    { field: 'pending', label: 'beszel.pending', value: '0' },
+    { field: 'stale', label: 'beszel.stale', value: '1' },
   ]);
   expect(present.stats({ counts: { up: 1 } })).toBeNull();
 });

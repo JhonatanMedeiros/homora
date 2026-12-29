@@ -10,12 +10,17 @@ export function createBeszelPresentation(t: (key: string) => string) {
     stats(value): WidgetStat[] | null {
       const data = parseSummary(value);
       if (!data) return null;
-      const stats = cardStates.map((state) => ({
+      const stats = cardStates.map((state): WidgetStat => ({
+        field: state,
         label: t(`beszel.${state}`),
         value: String(data.counts[state]),
       }));
       if (data.counts.unknown > 0)
-        stats.push({ label: t('beszel.unknown'), value: String(data.counts.unknown) });
+        stats.push({
+          field: 'unknown',
+          label: t('beszel.unknown'),
+          value: String(data.counts.unknown),
+        });
       return stats;
     },
   });

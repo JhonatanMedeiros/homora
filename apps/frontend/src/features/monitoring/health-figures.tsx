@@ -7,6 +7,8 @@ import { formatDuration } from '@/lib/failure-text';
 import { getLocale, t } from '@/i18n';
 import { pct } from './availability-figures';
 
+const showAll = () => true;
+
 function Stat({
   label,
   value,
@@ -94,6 +96,7 @@ export function HealthFigures({
   overview,
   certs,
   className,
+  shows = showAll,
 }: {
   /** Mean availability over `range`; null while there is no history. */
   average: number | null;
@@ -103,6 +106,8 @@ export function HealthFigures({
   overview?: StatusOverview;
   certs: { name: string; days: number }[];
   className?: string;
+  /** Which figures to draw; all of them by default. */
+  shows?: (field: string) => boolean;
 }) {
   const delta = overview ? overview.incidents7d - overview.incidentsPrevious7d : 0;
   const incidentNote = overview
@@ -121,45 +126,51 @@ export function HealthFigures({
         className,
       )}
     >
-      <Stat
-        label={t('banner.stat.uptime', { range: t(`uptime.range.${range}`) })}
-        value={
-          average === null ? (
-            t('uptime.none')
-          ) : (
-            <AnimatedNumber value={average} format={(n) => `${pct(n)}%`} />
-          )
-        }
-        note={
-          monitored === 1
-            ? t('banner.stat.uptimeSub.one')
-            : t('banner.stat.uptimeSub.other', { count: monitored })
-        }
-      />
+      {shows('availability') && (
+        <Stat
+          label={t('banner.stat.uptime', { range: t(`uptime.range.${range}`) })}
+          value={
+            average === null ? (
+              t('uptime.none')
+            ) : (
+              <AnimatedNumber value={average} format={(n) => `${pct(n)}%`} />
+            )
+          }
+          note={
+            monitored === 1
+              ? t('banner.stat.uptimeSub.one')
+              : t('banner.stat.uptimeSub.other', { count: monitored })
+          }
+        />
+      )}
       {overview && (
         <>
-          <Stat
-            label={t('banner.stat.incidents')}
-            value={<AnimatedNumber value={overview.incidents7d} />}
-            delta={
-              overview.incidents7d > 0 || overview.incidentsPrevious7d > 0 ? (
-                <IncidentDeltaBadge delta={delta} />
-              ) : undefined
-            }
-            note={incidentNote}
-          />
-          <Stat
-            label={t('banner.stat.mttr')}
-            value={overview.mttrMs === null ? t('uptime.none') : formatDuration(overview.mttrMs)}
-            note={
-              overview.mttrMs === null
-                ? t('banner.mttr.none')
-                : t('banner.mttr.longest', { duration: formatDuration(overview.longestCleanMs) })
-            }
-          />
+          {shows('incidents') && (
+            <Stat
+              label={t('banner.stat.incidents')}
+              value={<AnimatedNumber value={overview.incidents7d} />}
+              delta={
+                overview.incidents7d > 0 || overview.incidentsPrevious7d > 0 ? (
+                  <IncidentDeltaBadge delta={delta} />
+                ) : undefined
+              }
+              note={incidentNote}
+            />
+          )}
+          {shows('recovery') && (
+            <Stat
+              label={t('banner.stat.mttr')}
+              value={overview.mttrMs === null ? t('uptime.none') : formatDuration(overview.mttrMs)}
+              note={
+                overview.mttrMs === null
+                  ? t('banner.mttr.none')
+                  : t('banner.mttr.longest', { duration: formatDuration(overview.longestCleanMs) })
+              }
+            />
+          )}
         </>
       )}
-      {certs.length > 0 && <CertStat certs={certs} />}
+      {shows('certificates') && certs.length > 0 && <CertStat certs={certs} />}
     </dl>
   );
 }

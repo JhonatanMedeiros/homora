@@ -26919,6 +26919,9 @@
                                 "items": {
                                   "type": "object",
                                   "properties": {
+                                    "field": {
+                                      "type": "string"
+                                    },
                                     "label": {
                                       "type": "string"
                                     },
@@ -26932,7 +26935,7 @@
                                       "type": "string"
                                     }
                                   },
-                                  "required": ["label", "value"],
+                                  "required": ["field", "label", "value"],
                                   "additionalProperties": false
                                 }
                               }
@@ -28223,9 +28226,22 @@
                       },
                       "serviceId": {
                         "type": ["number", "null"]
+                      },
+                      "hiddenFields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     },
-                    "required": ["id", "integrationId", "type", "name", "serviceId"],
+                    "required": [
+                      "id",
+                      "integrationId",
+                      "type",
+                      "name",
+                      "serviceId",
+                      "hiddenFields"
+                    ],
                     "additionalProperties": false
                   }
                 }
@@ -28313,9 +28329,15 @@
                     },
                     "serviceId": {
                       "type": ["number", "null"]
+                    },
+                    "hiddenFields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
-                  "required": ["id", "integrationId", "type", "name", "serviceId"],
+                  "required": ["id", "integrationId", "type", "name", "serviceId", "hiddenFields"],
                   "additionalProperties": false
                 }
               }
@@ -28421,9 +28443,15 @@
                     },
                     "serviceId": {
                       "type": ["number", "null"]
+                    },
+                    "hiddenFields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
-                  "required": ["id", "integrationId", "type", "name", "serviceId"],
+                  "required": ["id", "integrationId", "type", "name", "serviceId", "hiddenFields"],
                   "additionalProperties": false
                 }
               }

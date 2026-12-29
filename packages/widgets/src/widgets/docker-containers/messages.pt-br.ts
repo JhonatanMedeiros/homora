@@ -42,4 +42,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Só aparecem fontes com o estado dos containers ligado. A fonte é salva pelo nome.',
   'dockerContainers.sourceError': 'Não foi possível carregar as fontes.',
   'dockerContainers.limit': 'Máximo de containers por lista',
+  'widgetField.docker.attention': 'Contêineres que precisam de atenção',
+  'widgetField.docker.inactive': 'Contêineres inativos',
+  'widgetField.docker.totals': 'Totais',
 };

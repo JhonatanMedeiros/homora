@@ -41,4 +41,6 @@ export const en = {
   'availabilityWidget.kind.heartbeat': 'Heartbeat',
   'availabilityWidget.passive': 'Availability percentage is not calculated for heartbeats.',
   'availabilityWidget.openHeartbeat': 'Open heartbeats for {name}',
+  'widgetField.availability.bars': 'Period bars',
+  'widgetField.availability.note': 'Explanatory note',
 } as const;

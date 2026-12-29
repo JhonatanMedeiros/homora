@@ -12,6 +12,8 @@
 import { inspect } from 'node:util';
 import { describe, expect, it, vi } from 'vitest';
 import type { IntegrationAdapter } from '../src/backend.js';
+import { createWidgetRenderer } from '../src/frontend-catalog.js';
+import { integrationWidgetFields } from '../src/integration-manifest.js';
 
 export type FakeRequest = {
   origin: string;
@@ -214,6 +216,18 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
         expect(data).toEqual(fixtures.valid.expected);
         assertBounded(data);
         for (const secret of secrets) expect(JSON.stringify(data)).not.toContain(secret);
+      });
+      it('lets a person hide every value its widget shows, warnings aside', async () => {
+        const { adapter } = respond({ status: 200, body: fixtures.valid.body });
+        const data = await adapter.collect(validConfig);
+        const renderer = createWidgetRenderer((key, fallback) => fallback ?? key, {
+          number: String,
+          bytes: String,
+        });
+        const stats = renderer.stats(adapter.type, JSON.parse(JSON.stringify(data)));
+        const declared = [...integrationWidgetFields(adapter.type).map(({ id }) => id), 'notice'];
+        expect(stats).not.toBeNull();
+        for (const stat of stats ?? []) expect(declared).toContain(stat.field);
       });
       for (const { label, body } of fixtures.wrongShape)
         it(`rejects a 200 with the wrong shape: ${label}`, async () => {

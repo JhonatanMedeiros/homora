@@ -20,4 +20,5 @@ export const en = {
   'rssWidget.stale': 'Showing cached entries; refresh failed.',
   'rssWidget.openEntry': 'Open entry in new tab: {title}',
   'rssWidget.noDate': 'Undated',
+  'widgetField.rss.date': 'Entry dates',
 } as const;

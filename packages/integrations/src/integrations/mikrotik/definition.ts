@@ -34,5 +34,11 @@ export const mikroTikDefinition: CodeDefinition = {
       errorCode: 'invalid-credentials',
     },
   ],
+  widgetFields: [
+    { id: 'version', label: 'mikrotik.version' },
+    { id: 'uptime', label: 'mikrotik.uptime' },
+    { id: 'interfacesUp', label: 'mikrotik.interfacesUp' },
+    { id: 'interfaces', label: 'mikrotik.field.interfaces' },
+  ],
   display: 'custom',
 };

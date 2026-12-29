@@ -47,5 +47,13 @@ export const frigateDefinition: CodeDefinition = {
       errorCode: 'invalid-config',
     },
   ],
+  widgetFields: [
+    { id: 'camerasOnline', label: 'frigate.camerasOnline' },
+    { id: 'events', label: 'frigate.events' },
+    { id: 'eventTypes', label: 'frigate.field.eventTypes' },
+    { id: 'reconnects', label: 'frigate.reconnects' },
+    { id: 'stalls', label: 'frigate.stalls' },
+    { id: 'cameras', label: 'frigate.field.cameras' },
+  ],
   display: 'custom',
 };

@@ -14,3 +14,7 @@ Before creating or changing a widget, read [the creation guide](../../docs/creat
   primitives.
 - Preserve stored configurations, portable exports and translations. New sources, permissions and
   sizes need their own approved scope.
+- Every widget declares `fields`, what a person can hide, and applies `shownFields(config)` in its
+  view. `fields: []` is a decision for a widget with nothing optional. Errors and stale or truncation
+  notices are never fields; a published id is never renamed. See
+  [the creation guide](../../docs/create-widget.md#information-a-person-can-hide).

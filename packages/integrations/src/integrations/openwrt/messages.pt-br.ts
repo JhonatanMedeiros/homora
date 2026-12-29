@@ -23,4 +23,5 @@ export const ptBR: Record<keyof typeof en, string> = {
     'O endereço HTTPS do servidor web do roteador, sem caminho. O nome precisa constar no certificado; anexe abaixo esse certificado ou a CA dele.',
   'integration.openwrt.username.help':
     'Um login rpcd dedicado, limitado à lista de leitura da documentação. Não use root.',
+  'openwrt.field.interfaces': 'Tráfego por interface',
 };

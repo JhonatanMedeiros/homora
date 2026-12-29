@@ -22,6 +22,7 @@ export const clockWidget = defineWidget<ClockConfig>({
   type: 'clock',
   version: 1,
   locations: ['page', 'top-bar'],
+  fields: [],
   source: null,
   portable: true,
   defaultConfig: defaultClockConfig,

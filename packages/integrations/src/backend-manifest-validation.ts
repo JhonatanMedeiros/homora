@@ -267,6 +267,7 @@ const manifestSchema = z
           .array(
             z
               .object({
+                field: z.string().regex(/^[a-z][a-zA-Z0-9-]{0,39}$/),
                 label: text(40),
                 labelKey: text(80).optional(),
                 value: text(120),

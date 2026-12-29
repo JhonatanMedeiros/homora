@@ -8,6 +8,7 @@ export const noteWidget = defineWidget<NoteConfig>({
   type: 'note',
   version: 1,
   locations: ['page'],
+  fields: [],
   source: null,
   portable: true,
   defaultConfig: defaultNoteConfig,

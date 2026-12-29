@@ -11,25 +11,32 @@ export function createUnifiPresentation(t: (key: string) => string) {
       const data = parseSummary(value);
       if (!data) return null;
       const missing = data.unavailable.devices === 'incomplete' ? t('unifi.incomplete') : dash;
-      const group = (label: string, item: UnifiDeviceGroup | undefined): WidgetStat => ({
+      const group = (
+        field: string,
+        label: string,
+        item: UnifiDeviceGroup | undefined,
+      ): WidgetStat => ({
+        field,
         label: t(label),
         value: item ? `${item.online}/${item.total}` : missing,
       });
       const devices = data.devices;
       return [
-        { label: t('unifi.version'), value: data.applicationVersion ?? dash },
+        { field: 'version', label: t('unifi.version'), value: data.applicationVersion ?? dash },
         {
+          field: 'clients',
           label: t('unifi.clients'),
           value: data.clients ? String(data.clients.total) : dash,
         },
         {
+          field: 'devices',
           label: t('unifi.devices'),
           value: devices ? `${devices.online}/${devices.total}` : missing,
         },
-        group('unifi.ap', devices?.accessPoint),
-        group('unifi.switch', devices?.switching),
-        group('unifi.gateway', devices?.gateway),
-        { label: t('unifi.notReported'), value: t('unifi.notReportedValue') },
+        group('ap', 'unifi.ap', devices?.accessPoint),
+        group('switch', 'unifi.switch', devices?.switching),
+        group('gateway', 'unifi.gateway', devices?.gateway),
+        { field: 'notice', label: t('unifi.notReported'), value: t('unifi.notReportedValue') },
       ];
     },
   });

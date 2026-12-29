@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { supportsSource } from '@homora/widgets';
 import { systemTelemetryWidget } from '@homora/widgets/system-telemetry';
-import { integrationDefinitions } from './integration-manifest.js';
+import { integrationDefinitions, integrationWidgetFields } from './integration-manifest.js';
 import { integrationTelemetrySource, integrationWidgetDefinition } from './widget-contract.js';
 import { createPresentationCatalog } from './frontend-catalog.js';
 
@@ -29,6 +29,13 @@ describe('integration widget registration', () => {
         integrationWidgetDefinition('coolify')!.source,
       ),
     ).toBe(false);
+  });
+  it('offers at least one thing to hide, under distinct ids, in every integration', () => {
+    for (const { type } of integrationDefinitions) {
+      const fields = integrationWidgetFields(type);
+      expect(new Set(fields.map((field) => field.id)).size, type).toBe(fields.length);
+      expect(fields.length, type).toBeGreaterThan(0);
+    }
   });
   it('offers system telemetry only where explicitly declared', () => {
     expect(

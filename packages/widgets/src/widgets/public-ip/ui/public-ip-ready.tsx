@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { PublicIpConfig } from '../definition.js';
 import { IpAddressRow } from './ip-address-row.js';
 import type { PublicIpReading } from './use-public-ip-reading.js';
@@ -53,6 +53,7 @@ export function PublicIpReady({
   const showIpv6 = config.addressFamily === 'ipv6' || config.addressFamily === 'both';
   const hasAnyIp = (showIpv4 && data.ipv4 !== null) || (showIpv6 && data.ipv6 !== null);
   const masked = !revealed;
+  const shows = shownFields(config);
 
   const formattedTime = dates.format(data.fetchedAt, { timeStyle: 'short' });
 
@@ -60,9 +61,11 @@ export function PublicIpReady({
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <Badge variant="secondary" className="max-w-full truncate font-normal">
-            {config.provider}
-          </Badge>
+          {shows('provider') && (
+            <Badge variant="secondary" className="max-w-full truncate font-normal">
+              {config.provider}
+            </Badge>
+          )}
           {stale && (
             <span role="status" className="text-xs text-muted-foreground">
               {t('publicIpWidget.stale')}
@@ -129,11 +132,13 @@ export function PublicIpReady({
         )}
       </div>
 
-      <p className="truncate text-[11px] text-muted-foreground">
-        <time dateTime={new Date(data.fetchedAt).toISOString()}>
-          {t('publicIpWidget.lastChecked', { time: formattedTime })}
-        </time>
-      </p>
+      {shows('lastChecked') && (
+        <p className="truncate text-[11px] text-muted-foreground">
+          <time dateTime={new Date(data.fetchedAt).toISOString()}>
+            {t('publicIpWidget.lastChecked', { time: formattedTime })}
+          </time>
+        </p>
+      )}
     </div>
   );
 }

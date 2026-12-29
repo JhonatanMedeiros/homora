@@ -63,9 +63,9 @@ export const speedtestTrackerManifest: IntegrationManifest = {
   display: {
     summary: { text: 'Download: {download} · Upload: {upload} · Ping: {ping} ms' },
     stats: [
-      { label: 'Download', labelKey: 'stat.download', value: '{download}' },
-      { label: 'Upload', labelKey: 'stat.upload', value: '{upload}' },
-      { label: 'Ping', labelKey: 'stat.ping', value: '{ping} ms' },
+      { label: 'Download', labelKey: 'stat.download', field: 'download', value: '{download}' },
+      { label: 'Upload', labelKey: 'stat.upload', field: 'upload', value: '{upload}' },
+      { label: 'Ping', labelKey: 'stat.ping', field: 'ping', value: '{ping} ms' },
     ],
   },
   messages: { notFound: 'No completed speedtest result is available yet.' },

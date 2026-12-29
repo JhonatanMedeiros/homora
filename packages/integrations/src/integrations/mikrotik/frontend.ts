@@ -30,25 +30,29 @@ export function createMikroTikPresentation(t: (key: string) => string, format: N
       const { interfaces } = data;
       const up = interfaces?.filter((item) => item.up === true).length;
       const stats: WidgetStat[] = [
-        { label: t('mikrotik.version'), value: data.version ?? dash() },
-        { label: t('mikrotik.uptime'), value: uptime(data.uptimeSeconds) },
+        { field: 'version', label: t('mikrotik.version'), value: data.version ?? dash() },
+        { field: 'uptime', label: t('mikrotik.uptime'), value: uptime(data.uptimeSeconds) },
         {
+          field: 'interfacesUp',
           label: t('mikrotik.interfacesUp'),
           value: interfaces ? `${up}/${interfaces.length}` : dash(),
         },
       ];
       for (const item of interfaces?.slice(0, SHOWN) ?? [])
         stats.push({
+          field: 'interfaces',
           label: `${item.name} · ${t('mikrotik.receivedSent')}`,
           value: `${bytes(item.rxBytes)} / ${bytes(item.txBytes)}`,
         });
       if (interfaces && interfaces.length > SHOWN)
         stats.push({
+          field: 'interfaces',
           label: t('mikrotik.moreInterfaces'),
           value: String(interfaces.length - SHOWN),
         });
       if (data.notRead.length > 0)
         stats.push({
+          field: 'notice',
           label: t('mikrotik.notRead'),
           value: data.notRead
             .map((item) => (NOT_READ_KEYS[item] ? t(NOT_READ_KEYS[item]) : item))

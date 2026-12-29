@@ -36,6 +36,8 @@ export type IntegrationWidget = {
   type: string;
   name: string;
   serviceId: number | null;
+  /** Information the person chose not to see. */
+  hiddenFields: string[];
 };
 /** What the connection form sends; the integration's definition then checks it on the server. */
 export type ConnectionInput = z.input<typeof updateConnectionSchema>;

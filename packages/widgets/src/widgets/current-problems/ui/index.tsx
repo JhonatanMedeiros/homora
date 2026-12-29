@@ -3,7 +3,12 @@ import { Button } from '@homora/ui/button';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@homora/ui/empty';
 import { Skeleton } from '@homora/ui/skeleton';
 import { monitoringReasonKey } from '../../../monitoring-reason.js';
-import { useWidgetHost, type MonitoringProblemsReading } from '../../../ui/host.js';
+import {
+  useWidgetHost,
+  type MonitoringProblemsReading,
+  shownFields,
+  showAllFields,
+} from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import { useProblemsReading } from './use-reading.js';
 import { widgetProblemsWidget, type ProblemsConfig } from '../definition.js';
@@ -26,7 +31,7 @@ function relativeTime(instant: number | null, now: number, locale: string, fallb
 export function ProblemsView({ config }: { config: ProblemsConfig }) {
   const { monitoring } = useWidgetHost();
   const reading = useProblemsReading(config, monitoring?.readProblems);
-  return <ProblemsContent reading={reading} />;
+  return <ProblemsContent reading={reading} shows={shownFields(config)} />;
 }
 
 type Problem = Extract<MonitoringProblemsReading, { status: 'ready' }>['data']['items'][number];
@@ -52,7 +57,7 @@ function describeProblem(
         });
   return { state, time, reason };
 }
-function ProblemRow({ item, now }: { item: Problem; now: number }) {
+function ProblemRow({ item, now, lastCheck }: { item: Problem; now: number; lastCheck: boolean }) {
   const { t, locale, openMonitor } = useWidgetHost();
   const { state, time, reason } = describeProblem(item, now, t, locale);
   return (
@@ -84,7 +89,7 @@ function ProblemRow({ item, now }: { item: Problem; now: number }) {
           <span className="text-xs font-normal text-muted-foreground">
             {state} · {reason} · {time}
           </span>
-          {item.stale && item.lastAttempt !== null && (
+          {lastCheck && item.stale && item.lastAttempt !== null && (
             <span className="text-xs font-normal text-muted-foreground">
               {t('problems.lastCheck', {
                 time: relativeTime(item.lastAttempt, now, locale, t('problems.now')),
@@ -97,7 +102,13 @@ function ProblemRow({ item, now }: { item: Problem; now: number }) {
   );
 }
 
-export function ProblemsContent({ reading }: { reading: MonitoringProblemsReading }) {
+export function ProblemsContent({
+  reading,
+  shows = showAllFields,
+}: {
+  reading: MonitoringProblemsReading;
+  shows?: (field: string) => boolean;
+}) {
   const { t, locale } = useWidgetHost();
   if (reading.status === 'loading')
     return (
@@ -141,7 +152,7 @@ export function ProblemsContent({ reading }: { reading: MonitoringProblemsReadin
       ) : (
         <ul className="flex flex-col divide-y">
           {data.items.map((item) => (
-            <ProblemRow key={item.id} item={item} now={now} />
+            <ProblemRow key={item.id} item={item} now={now} lastCheck={shows('lastCheck')} />
           ))}
         </ul>
       )}
@@ -150,7 +161,7 @@ export function ProblemsContent({ reading }: { reading: MonitoringProblemsReadin
           {t('problems.showing', { shown: data.items.length, total: data.total })}
         </p>
       )}
-      {data.unmeasured > 0 && (
+      {shows('unmeasured') && data.unmeasured > 0 && (
         <p className="text-xs text-muted-foreground">
           {t('problems.unmeasured', { count: data.unmeasured })}
         </p>

@@ -6,6 +6,10 @@ export const widgetUptimeKumaMonitorsWidget = defineWidget<Config>({
   type: 'uptime-kuma-monitors',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'group', label: 'widgetField.kuma.group' },
+    { id: 'source', label: 'widgetField.kuma.source' },
+  ],
   source: { contract: 'integration:uptime-kuma', version: 1 },
   sizes: ['normal', 'wide'],
   defaultConfig,

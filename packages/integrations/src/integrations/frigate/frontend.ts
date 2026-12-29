@@ -24,22 +24,23 @@ export function createFrigatePresentation(t: (key: string) => string) {
       const more = events.truncated ? '+' : '';
       const stats: WidgetStat[] = [
         {
+          field: 'camerasOnline',
           label: t('frigate.camerasOnline'),
           value: `${counts.online}/${data.cameras.length - counts.disabled}`,
         },
-        { label: t('frigate.events'), value: `${events.total}${more}` },
+        { field: 'events', label: t('frigate.events'), value: `${events.total}${more}` },
       ];
       for (const { label, count } of events.labels.slice(0, MAX_LABEL_ROWS))
-        stats.push({ label, value: `${count}${more}` });
+        stats.push({ field: 'eventTypes', label, value: `${count}${more}` });
       for (const key of ['reconnects', 'stalls'] as const) {
         const sum = data.cameras.reduce((total, camera) => total + (camera[key] ?? 0), 0);
-        if (sum > 0) stats.push({ label: t(`frigate.${key}`), value: String(sum) });
+        if (sum > 0) stats.push({ field: key, label: t(`frigate.${key}`), value: String(sum) });
       }
       // Problems first, so that a long list cuts healthy and disabled cameras.
       for (const camera of [...data.cameras]
         .sort((a, b) => order[a.state] - order[b.state])
         .slice(0, MAX_CAMERA_ROWS))
-        stats.push({ label: short(camera.name), value: describe(camera) });
+        stats.push({ field: 'cameras', label: short(camera.name), value: describe(camera) });
       return stats;
     },
   });

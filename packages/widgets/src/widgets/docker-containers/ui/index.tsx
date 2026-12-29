@@ -11,7 +11,7 @@ import {
   type DockerContainerState,
   type DockerStateReading,
 } from '../../../docker-state.js';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields, showAllFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   defaultDockerContainersConfig,
@@ -29,7 +29,12 @@ const notices = {
 
 export function DockerContainersView({ config }: { config: DockerContainersConfig }) {
   const { readSource } = useWidgetHost();
-  return <DockerContainersContent reading={useDockerReading(config, readSource)} />;
+  return (
+    <DockerContainersContent
+      reading={useDockerReading(config, readSource)}
+      shows={shownFields(config)}
+    />
+  );
 }
 
 function ContainerList({ list }: { list: DockerStateReading['attention'] }) {
@@ -60,7 +65,13 @@ function ContainerList({ list }: { list: DockerStateReading['attention'] }) {
   );
 }
 
-export function DockerContainersContent({ reading }: { reading: DockerReading }) {
+export function DockerContainersContent({
+  reading,
+  shows = showAllFields,
+}: {
+  reading: DockerReading;
+  shows?: (field: string) => boolean;
+}) {
   const { t, dates, wide } = useWidgetHost();
   if (reading.status === 'loading')
     return (
@@ -109,24 +120,26 @@ export function DockerContainersContent({ reading }: { reading: DockerReading })
       ) : (
         <>
           <div className={wide ? 'grid min-w-0 gap-3 sm:grid-cols-2' : 'flex flex-col gap-3'}>
-            <section className="min-w-0">
-              <h4 className="text-sm font-semibold">
-                {t('dockerContainers.attention', { count: attention.total })}
-              </h4>
-              {attention.total > 0 ? (
-                <ContainerList list={attention} />
-              ) : (
-                // Only a complete current reading can say that nothing needs attention.
-                counts &&
-                !data.incomplete &&
-                !data.truncated && (
-                  <p className="text-xs text-muted-foreground">
-                    {t('dockerContainers.noAttention')}
-                  </p>
-                )
-              )}
-            </section>
-            {inactive.total > 0 && (
+            {shows('attention') && (
+              <section className="min-w-0">
+                <h4 className="text-sm font-semibold">
+                  {t('dockerContainers.attention', { count: attention.total })}
+                </h4>
+                {attention.total > 0 ? (
+                  <ContainerList list={attention} />
+                ) : (
+                  // Only a complete current reading can say that nothing needs attention.
+                  counts &&
+                  !data.incomplete &&
+                  !data.truncated && (
+                    <p className="text-xs text-muted-foreground">
+                      {t('dockerContainers.noAttention')}
+                    </p>
+                  )
+                )}
+              </section>
+            )}
+            {shows('inactive') && inactive.total > 0 && (
               <Disclosure
                 className="min-w-0"
                 label={t('dockerContainers.inactive', { count: inactive.total })}
@@ -136,7 +149,7 @@ export function DockerContainersContent({ reading }: { reading: DockerReading })
             )}
           </div>
           {/* After the lists: a short tile must show what needs attention first. */}
-          {counts && (
+          {shows('totals') && counts && (
             <>
               <p className="text-sm">{t('dockerContainers.total', { count: counts.total })}</p>
               <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">

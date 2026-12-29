@@ -18,4 +18,7 @@ export const en = {
   'healthchecksJobs.new': 'New',
   'healthchecksJobs.paused': 'Paused',
   'healthchecksJobs.unknown': 'Unknown',
+  'widgetField.healthchecks.lastPing': 'Last ping',
+  'widgetField.healthchecks.source': 'Note about the source',
+  'widgetField.healthchecks.updated': 'Update time',
 } as const;

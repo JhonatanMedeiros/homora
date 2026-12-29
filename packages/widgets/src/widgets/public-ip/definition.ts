@@ -26,6 +26,10 @@ export const widgetPublicIpWidget = defineWidget<PublicIpConfig>({
   type: 'public-ip',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'provider', label: 'widgetField.publicIp.provider' },
+    { id: 'lastChecked', label: 'widgetField.publicIp.lastChecked' },
+  ],
   sizes: ['normal'],
   source: null,
   portable: true,

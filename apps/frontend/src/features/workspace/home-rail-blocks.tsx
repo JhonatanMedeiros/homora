@@ -7,6 +7,8 @@ import type { CheckType } from '@homora/shared';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n/index';
 
+const showAll = () => true;
+
 export type RailProbe = {
   id: number;
   name: string;
@@ -110,7 +112,15 @@ function splitProbeName(probe: RailProbe) {
 }
 
 /** A probe with its state, protocol and latency; any of them opens Probes. */
-function ProbeRow({ probe, onOpen }: { probe: RailProbe; onOpen: () => void }) {
+function ProbeRow({
+  probe,
+  onOpen,
+  shows,
+}: {
+  probe: RailProbe;
+  onOpen: () => void;
+  shows: (field: string) => boolean;
+}) {
   const { title, detail, isHost } = splitProbeName(probe);
   const bad = probe.state === 'unavailable';
   return (
@@ -135,7 +145,8 @@ function ProbeRow({ probe, onOpen }: { probe: RailProbe; onOpen: () => void }) {
           <span className="shrink-0 rounded border px-1 font-mono text-[11px] leading-4">
             {CHECK_BADGE[probe.checkType]}
           </span>
-          {isHost ? <HostAddress url={detail} /> : <span className="truncate">{detail}</span>}
+          {shows('address') &&
+            (isHost ? <HostAddress url={detail} /> : <span className="truncate">{detail}</span>)}
         </span>
       </span>
       <span
@@ -145,14 +156,22 @@ function ProbeRow({ probe, onOpen }: { probe: RailProbe; onOpen: () => void }) {
           probe.state === 'degraded' && 'text-warning',
         )}
       >
-        {probe.meta ?? probe.label}
-        {probe.meta && <span className="sr-only"> {probe.label}</span>}
+        {(shows('latency') && probe.meta) || probe.label}
+        {shows('latency') && probe.meta && <span className="sr-only"> {probe.label}</span>}
       </span>
     </Button>
   );
 }
 
-export function ProbesBlock({ items, onOpen }: { items: RailProbe[]; onOpen: () => void }) {
+export function ProbesBlock({
+  items,
+  onOpen,
+  shows = showAll,
+}: {
+  items: RailProbe[];
+  onOpen: () => void;
+  shows?: (field: string) => boolean;
+}) {
   const sorted = [...items].sort((a, b) => PROBE_ORDER[a.state] - PROBE_ORDER[b.state]);
   const ok = items.filter((probe) => probe.state === 'available').length;
   return (
@@ -169,7 +188,7 @@ export function ProbesBlock({ items, onOpen }: { items: RailProbe[]; onOpen: () 
         ))}
       </div>
       {sorted.map((probe) => (
-        <ProbeRow key={probe.id} probe={probe} onOpen={onOpen} />
+        <ProbeRow key={probe.id} probe={probe} onOpen={onOpen} shows={shows} />
       ))}
     </section>
   );

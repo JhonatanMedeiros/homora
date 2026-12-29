@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Activity } from 'lucide-react';
 import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import { defaultConfig, widgetHealthchecksJobsWidget, type Config } from '../definition.js';
 import type { Job, JobsResult } from '../source.js';
@@ -69,15 +69,20 @@ function View({ config }: { config: Config }) {
       </p>
     );
   const data = reading.data;
+  const shows = shownFields(config);
   const rows = data.checks.slice(0, config.limit);
   const formatTime = (value: number | string) =>
     dates.format(value, { dateStyle: 'short', timeStyle: 'short' });
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <p className="text-xs text-muted-foreground">{t('healthchecksJobs.reported')}</p>
-      <p className="text-xs text-muted-foreground">
-        {t('healthchecksJobs.updated', { time: formatTime(data.fetchedAt) })}
-      </p>
+      {shows('source') && (
+        <p className="text-xs text-muted-foreground">{t('healthchecksJobs.reported')}</p>
+      )}
+      {shows('updated') && (
+        <p className="text-xs text-muted-foreground">
+          {t('healthchecksJobs.updated', { time: formatTime(data.fetchedAt) })}
+        </p>
+      )}
       {data.stale && (
         <p role="status" className="text-xs text-muted-foreground">
           {t('healthchecksJobs.stale')}
@@ -94,7 +99,7 @@ function View({ config }: { config: Config }) {
             >
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="break-words text-sm font-medium">{row.name}</span>
-                {row.lastPing && (
+                {shows('lastPing') && row.lastPing && (
                   <time dateTime={row.lastPing} className="text-xs text-muted-foreground">
                     {t('healthchecksJobs.lastPing', { time: formatTime(row.lastPing) })}
                   </time>

@@ -31,4 +31,7 @@ export const en = {
   'incWidget.reason.maintenance': 'Maintenance',
   'incWidget.reason.other': 'Other reason',
   'incWidget.openHeartbeat': 'Open heartbeats',
+  'widgetField.incidents.times': 'Start and end',
+  'widgetField.incidents.duration': 'Duration',
+  'widgetField.incidents.reason': 'Reason',
 } as const;

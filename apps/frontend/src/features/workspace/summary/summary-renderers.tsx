@@ -74,14 +74,15 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
       </section>
     ),
   }),
-  'summary-availability': ({ sources }) => ({
+  'summary-availability': ({ sources, shows }) => ({
     title: t('homeview.availability'),
-    node: <AvailabilityCard sla={sources.overview?.sla} />,
+    node: <AvailabilityCard sla={sources.overview?.sla} hint={shows('hint')} />,
   }),
-  'summary-latency': ({ data, sources, health, openEntry }) => ({
+  'summary-latency': ({ data, sources, health, openEntry, shows }) => ({
     title: t('homeview.latency'),
     node: (
       <LatencyCard
+        hint={shows('hint')}
         entries={health.entries}
         statuses={data.statuses}
         settings={sources.overview?.settings}
@@ -89,7 +90,7 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
       />
     ),
   }),
-  'summary-maintenance': ({ sources, health, scoped, navigate }) => {
+  'summary-maintenance': ({ sources, health, scoped, navigate, shows }) => {
     const known = new Set(health.entries.map((entry) => entry.id));
     const { windows } = sources.maintenance;
     const shown = scoped ? windows?.filter((window) => known.has(window.serviceId)) : windows;
@@ -98,6 +99,7 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
       absent: shown !== undefined && shown.length === 0,
       node: (
         <UpcomingMaintenance
+          notes={shows('note')}
           windows={shown}
           now={sources.clock}
           nameOf={(id) =>

@@ -31,31 +31,36 @@ export function createOpenWrtPresentation(t: (key: string) => string, format: Nu
       if (!data) return null;
       const { interfaces } = data;
       const stats: WidgetStat[] = [
-        { label: t('openwrt.version'), value: data.version ?? dash() },
-        { label: t('openwrt.uptime'), value: uptime(data.uptimeSeconds) },
+        { field: 'version', label: t('openwrt.version'), value: data.version ?? dash() },
+        { field: 'uptime', label: t('openwrt.uptime'), value: uptime(data.uptimeSeconds) },
         {
+          field: 'interfacesUp',
           label: t('openwrt.interfacesUp'),
           value: interfaces
             ? `${interfaces.filter((item) => item.up).length}/${interfaces.length}`
             : dash(),
         },
         {
+          field: 'wirelessInterfaces',
           label: t('openwrt.wirelessInterfaces'),
           value: data.wirelessInterfaces === null ? dash() : String(data.wirelessInterfaces),
         },
       ];
       for (const item of interfaces?.slice(0, SHOWN) ?? [])
         stats.push({
+          field: 'interfaces',
           label: `${item.name} · ${t('openwrt.receivedSent')}`,
           value: `${bytes(item.rxBytes)} / ${bytes(item.txBytes)}`,
         });
       if (interfaces && interfaces.length > SHOWN)
         stats.push({
+          field: 'interfaces',
           label: t('openwrt.moreInterfaces'),
           value: String(interfaces.length - SHOWN),
         });
       if (data.notRead.length > 0)
         stats.push({
+          field: 'notice',
           label: t('openwrt.notRead'),
           value: data.notRead
             .map((item) => (NOT_READ_KEYS[item] ? t(NOT_READ_KEYS[item]) : item))

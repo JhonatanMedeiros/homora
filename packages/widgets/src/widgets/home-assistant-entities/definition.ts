@@ -15,6 +15,7 @@ export const widgetHomeAssistantEntitiesWidget = defineWidget<Config>({
   type: 'home-assistant-entities',
   version: 1,
   locations: ['page'],
+  fields: [{ id: 'updated', label: 'widgetField.homeAssistant.updated' }],
   source: { contract: 'integration:home-assistant', version: 1 },
   portable: true,
   defaultConfig,

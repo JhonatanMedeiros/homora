@@ -5,7 +5,7 @@ import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n';
-import type { Connection } from './connections/index';
+import { ConnectionWidgetOptions, type Connection } from './connections/index';
 import type { WidgetFormState } from '@/features/integrations/use-integration-widgets';
 
 type Props = {
@@ -21,6 +21,7 @@ type Props = {
 /** Create or edit a widget; the connection is chosen on creation and fixed afterwards. */
 export function WidgetDialog({ form, items, cards, busy, onChange, onSubmit, onClose }: Props) {
   const editing = form?.id !== null && form?.id !== undefined;
+  const connection = items.find((item) => String(item.id) === form?.connection);
   return (
     <ResponsiveDialog
       open={form !== null}
@@ -50,7 +51,10 @@ export function WidgetDialog({ form, items, cards, busy, onChange, onSubmit, onC
                 required
                 disabled={editing}
                 value={form.connection}
-                onChange={(event) => onChange({ ...form, connection: event.target.value })}
+                // Another connection has other information, so the choice starts over.
+                onChange={(event) =>
+                  onChange({ ...form, connection: event.target.value, hidden: [] })
+                }
               >
                 {items.map((item) => (
                   <FormSelectOption key={item.id} value={item.id}>
@@ -76,6 +80,14 @@ export function WidgetDialog({ form, items, cards, busy, onChange, onSubmit, onC
                 ))}
               </FormSelect>
             </Field>
+            {connection && (
+              <ConnectionWidgetOptions
+                connectionId={connection.id}
+                type={connection.type}
+                hidden={form.hidden}
+                onChange={(hidden) => onChange({ ...form, hidden })}
+              />
+            )}
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
                 {t('common.cancel')}

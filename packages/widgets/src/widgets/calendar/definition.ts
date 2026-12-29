@@ -10,6 +10,7 @@ export const widgetCalendarWidget = defineWidget<CalendarConfig>({
   type: 'calendar',
   version: 1,
   locations: ['page'],
+  fields: [],
   sizes: ['normal', 'wide'],
   source: null,
   portable: true,

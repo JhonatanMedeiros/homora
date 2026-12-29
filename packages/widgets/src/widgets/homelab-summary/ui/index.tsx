@@ -5,7 +5,7 @@ import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
 import { Skeleton } from '@homora/ui/skeleton';
 import { LayoutDashboard } from 'lucide-react';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   defaultHomelabSummaryConfig,
@@ -136,6 +136,7 @@ function Reading({
       </div>
     );
   const data = summarizeCounts(result.data.counts);
+  const shows = shownFields(config);
   const items = [
     { key: 'ok' as const, label: t('summary.online'), count: data.ok, color: 'bg-success' },
     {
@@ -175,51 +176,56 @@ function Reading({
         </p>
       ) : (
         <>
+          {/* The total stays: it is what the widget says when everything else is hidden. */}
           <p className="font-medium tabular-nums">
             {t('summary.total', { online: data.ok, total: data.total })}
           </p>
-          {data.ok === data.total && (
+          {shows('sentence') && data.ok === data.total && (
             <p className="text-muted-foreground">{t('summary.allOnline')}</p>
           )}
-          {data.unmeasured === data.total && (
+          {shows('sentence') && data.unmeasured === data.total && (
             <p className="text-muted-foreground">{t('summary.noneMeasured')}</p>
           )}
-          <div
-            role="img"
-            aria-label={items.map((item) => `${item.count} ${item.label}`).join(', ')}
-            className="flex h-2 overflow-hidden rounded-full bg-muted"
-          >
-            {items.map((item) => (
-              <span
-                key={item.key}
-                className={item.color}
-                style={{ width: `${(item.count / data.total) * 100}%` }}
-              />
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-1">
-            {visible.map((item) =>
-              monitoring.filterStatus ? (
-                <Button
-                  key={item.key}
-                  variant="ghost"
-                  className="h-auto min-h-11 justify-between gap-2 px-2 text-left"
-                  onClick={() => monitoring.filterStatus?.(item.key)}
-                >
-                  <span>{item.label}</span>
-                  <span className="font-mono tabular-nums">{item.count}</span>
-                </Button>
-              ) : (
+          {shows('bar') && (
+            <div
+              role="img"
+              aria-label={items.map((item) => `${item.count} ${item.label}`).join(', ')}
+              className="flex h-2 overflow-hidden rounded-full bg-muted"
+            >
+              {items.map((item) => (
                 <span
                   key={item.key}
-                  className="flex min-h-11 items-center justify-between gap-2 px-2"
-                >
-                  {item.label}
-                  <span className="font-mono tabular-nums">{item.count}</span>
-                </span>
-              ),
-            )}
-          </div>
+                  className={item.color}
+                  style={{ width: `${(item.count / data.total) * 100}%` }}
+                />
+              ))}
+            </div>
+          )}
+          {shows('legend') && (
+            <div className="grid grid-cols-2 gap-1">
+              {visible.map((item) =>
+                monitoring.filterStatus ? (
+                  <Button
+                    key={item.key}
+                    variant="ghost"
+                    className="h-auto min-h-11 justify-between gap-2 px-2 text-left"
+                    onClick={() => monitoring.filterStatus?.(item.key)}
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-mono tabular-nums">{item.count}</span>
+                  </Button>
+                ) : (
+                  <span
+                    key={item.key}
+                    className="flex min-h-11 items-center justify-between gap-2 px-2"
+                  >
+                    {item.label}
+                    <span className="font-mono tabular-nums">{item.count}</span>
+                  </span>
+                ),
+              )}
+            </div>
+          )}
         </>
       )}
     </div>

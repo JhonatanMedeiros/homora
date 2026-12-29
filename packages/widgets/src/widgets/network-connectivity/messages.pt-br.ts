@@ -22,4 +22,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netConnectivity.never': 'Ainda não verificada',
   'netConnectivity.hint': 'Uma referência sem resposta não prova que a operadora caiu.',
   'netConnectivity.more': 'Exibindo {shown} de {total}',
+  'widgetField.netConnectivity.kind': 'Tipo',
+  'widgetField.netConnectivity.latency': 'Latência',
+  'widgetField.netConnectivity.checked': 'Horário da verificação',
 };

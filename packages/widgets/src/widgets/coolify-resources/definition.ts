@@ -6,6 +6,11 @@ export const widgetCoolifyResourcesWidget = defineWidget<Config>({
   type: 'coolify-resources',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'type', label: 'widgetField.coolify.type' },
+    { id: 'links', label: 'widgetField.coolify.links' },
+    { id: 'source', label: 'widgetField.coolify.source' },
+  ],
   source: { contract: 'integration:coolify', version: 1 },
   connectionData: 'resources',
   sizes: ['normal', 'wide'],

@@ -4,7 +4,7 @@ import { Skeleton } from '@homora/ui/skeleton';
 import { Field, FieldLabel } from '@homora/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@homora/ui/select';
 import { cn } from '@homora/ui/lib/utils';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import { defaultConfig, widgetCoolifyResourcesWidget, type Config } from '../definition.js';
 import { parseResources, selectResources } from '../logic.js';
@@ -16,9 +16,12 @@ function View({ config }: { config: Config }) {
       ? parseResources(connectionReading.data)
       : null;
   const selected = resources && selectResources(resources, config);
+  const shows = shownFields(config);
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <p className="text-xs text-muted-foreground">{t('coolifyResources.reported')}</p>
+      {shows('source') && (
+        <p className="text-xs text-muted-foreground">{t('coolifyResources.reported')}</p>
+      )}
       {connectionReading ? (
         connectionReading.status === 'loading' ? (
           <div role="status" aria-busy="true" className="flex flex-col gap-2">
@@ -43,11 +46,13 @@ function View({ config }: { config: Config }) {
                   >
                     <div className="min-w-0">
                       <p className="break-words text-sm font-medium">{row.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {t(`coolifyResources.${row.type}`)}
-                      </p>
+                      {shows('type') && (
+                        <p className="text-xs text-muted-foreground">
+                          {t(`coolifyResources.${row.type}`)}
+                        </p>
+                      )}
                       <div className="flex flex-wrap gap-2">
-                        {row.urls.map((url, i) => (
+                        {(shows('links') ? row.urls : []).map((url, i) => (
                           <a
                             className="text-xs underline"
                             key={url}

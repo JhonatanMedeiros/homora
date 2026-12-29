@@ -52,4 +52,8 @@ export const en = {
   'pageWidgets.loadFailed': 'Could not load page widgets.',
   'pageWidgets.skipped': 'Skipped',
   'pageWidgets.importDone': 'Import finished: {cards} cards and {widgets} widgets added.',
+  'shownFields.title': 'Information shown',
+  'shownFields.all': 'Show all',
+  'shownFields.keepOne': 'At least one stays selected.',
+  'shownFields.configure': 'Configure {name}',
 } as const;

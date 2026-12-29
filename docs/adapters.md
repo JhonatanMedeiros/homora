@@ -103,6 +103,27 @@ request shape or header still requires a separate design and review.
 For frontend displays, `definePresentation` returns bounded text and statistics, with translation
 injected by the host. Declarative displays use `renderManifestDisplay` automatically. A descriptor
 can opt into `messages.en.ts` and `messages.pt-br.ts` with `translations: true`; export `en` and `ptBR` with matching keys.
+
+### Information a person can hide
+
+People choose which values of a widget they see, so every value of a presentation carries a `field`
+id ([ADR 0086](decisions/0086-widget-shown-information.md)).
+
+- A **manifest** gives each entry of `display.stats` a `field`; the list of choices and its labels
+  come from those entries.
+- A **code adapter** declares `widgetFields: [{ id, label }]` in its definition and sets `field` on
+  every stat its presentation returns. `label` is a message key, present in English and Portuguese.
+- One field may cover several stats, such as all the rows of `interfaces`.
+- Errors, unavailable states, unread sections and truncation notices use `field: 'notice'`, which is
+  never declared and cannot be hidden.
+- **Never rename or reuse a published id**: stored widgets hold the ids a person hid. A value added
+  later shows up by itself.
+- The presentation returns every value; the host leaves out the hidden ones. Do not filter inside an
+  adapter or a presentation.
+
+The adapter contract test fails when a value of the valid fixture names neither a declared field
+nor `notice`. It only sees what that fixture produces, so check conditional values yourself.
+
 Optional `mcp` factories and their namespaced `scopes` are generated into the catalog. Tools are
 read-only, checked against their declared scopes by the host, and can access only connections of
 their own integration type. Optional `development: true` loads the integration's local demo fixture.
@@ -250,6 +271,7 @@ Notes / deviations:
 
 - [ ] Every file in the relevant table above is updated
 - [ ] Contract test passes and the type is covered
+- [ ] Every value has a `field`, declared and translated, or is a `notice`
 - [ ] Fixtures cite their source honestly
 - [ ] Only GET through the shared transport, except a separately reviewed session login profile;
       no unreviewed header, method or code loading

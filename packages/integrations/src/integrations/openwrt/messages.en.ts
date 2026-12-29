@@ -21,4 +21,5 @@ export const en = {
     'The HTTPS address of the router’s web server, without a path. The name must appear in its certificate; attach that certificate or its CA below.',
   'integration.openwrt.username.help':
     'A dedicated rpcd login limited to the read access list in the documentation. Do not use root.',
+  'openwrt.field.interfaces': 'Traffic per interface',
 } as const;

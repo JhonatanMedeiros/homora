@@ -24,4 +24,5 @@ export const en = {
     'Off by default. When this is on and individual collection is consented, Homora reads Kea DHCPv4 and DHCPv6 leases. A lease does not mean the device is present.',
   'integration.opnsense.readDhcpLeases.warning':
     'The OPNsense privileges Services: DHCP: Kea(v4) and Kea(v6) can also change DHCP, delete leases and control the service. Homora only reads leases, and only while this is on.',
+  'opnsense.field.interfaces': 'Traffic per interface',
 } as const;

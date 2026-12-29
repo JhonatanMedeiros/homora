@@ -30,4 +30,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'certificate.state.maintenance': 'Manutenção',
   'certificate.state.blocked': 'Bloqueado',
   'certificate.state.unknown': 'Desconhecido',
+  'widgetField.certificate.prior': 'Observação anterior',
+  'widgetField.certificate.note': 'Nota sobre validade',
 };

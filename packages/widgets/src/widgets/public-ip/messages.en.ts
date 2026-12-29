@@ -30,4 +30,6 @@ export const en = {
   'publicIpWidget.refresh': 'Refresh public IP',
   'publicIpWidget.hiddenIpv4': 'Hidden IPv4 address',
   'publicIpWidget.hiddenIpv6': 'Hidden IPv6 address',
+  'widgetField.publicIp.provider': 'Provider',
+  'widgetField.publicIp.lastChecked': 'Last checked',
 } as const;

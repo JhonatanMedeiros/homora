@@ -7,7 +7,7 @@ import { Field, FieldLabel } from '@homora/ui/field';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
 import { Skeleton } from '@homora/ui/skeleton';
 import type { MonitoringCertificates } from '../../../monitoring.js';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   defaultCertificateConfig,
@@ -70,6 +70,7 @@ export function CertificateView({ config }: { config: CertificateConfig }) {
     );
   if (!reading.data) return <p role="alert">{t('certificate.error')}</p>;
   const { data, now } = reading;
+  const shows = shownFields(config);
   const date = (at: number) => dates.format(at, { dateStyle: 'medium', timeStyle: 'short' });
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   return (
@@ -121,7 +122,7 @@ export function CertificateView({ config }: { config: CertificateConfig }) {
                         {item.expiresAt !== null && ` · ${date(item.expiresAt)} · ${time}`}
                       </span>
                     </span>
-                    {item.stale && item.observedAt !== null && (
+                    {shows('prior') && item.stale && item.observedAt !== null && (
                       <span className="text-xs text-muted-foreground">
                         {t('certificate.prior', { time: date(item.observedAt) })}
                       </span>
@@ -138,7 +139,9 @@ export function CertificateView({ config }: { config: CertificateConfig }) {
           {t('certificate.showing', { shown: data.items.length, total: data.total })}
         </p>
       )}
-      <p className="text-xs text-muted-foreground">{t('certificate.validity')}</p>
+      {shows('note') && (
+        <p className="text-xs text-muted-foreground">{t('certificate.validity')}</p>
+      )}
     </div>
   );
 }

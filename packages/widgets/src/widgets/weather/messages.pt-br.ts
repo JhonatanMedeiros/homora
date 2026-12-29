@@ -58,4 +58,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'weatherWidget.condition.snow': 'Neve',
   'weatherWidget.condition.thunderstorm': 'Tempestade',
   'weatherWidget.condition.unknown': 'Desconhecido',
+  'widgetField.weather.highLow': 'Máxima e mínima',
+  'widgetField.weather.feelsLike': 'Sensação térmica',
+  'widgetField.weather.humidity': 'Umidade',
+  'widgetField.weather.wind': 'Vento',
+  'widgetField.weather.forecast': 'Previsão',
 };

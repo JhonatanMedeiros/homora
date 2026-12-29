@@ -30,11 +30,15 @@ widget-specific route, `WidgetHost` method or branch in the host.
 4. External data: implement `WidgetSourceReader` in `source.ts`, register it in
    `packages/widgets/src/source-registry.ts` and read it with `useWidgetHost().readSource()`. Never
    put credentials or arbitrary URLs in widget configuration, and treat responses as untrusted.
-5. Replace both English and Portuguese messages.
-6. Keep stored configurations and portable exports working when changing an existing widget.
-7. Keep widget tests inside the module: definition, source, and UI behavior, invalid
+5. Declare `fields`, the information a person can hide, and apply `shownFields(config)` in the view.
+   Use `fields: []` only when nothing is optional. Errors, stale-data and truncation notices are never
+   fields, and a published id is never renamed. Follow
+   [the guide](../../../docs/create-widget.md#information-a-person-can-hide).
+6. Replace both English and Portuguese messages.
+7. Keep stored configurations and portable exports working when changing an existing widget.
+8. Keep widget tests inside the module: definition, source, and UI behavior, hidden fields, invalid
    configuration, accessibility and edge cases.
-8. Update the widget catalog.
+9. Update the widget catalog.
 
 ## Validate
 

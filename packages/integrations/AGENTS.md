@@ -10,6 +10,9 @@ with its tests and fixtures. The `homora-integration` skill orders the steps.
 - Scaffold with `bun run integration:create`; run `bun run integration:catalog` after editing
   descriptors. Never edit generated files.
 - A new generic host capability, network method or permission needs a separate design and review.
+- Every widget value has a `field` a person can hide, declared in the definition and translated, or
+  `notice` for warnings, which stay on screen. Never rename a published id. See
+  [the SDK guide](../../docs/adapters.md#information-a-person-can-hide).
 - Preserve type IDs, stored fields, least privilege and the restricted transport.
 - Fixtures prove contract behavior, not compatibility: report live validation as pending unless it
   was performed.

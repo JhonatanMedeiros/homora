@@ -34,10 +34,10 @@ it('renders the Coolify summary and rejects malformed data', () => {
   expect(
     widgetStats('coolify', { total: 5, running: 3, degraded: 0, stopped: 1, unknown: 1 }),
   ).toEqual([
-    { label: 'Recursos', value: '5' },
-    { label: 'Em execução', value: '3' },
-    { label: 'Parados', value: '1' },
-    { label: 'Desconhecidos', value: '1' },
+    { field: 'total', label: 'Recursos', value: '5' },
+    { field: 'running', label: 'Em execução', value: '3' },
+    { field: 'stopped', label: 'Parados', value: '1' },
+    { field: 'unknown', label: 'Desconhecidos', value: '1' },
   ]);
   expect(
     widgetStats('coolify', { total: -1, running: 0, degraded: 0, stopped: 0, unknown: 0 }),

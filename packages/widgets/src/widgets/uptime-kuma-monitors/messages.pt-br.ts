@@ -20,4 +20,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'kumaMonitors.pending': 'Pendente',
   'kumaMonitors.maintenance': 'Manutenção',
   'kumaMonitors.unknown': 'Desconhecido',
+  'widgetField.kuma.group': 'Grupo',
+  'widgetField.kuma.source': 'Nota de origem',
 };

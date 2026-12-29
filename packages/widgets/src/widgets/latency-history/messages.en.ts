@@ -25,4 +25,7 @@ export const en = {
   'latencyWidget.state.maintenance': 'Maintenance',
   'latencyWidget.state.blocked': 'Blocked',
   'latencyWidget.state.unknown': 'Unknown',
+  'widgetField.latency.chart': 'Chart',
+  'widgetField.latency.scale': 'Scale and help',
+  'widgetField.latency.values': 'List of values',
 } as const;

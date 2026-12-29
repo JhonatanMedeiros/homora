@@ -7,6 +7,8 @@ import { formatDateTime, getLocale, t } from '@/i18n';
 import { SummaryCard } from '@/features/workspace/summary-cards';
 import { labelOf, stateOf } from '@/features/monitoring/capacity/index';
 
+const showAll = () => true;
+
 type Series = ResponseOf<typeof capacity.list>['series'][number];
 const rank = { critical: 0, attention: 1, normal: 3 } as const;
 function priority(a: Series, b: Series) {
@@ -24,7 +26,15 @@ function topCapacity(series: Series[]) {
   return top;
 }
 
-function CapacityRow({ item, error }: { item: Series; error: boolean }) {
+function CapacityRow({
+  item,
+  error,
+  observed,
+}: {
+  item: Series;
+  error: boolean;
+  observed: boolean;
+}) {
   const state = stateOf(item, error);
   const label = labelOf(item, error);
   return (
@@ -57,7 +67,7 @@ function CapacityRow({ item, error }: { item: Series; error: boolean }) {
           {t('capacitySettings.maintenanceMissing')}
         </span>
       )}
-      {item.last && (
+      {observed && item.last && (
         <span className="text-xs text-muted-foreground">
           {t('capacity.observed', { time: formatDateTime(item.last.observedAt) })}
         </span>
@@ -67,7 +77,13 @@ function CapacityRow({ item, error }: { item: Series; error: boolean }) {
 }
 
 /** A compact, optional view; age is independent from the last confirmed severity. */
-export function CapacitySummary({ onManage }: { onManage: () => void }) {
+export function CapacitySummary({
+  onManage,
+  shows = showAll,
+}: {
+  onManage: () => void;
+  shows?: (field: string) => boolean;
+}) {
   const query = useApiQuery(capacity.list, undefined, { refetchInterval: 60_000 });
   const items = topCapacity(query.data?.series ?? []);
   if (!query.isPending && !query.isError && items.length === 0) {
@@ -83,36 +99,43 @@ export function CapacitySummary({ onManage }: { onManage: () => void }) {
         <p className="text-sm text-muted-foreground">{t('capacity.empty')}</p>
       ) : (
         <div className="flex flex-col gap-3">
-          <CompactBreakdown
-            title={t('capacity.breakdown')}
-            items={items
-              .filter((item) => item.last && item.last.total > 0)
-              .map((item) => {
-                const pctValue = (item.last!.used / item.last!.total) * 100;
-                const metricLabel = t(
-                  item.metric === 'cpu'
-                    ? 'capacity.cpu'
-                    : item.metric === 'memory'
-                      ? 'capacity.memory'
-                      : 'capacity.disk',
-                );
-                return {
-                  id: String(item.id),
-                  label: `${item.resourceName} · ${metricLabel}`,
-                  value: pctValue,
-                  displayValue: `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(pctValue)}%`,
-                  tone:
-                    item.severity === 'critical'
-                      ? 'destructive'
-                      : item.severity === 'attention'
-                        ? 'warning'
-                        : 'primary',
-                };
-              })}
-          />
+          {shows('chart') && (
+            <CompactBreakdown
+              title={t('capacity.breakdown')}
+              items={items
+                .filter((item) => item.last && item.last.total > 0)
+                .map((item) => {
+                  const pctValue = (item.last!.used / item.last!.total) * 100;
+                  const metricLabel = t(
+                    item.metric === 'cpu'
+                      ? 'capacity.cpu'
+                      : item.metric === 'memory'
+                        ? 'capacity.memory'
+                        : 'capacity.disk',
+                  );
+                  return {
+                    id: String(item.id),
+                    label: `${item.resourceName} · ${metricLabel}`,
+                    value: pctValue,
+                    displayValue: `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(pctValue)}%`,
+                    tone:
+                      item.severity === 'critical'
+                        ? 'destructive'
+                        : item.severity === 'attention'
+                          ? 'warning'
+                          : 'primary',
+                  };
+                })}
+            />
+          )}
           <ul className="flex flex-col gap-3">
             {items.map((item) => (
-              <CapacityRow key={item.id} item={item} error={query.isError} />
+              <CapacityRow
+                key={item.id}
+                item={item}
+                error={query.isError}
+                observed={shows('observed')}
+              />
             ))}
           </ul>
         </div>

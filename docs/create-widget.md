@@ -10,6 +10,41 @@ Run `bun run widget:create my-widget` with a unique lowercase, hyphenated type. 
 - Replace both English and Portuguese messages in `messages.en.ts` and `messages.pt-br.ts`. The generated registration merges them into the host resources.
 - Extend the generated definition test and add UI tests for behavior, invalid configuration, accessibility and relevant edge cases. Preserve existing stored configurations and portable exports when changing a widget.
 
+## Information a person can hide
+
+Every widget declares `fields`: the pieces of information a person can leave out under **Information shown** in the
+widget's dialog. It is required, so a new widget has to decide. See
+[ADR 0086](decisions/0086-widget-shown-information.md).
+
+```ts
+// definition.ts
+fields: [
+  { id: 'wind', label: 'widgetField.weather.wind' },
+  { id: 'forecast', label: 'widgetField.weather.forecast' },
+],
+```
+
+```tsx
+// ui/index.tsx
+const shows = shownFields(config); // from '../../../ui/host.js'
+return shows('wind') && <p>{data.wind}</p>;
+```
+
+- Declare what is optional: a detail, a secondary line, a chart, a group of counts. A list or chart that is the whole
+  widget is not a field, and neither is a row's only name. With nothing optional, declare `fields: []`.
+- Never make errors, stale-data warnings or truncation notices ("showing 5 of 12") hideable.
+- Label each field with a message key, `widgetField.<widget>.<id>`, in `messages.en.ts` and `messages.pt-br.ts`.
+- An id starts with a lowercase letter, has only letters, digits and hyphens, and is at most 40 characters. **Never
+  rename or reuse a published id**: stored configurations hold the ids a person hid.
+- `parseConfig` and `portableConfig` never see `hiddenFields`; `defineWidget` handles it around them. Nothing else in
+  the widget validates or copies it.
+- Information added later shows up by itself, because only hidden ids are stored.
+- Drop what is hidden from the layout too, so no empty row, heading or separator is left behind.
+- Test that hiding a field removes it and that the widget still reads well with every field hidden.
+
+A Summary widget declares its fields in `packages/widgets/src/summary.ts`, with labels in
+`summary-messages.*.ts`; its renderer receives `shows`.
+
 Run the focused tests, `bun run check` and `bun run build`; validate the gallery and relevant layouts in a browser and record what was not verified. The scaffold is an internal example, not a plugin API or permission to add network access.
 
 Page widgets can declare `sizes: ['normal', 'wide']` in their definition when approved for that scope; omitting it means normal only. The host owns the choice and persistence. Wide spans two columns in the strip from `sm` and renders as normal in the rail and on small screens, so every widget must remain usable at normal width.

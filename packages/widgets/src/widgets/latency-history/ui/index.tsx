@@ -8,7 +8,7 @@ import {
   type AvailabilityRange,
   type MonitoringLatency,
 } from '../../../monitoring.js';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import {
   defaultLatencyHistoryConfig,
@@ -59,6 +59,7 @@ function View({ config }: { config: LatencyHistoryConfig }) {
   const target = result.data.target;
   if (!target) return <p role="status">{t('latencyWidget.missing')}</p>;
   const valid = target.lastValid;
+  const shows = shownFields(config);
   const current = target.state === 'ok' || target.state === 'degraded';
   const max = Math.max(0, ...target.points.map((p) => p.p50 ?? 0));
   const hasPoints = target.points.some((point) => point.p50 !== null);
@@ -111,7 +112,7 @@ function View({ config }: { config: LatencyHistoryConfig }) {
           {t('latencyWidget.stale')}
         </p>
       )}
-      {hasPoints ? (
+      {hasPoints && shows('chart') && (
         <svg
           role="img"
           aria-label={t('latencyWidget.chartLabel')}
@@ -141,19 +142,24 @@ function View({ config }: { config: LatencyHistoryConfig }) {
             ),
           )}
         </svg>
-      ) : (
+      )}
+      {!hasPoints && (
         <p className="text-xs text-muted-foreground">{t('latencyWidget.noPeriodData')}</p>
       )}
-      <div className="flex justify-between gap-2 text-xs text-muted-foreground">
-        <span>{t(`availabilityWidget.range.${config.range}`)}</span>
-        {hasPoints && (
-          <span>
-            {t('latencyWidget.scale')} {new Intl.NumberFormat(locale).format(max)} ms
-          </span>
-        )}
-      </div>
-      <p className="text-xs text-muted-foreground">{t('latencyWidget.chartHelp')}</p>
-      {hasPoints && (
+      {shows('scale') && (
+        <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+          <span>{t(`availabilityWidget.range.${config.range}`)}</span>
+          {hasPoints && (
+            <span>
+              {t('latencyWidget.scale')} {new Intl.NumberFormat(locale).format(max)} ms
+            </span>
+          )}
+        </div>
+      )}
+      {shows('scale') && (
+        <p className="text-xs text-muted-foreground">{t('latencyWidget.chartHelp')}</p>
+      )}
+      {shows('values') && hasPoints && (
         <Disclosure className="text-xs text-muted-foreground" label={t('latencyWidget.values')}>
           <ul className="mt-2 max-h-40 overflow-auto">
             {target.points.map((point) => (

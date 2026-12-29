@@ -30,5 +30,12 @@ export const coolifyDefinition: CodeDefinition = {
       errorCode: 'invalid-token',
     },
   ],
+  widgetFields: [
+    { id: 'total', label: 'resources.stat.total' },
+    { id: 'running', label: 'resources.stat.running' },
+    { id: 'degraded', label: 'resources.stat.degraded' },
+    { id: 'stopped', label: 'resources.stat.stopped' },
+    { id: 'unknown', label: 'resources.stat.unknown' },
+  ],
   display: 'custom',
 };

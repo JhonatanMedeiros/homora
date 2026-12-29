@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Server } from 'lucide-react';
 import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
-import { useWidgetHost } from '../../../ui/host.js';
+import { useWidgetHost, shownFields } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import { defaultConfig, widgetBeszelSummaryWidget, type Config } from '../definition.js';
 import type { Counts, SummaryResult, WorstSystem } from '../source.js';
@@ -66,6 +66,7 @@ function View({ config }: { config: Config }) {
       </p>
     );
   const data = reading.data;
+  const shows = shownFields(config);
   const rows = data.worst.slice(0, config.limit);
   const formatTime = (value: number | string) =>
     dates.format(value, { dateStyle: 'short', timeStyle: 'short' });
@@ -76,16 +77,18 @@ function View({ config }: { config: Config }) {
   if (data.counts.unknown > 0) counts.push({ state: 'unknown', count: data.counts.unknown });
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <p className="text-xs text-muted-foreground">
-        {t('beszelSummary.updated', { time: formatTime(data.fetchedAt) })}
-      </p>
+      {shows('updated') && (
+        <p className="text-xs text-muted-foreground">
+          {t('beszelSummary.updated', { time: formatTime(data.fetchedAt) })}
+        </p>
+      )}
       {data.stale && (
         <p role="status" className="text-xs text-muted-foreground">
           {t('beszelSummary.staleReading')}
         </p>
       )}
       <ul className="flex min-w-0 flex-wrap gap-x-3 gap-y-1">
-        {counts.map((item) => (
+        {(shows('counts') ? counts : []).map((item) => (
           <li key={item.state} className="min-w-0 text-sm">
             <span className="text-muted-foreground">{t(`beszelSummary.${item.state}`)}</span>{' '}
             <span className="font-medium tabular-nums">{item.count}</span>
@@ -99,7 +102,7 @@ function View({ config }: { config: Config }) {
       ) : (
         <ul className="flex min-w-0 flex-col gap-2">
           {rows.map((row) => (
-            <SystemRow key={row.id} row={row} formatTime={formatTime} />
+            <SystemRow key={row.id} row={row} formatTime={formatTime} shows={shows} />
           ))}
         </ul>
       )}
@@ -115,9 +118,11 @@ function View({ config }: { config: Config }) {
 function SystemRow({
   row,
   formatTime,
+  shows,
 }: {
   row: WorstSystem;
   formatTime: (value: string) => string;
+  shows: (field: string) => boolean;
 }) {
   const { t } = useWidgetHost();
   return (
@@ -127,11 +132,13 @@ function SystemRow({
         <span className="shrink-0 text-xs font-medium">{t(`beszelSummary.${row.state}`)}</span>
       </span>
       <span className="flex min-w-0 flex-wrap gap-x-2 text-xs text-muted-foreground">
-        <span>{`${t('beszelSummary.cpu')} ${formatMetric(row.cpu)}`}</span>
-        <span>{`${t('beszelSummary.memory')} ${formatMetric(row.memory)}`}</span>
-        <span>{`${t('beszelSummary.disk')} ${formatMetric(row.disk)}`}</span>
+        {shows('cpu') && <span>{`${t('beszelSummary.cpu')} ${formatMetric(row.cpu)}`}</span>}
+        {shows('memory') && (
+          <span>{`${t('beszelSummary.memory')} ${formatMetric(row.memory)}`}</span>
+        )}
+        {shows('disk') && <span>{`${t('beszelSummary.disk')} ${formatMetric(row.disk)}`}</span>}
       </span>
-      {row.updated && (
+      {shows('updated') && row.updated && (
         <time dateTime={row.updated} className="text-xs text-muted-foreground">
           {t('beszelSummary.systemUpdated', { time: formatTime(row.updated) })}
         </time>

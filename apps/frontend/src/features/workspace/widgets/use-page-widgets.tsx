@@ -125,7 +125,9 @@ export function usePageWidgets({
       type: item.type,
       name: item.name,
       connectionId: item.connectionId,
-      config: ui ? ((item.version === 1 ? ui.parse(item.config) : null) ?? ui.defaultConfig) : {},
+      config: ui
+        ? ((item.version === 1 ? ui.parse(item.config) : null) ?? ui.defaultConfig)
+        : item.config,
       size: item.size,
     });
   };

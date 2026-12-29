@@ -1,6 +1,10 @@
 import { getWidget } from '@homora/widgets/registry';
 import { defineWidget, type WidgetDefinition } from '@homora/widgets';
-import { hasSystemTelemetry, integrationDefinition } from './integration-manifest.js';
+import {
+  hasSystemTelemetry,
+  integrationDefinition,
+  integrationWidgetFields,
+} from './integration-manifest.js';
 
 /** A connection supplies only its own versioned output contract. */
 export function integrationWidgetDefinition(
@@ -11,6 +15,7 @@ export function integrationWidgetDefinition(
     type,
     version: 1,
     locations: ['card', 'page'],
+    fields: integrationWidgetFields(type),
     source: { contract: `integration:${type}`, version: 1 },
     parseConfig(value) {
       return value &&

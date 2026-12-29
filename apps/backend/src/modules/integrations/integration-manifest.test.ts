@@ -142,7 +142,7 @@ const extract = (step: IntegrationManifest['extract'][number], body: unknown) =>
   const manifest = {
     ...clone(jellyfinManifest),
     extract: [step],
-    display: { summary: { text: 'x' }, stats: [{ label: 'x', value: 'x' }] },
+    display: { summary: { text: 'x' }, stats: [{ field: 'x', label: 'x', value: 'x' }] },
   };
   return run(manifest, { url: 'https://j.test' }, body);
 };
@@ -293,7 +293,10 @@ it('projects independently named fields and joins keyed states for a different d
         },
       },
     ],
-    display: { summary: { text: 'Sensors' }, stats: [{ label: 'Sensors', value: 'Sensors' }] },
+    display: {
+      summary: { text: 'Sensors' },
+      stats: [{ field: 'sensors', label: 'Sensors', value: 'Sensors' }],
+    },
   };
   assertValidDefinition(manifest);
   const adapter = createManifestAdapter(manifest, async ({ path }) => ({

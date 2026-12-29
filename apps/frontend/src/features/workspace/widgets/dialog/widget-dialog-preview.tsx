@@ -1,4 +1,6 @@
 import type { getWidgetUI } from '@/lib/widget-ui';
+import { ConnectionPreview } from '@/features/integrations/connections/index';
+import { hiddenFieldsOf } from '../hidden-fields';
 import type { PageRow } from '@/features/workspace/home-pages/index';
 import { GenericPreview } from '../gallery/index';
 import type { WidgetDraft } from './page-widget-dialog';
@@ -15,17 +17,26 @@ export function WidgetDialogPreview({
   pages,
 }: {
   draft: WidgetDraft;
-  entry: Entry;
+  /** Undefined for a connection widget, which has no screen of its own. */
+  entry: Entry | undefined;
   parsedConfig: unknown;
   groups?: { name: string; pageId: number | null }[];
   pages: PageRow[];
 }) {
-  const Preview = entry.Preview;
+  const Preview = entry?.Preview;
   const monitoring = useWidgetMonitoring(
-    !Preview && parsedConfig !== null && parsedConfig !== undefined && entry.monitoringQuery
+    !Preview && parsedConfig !== null && parsedConfig !== undefined && entry?.monitoringQuery
       ? entry.monitoringQuery(parsedConfig)
       : null,
   );
+  if (!entry)
+    return draft.connectionId === null ? null : (
+      <ConnectionPreview
+        connectionId={draft.connectionId}
+        type={draft.type}
+        hidden={hiddenFieldsOf(draft.config)}
+      />
+    );
   if (Preview) return <Preview config={draft.config} name={draft.name} />;
   if (!entry.View) return null;
   return (

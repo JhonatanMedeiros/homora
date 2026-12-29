@@ -44,6 +44,13 @@ export const widgetWeatherWidget = defineWidget<WeatherConfig>({
   type: 'weather',
   version: 1,
   locations: ['page'],
+  fields: [
+    { id: 'highLow', label: 'widgetField.weather.highLow' },
+    { id: 'feelsLike', label: 'widgetField.weather.feelsLike' },
+    { id: 'humidity', label: 'widgetField.weather.humidity' },
+    { id: 'wind', label: 'widgetField.weather.wind' },
+    { id: 'forecast', label: 'widgetField.weather.forecast' },
+  ],
   sizes: ['normal', 'wide'],
   source: weatherSources.weather,
   portable: true,
